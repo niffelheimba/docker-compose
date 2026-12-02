@@ -1,0 +1,32 @@
+http:
+  routers:
+    stalwart:
+      rule: Host(`stalwart.home.northlake.dev`)
+      entryPoints: [websecure]
+      service: stalwart
+      middlewares: [private-net@file, stalwart-bulwark-cors@file]
+      tls:
+        certResolver: letsencrypt
+    bulwark:
+      rule: Host(`mail.home.northlake.dev`)
+      entryPoints: [websecure]
+      service: bulwark
+      middlewares: [private-net@file]
+      tls:
+        certResolver: letsencrypt
+  middlewares:
+    stalwart-bulwark-cors:
+      headers:
+        accessControlAllowOriginList: ["https://mail.home.northlake.dev"]
+        accessControlAllowMethods: [GET, POST, PUT, PATCH, DELETE, HEAD, OPTIONS]
+        accessControlAllowHeaders: [Authorization, Content-Type, Accept, X-Requested-With]
+        addVaryHeader: true
+  services:
+    stalwart:
+      loadBalancer:
+        servers:
+          - url: http://10.10.50.91:8080
+    bulwark:
+      loadBalancer:
+        servers:
+          - url: http://10.10.50.91:3000
