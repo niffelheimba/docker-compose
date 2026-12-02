@@ -1,0 +1,58 @@
+name: stalwart
+
+services:
+  stalwart:
+    image: stalwartlabs/stalwart:v1.2.2@sha256:7e81ee9912eb3b45eee2e5b75c3c85b316162fdb88257c22a891506d19e4ffa2
+    container_name: stalwart
+    hostname: stalwart.home.northlake.dev
+    init: true
+    restart: unless-stopped
+    ports:
+      - "${MAIL_BIND_IP:-10.10.50.91}:25:25"
+      - "${MAIL_BIND_IP:-10.10.50.91}:465:465"
+      - "${MAIL_BIND_IP:-10.10.50.91}:993:993"
+      - "${MAIL_BIND_IP:-10.10.50.91}:995:995"
+      - "${MAIL_BIND_IP:-10.10.50.91}:4190:4190"
+      - "${MAIL_BIND_IP:-10.10.50.91}:8443:443"
+      # First-run setup stays private to SSH until configuration is complete.
+      - "${STALWART_HTTP_BIND:-127.0.0.1}:8080:8080"
+    volumes:
+      - stalwart-etc:/etc/stalwart
+      - stalwart-data:/var/lib/stalwart
+    logging:
+      driver: local
+      options:
+        max-size: 10m
+        max-file: "3"
+
+  bulwark:
+    image: ghcr.io/bulwarkmail/webmail:1.22.1@sha256:fa3f75716ebce58fdea0fe31d0202b5d42c5396ad943c774ff311556c433c307
+    container_name: bulwark
+    restart: unless-stopped
+    ports:
+      - "${BULWARK_HTTP_BIND:-127.0.0.1}:3000:3000"
+    environment:
+      HOSTNAME: 0.0.0.0
+      PORT: "3000"
+      # Omit JMAP_SERVER_URL until the first-run wizard has secured the admin UI.
+      # Configure https://stalwart.home.northlake.dev in that wizard.
+    volumes:
+      - bulwark-data:/app/data
+    depends_on:
+      - stalwart
+    healthcheck:
+      test: [CMD, wget, --no-verbose, --tries=1, --spider, "http://127.0.0.1:3000/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    logging:
+      driver: local
+      options:
+        max-size: 10m
+        max-file: "3"
+
+volumes:
+  stalwart-etc:
+  stalwart-data:
+  bulwark-data:
