@@ -2,8 +2,9 @@
 
 PVE1 VM303 `nl10-vm-stalwart-01` runs Ubuntu 26.04 LTS,
 2 vCPUs, 3 GiB RAM and a 64 GiB local-lvm disk on VLAN50.
-Current DHCP address: `10.10.50.91`, MAC `BC:24:11:2A:16:18`.
-The address is not reserved; reserve it before changing DHCP leases or routing.
+Static address: `10.10.50.91/24`, gateway/DNS `10.10.50.1`,
+MAC `BC:24:11:2A:16:18`. Proxmox cloud-init and guest netplan use this address;
+a matching UniFi reservation prevents DHCP allocation to another client.
 
 - Stalwart admin: https://stalwart.home.northlake.dev/admin/
 - Bulwark webmail: https://mail.home.northlake.dev/
