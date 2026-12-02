@@ -73,7 +73,7 @@ services:
   traefik-manager:
     # Upstream currently publishes the ARM64-compatible Docker image as latest;
     # the v1.15.0 tag is not available to OCI VM1's Docker engine.
-    image: ghcr.io/chr0nzz/traefik-manager:1.15.9@sha256:d05e430b4c4036d3697bf073344caf3a66fb6ae2d19223781893158824700d35
+    image: ghcr.io/chr0nzz/traefik-manager:1.16.0@sha256:0efcf191d0bd903cc6aad7311e252c7756ecc987fc5a299b9ecde8c62cacc7ea
     container_name: traefik-manager
     restart: unless-stopped
     environment:
