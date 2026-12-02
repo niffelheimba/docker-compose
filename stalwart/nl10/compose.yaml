@@ -14,7 +14,7 @@ services:
       - "${MAIL_BIND_IP:-10.10.50.91}:995:995"
       - "${MAIL_BIND_IP:-10.10.50.91}:4190:4190"
       - "${MAIL_BIND_IP:-10.10.50.91}:8443:443"
-      - "${STALWART_HTTP_BIND:-10.10.50.91}:8080:8080"
+      - "${STALWART_HTTP_BIND:-127.0.0.1}:8080:8080"
     volumes:
       - stalwart-etc:/etc/stalwart
       - stalwart-data:/var/lib/stalwart
@@ -29,7 +29,7 @@ services:
     container_name: bulwark
     restart: unless-stopped
     ports:
-      - "${BULWARK_HTTP_BIND:-10.10.50.91}:3000:3000"
+      - "${BULWARK_HTTP_BIND:-127.0.0.1}:3000:3000"
     env_file:
       - /opt/arcane/projects/.secrets/bulwark.env
     environment:

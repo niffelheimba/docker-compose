@@ -1,48 +1,75 @@
 # Stalwart and Bulwark — NL10
 
-Dedicated PVE1 VM303 `nl10-vm-stalwart-01`, Ubuntu 26.04 LTS,
-2 vCPUs, 3 GiB RAM, 64 GiB disk, VLAN50. Initial DHCP address: `10.10.50.91`.
-Reserve or statically assign the address before relying on permanent routing.
+PVE1 VM303 `nl10-vm-stalwart-01` runs Ubuntu 26.04 LTS,
+2 vCPUs, 3 GiB RAM and a 64 GiB local-lvm disk on VLAN50.
+Current DHCP address: `10.10.50.91`, MAC `BC:24:11:2A:16:18`.
+The address is not reserved; reserve it before changing DHCP leases or routing.
 
-Stalwart serves `northlake.dev` mail under `stalwart.home.northlake.dev`.
-Bulwark's intended HTTPS address is `mail.home.northlake.dev`.
-Both images are pinned by release and digest. Stalwart configuration/data and
-Bulwark configuration/sessions are separate persistent named volumes.
+- Stalwart admin: https://stalwart.home.northlake.dev/admin/
+- Bulwark webmail: https://mail.home.northlake.dev/
+- Mail-address domain: `northlake.dev`.
+- Both HTTPS routes use the existing private-network allowlist and proxy TLS.
+- Stalwart configuration/data and Bulwark state use separate persistent volumes.
 
 ## Arcane deployment
 
-The rootful Docker host runs its own Arcane agent. Select
-`NL10-VM-STALWART-01`, existing Forgejo repository, branch `main`, Compose path
-`stalwart/nl10/compose.yaml`, project `stalwart`, whole-directory sync.
-Automatic sync every five minutes can redeploy this project when source changes.
-Keep all credentials outside Git and outside the synchronized project directory.
+Environment `NL10-VM-STALWART-01` (`045bf683-e6ae-4702-bf47-cd99e7100c2d`)
+has a dedicated 3.1.1 agent on standard Docker. Agent configuration lives at
+`/opt/arcane/compose.yaml`, with projects mounted at `/opt/arcane/projects`.
+The agent uses UID1000 and the Docker socket's existing GID986.
+Its enrollment credential is root-private in `/etc/arcane/agent.env`.
 
-## First run and routing
+Project `stalwart` (`50c5adda-f350-496c-ab58-d28c313e336b`) is managed by
+Git sync `e4666df0-4787-45fb-badf-d969092787cf`: existing Forgejo source,
+branch `main`, `stalwart/nl10/compose.yaml`, whole-directory sync,
+automatic every five minutes, image pulling and deployment enabled.
+Changed synchronized files can automatically redeploy this project.
 
-Setup ports are loopback-only initially. Use SSH forwarding:
+The live project `.env` selects the private VM address for both HTTP backends.
+It stays local and is preserved by Git sync. Compose defaults remain loopback
+for safe first-run use on a fresh host. Set private binds only after bootstrap.
+
+## Credentials and first run
+
+Credentials remain outside Git and outside the synchronized project:
+
+- Stalwart native administrator `admin@northlake.dev`:
+  root0600 `/etc/stalwart-deployment/initial-admin.json` on VM303.
+- Bulwark native admin password:
+  UID1000/GID9860600 `/opt/arcane/projects/.secrets/bulwark.env`, inside a0700
+  directory. Compose requires this file; `ADMIN_PASSWORD` seeds Bulwark's native
+  persistent password hash on first startup.
+
+Replace initial credentials after taking ownership. Keep secrets out of Git.
+
+For a fresh installation, create the private Bulwark env file and bootstrap
+Stalwart through SSH forwarding while the web listeners remain loopback-only:
 
 ```sh
 ssh -L 8080:127.0.0.1:8080 -L 3000:127.0.0.1:3000 service@10.10.50.91
 ```
 
-Complete Stalwart's bootstrap at `http://127.0.0.1:8080/admin` and Bulwark's
-setup at `http://127.0.0.1:3000`. Initial bootstrap credentials/setup tokens
-are emitted by the respective container logs; treat them as secrets.
-Use hostname `stalwart.home.northlake.dev`, email domain `northlake.dev`,
-and Bulwark JMAP URL `https://stalwart.home.northlake.dev`.
-Configure Stalwart OAuth registration and CORS for
-`https://mail.home.northlake.dev` before normal browser use.
+Use `stalwart.home.northlake.dev`, domain `northlake.dev`, internal directory,
+RocksDB and manual DNS. Restart Stalwart once after bootstrap.
+The deployed server generated DKIM keys. Automatic ACME is disabled on Stalwart;
+browser TLS terminates on the existing private proxy. Direct mail-protocol TLS
+certificates require further configuration before client use.
 
-After securing both apps, expose their HTTP listeners only to the private
-reverse proxy and install HTTPS routes for the intended hostnames. Stalwart
-HTTPS is published privately on8443. No public MX/SPF/DKIM/DMARC, WAN forwarding
-or existing mail-provider cutover is performed by this Compose file.
+Bulwark uses Stalwart's public HTTPS URL and internal `http://stalwart:8080`.
+The standalone proxy definition in `docs/traefik/nl10/stalwart.yml` is installed
+on ProxyAuth's watched dynamic directory. It permits CORS only for
+`https://mail.home.northlake.dev`. Optional Stalwart OAuth registration and
+interactive browser sign-in remain untested; authenticated JMAP is verified.
+
+No public MX/SPF/DKIM/DMARC, WAN forwarding or existing provider cutover was
+performed. External send/receive and mailbox-user provisioning remain separate.
 
 ## Recovery
 
-Disable only this project's Git sync, then stop the `stalwart` project in Arcane.
-Retain all three volumes. VM-level recovery can stop VM303 without affecting
-other VMs. Do not use `down --volumes` or delete the VM/disks to troubleshoot.
+Disable only this project's Git sync and stop project `stalwart` in Arcane.
+Retain all three volumes. Remove only ProxyAuth's standalone `stalwart.yml`
+router file if reverting routing. VM303 can be stopped without affecting other
+VMs. Do not use `down --volumes` or delete the VM/disks to troubleshoot.
 
 Official references: [Stalwart Docker](https://stalw.art/docs/install/platform/docker/),
 [Bulwark Compose](https://www.bulwarkmail.org/docs/deployment/docker/compose).
