@@ -59,8 +59,32 @@ certificates require further configuration before client use.
 Bulwark uses Stalwart's public HTTPS URL and internal `http://stalwart:8080`.
 The standalone proxy definition in `docs/traefik/nl10/stalwart.yml` is installed
 on ProxyAuth's watched dynamic directory. It permits CORS only for
-`https://mail.home.northlake.dev`. Optional Stalwart OAuth registration and
-interactive browser sign-in remain untested; authenticated JMAP is verified.
+`https://mail.home.northlake.dev`. Authenticated JMAP is verified.
+
+## Kanidm sign-in
+
+Both interfaces use the public Kanidm client `stalwart`, with PKCE and strict
+callbacks. Stalwart Community accepts one external issuer, so Bulwark shares
+`https://idm.northlake.dev/oauth2/openid/stalwart`. No OAuth secret is needed.
+Stalwart's native WebUI OAuth client with the same ID preserves recovery login.
+
+Each app's users group contains `northlake_users` and its app-admin group.
+Each app-admin group contains `northlake_admins`; `stalwart_admins` additionally
+contains `bulwark_admins`, as approved. This grants family and guest users access
+through the existing `northlake_users` hierarchy. The limited `mail_groups`
+claim carries the four app groups as an array.
+
+Stalwart directory `jrobyxhiaaaa` validates the issuer and `stalwart` audience,
+uses `preferred_username` with domain `northlake.dev`, and maps `mail_groups`
+to local groups. Both app-admin groups have User and System Administrator roles;
+users groups retain default roles. Bulwark's automatic administrator access
+follows Stalwart administrator status. Native recovery credentials remain local.
+
+The live Stalwart directory, groups, WebUI client and authentication settings
+are persistent management configuration, not Compose-managed bootstrap settings.
+Pre-change management and Bulwark data backups are root-private on VM303 under
+`/etc/stalwart-deployment/oidc-20261202`. Interactive sign-in needs verification
+with a normal Kanidm user; app accounts are provisioned when first authenticated.
 
 No public MX/SPF/DKIM/DMARC, WAN forwarding or existing provider cutover was
 performed. External send/receive and mailbox-user provisioning remain separate.

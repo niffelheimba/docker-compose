@@ -39,6 +39,12 @@ services:
       JMAP_INTERNAL_SERVER_URL: http://stalwart:8080
       APP_NAME: Northlake Mail
       COOKIE_SECURE: "true"
+      OAUTH_ENABLED: "true"
+      OAUTH_ONLY: "false"
+      OAUTH_CLIENT_ID: stalwart
+      OAUTH_ISSUER_URL: https://idm.northlake.dev/oauth2/openid/stalwart
+      OAUTH_SCOPES: openid profile email urn:stalwart:oauth:scope:full
+      STALWART_ADMIN_ACCESS: auto
     volumes:
       - bulwark-data:/app/data
     depends_on:
