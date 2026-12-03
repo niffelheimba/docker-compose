@@ -34,7 +34,7 @@ for safe first-run use on a fresh host. Set private binds only after bootstrap.
 
 Credentials remain outside Git and outside the synchronized project:
 
-- Stalwart native administrator `admin` (use the exact short username for recovery):
+- Initial Stalwart bootstrap administrator (internal-directory password):
   root0600 `/etc/stalwart-deployment/initial-admin.json` on VM303.
 - Bulwark native admin password:
   UID1000/GID9860600 `/opt/arcane/projects/.secrets/bulwark.env`, inside a0700
@@ -66,25 +66,41 @@ on ProxyAuth's watched dynamic directory. It permits CORS only for
 Both interfaces use the public Kanidm client `stalwart`, with PKCE and strict
 callbacks. Stalwart Community accepts one external issuer, so Bulwark shares
 `https://idm.northlake.dev/oauth2/openid/stalwart`. No OAuth secret is needed.
-Stalwart's native WebUI OAuth client with the same ID preserves recovery login.
+Stalwart also has a native WebUI OAuth client with the same ID for internal
+authorization flows; this does not bypass the external directory.
 
 Each app's users group contains `northlake_users` and its app-admin group.
 Each app-admin group contains `northlake_admins`; `stalwart_admins` additionally
 contains `bulwark_admins`, as approved. This grants family and guest users access
-through the existing `northlake_users` hierarchy. The limited `mail_groups`
-claim carries the four app groups as an array.
+through the existing `northlake_users` hierarchy. The app groups control access
+in Kanidm. They are not imported as Stalwart group accounts: Stalwart groups
+are shared mailboxes, and their roles do not pass to their members.
 
 Stalwart directory `jrobyxhiaaaa` validates the issuer and `stalwart` audience,
-uses `preferred_username` with domain `northlake.dev`, and maps `mail_groups`
-to local groups. Both app-admin groups have User and System Administrator roles;
-users groups retain default roles. Bulwark's automatic administrator access
-follows Stalwart administrator status. Native recovery credentials remain local.
+uses `preferred_username` with domain `northlake.dev`, with `claimGroups` unset.
+Nicholas and Jacob were verified as current Kanidm mail-admin group members and
+assigned Admin on their individual Stalwart user accounts. Ordinary new users
+receive User. Bulwark's automatic admin access follows the individual Stalwart
+administrator status. Changing Kanidm admin membership does not currently
+synchronize the Stalwart role; an administrator must reconcile it explicitly.
+
+Four initially imported group accounts were disconnected from users and given
+empty roles/permissions. Their small initialized data is retained for recovery;
+they should disappear from users' account switchers after a new sign-in.
+
+After changing Application OAuth settings, use Stalwart's UpdateApps action to
+regenerate served WebUI HTML. ReloadSettings alone did not publish OAuth client
+metadata on version 1.2.2. Refresh the browser afterward.
 
 The live Stalwart directory, groups, WebUI client and authentication settings
 are persistent management configuration, not Compose-managed bootstrap settings.
 Pre-change management and Bulwark data backups are root-private on VM303 under
 `/etc/stalwart-deployment/oidc-20261202`. Interactive sign-in needs verification
 with a normal Kanidm user; app accounts are provisioned when first authenticated.
+The bootstrap password stops authenticating through the external directory once
+credential caches expire. SSH recovery uses Stalwart's documented temporary
+`STALWART_RECOVERY_ADMIN` procedure; no persistent recovery override is configured.
+Do not enable recovery/migration mode for an ordinary login repair.
 
 No public MX/SPF/DKIM/DMARC, WAN forwarding or existing provider cutover was
 performed. External send/receive and mailbox-user provisioning remain separate.
