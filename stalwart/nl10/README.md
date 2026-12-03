@@ -34,7 +34,7 @@ for safe first-run use on a fresh host. Set private binds only after bootstrap.
 
 Credentials remain outside Git and outside the synchronized project:
 
-- Stalwart native administrator `admin@northlake.dev`:
+- Stalwart native administrator `admin` (use the exact short username for recovery):
   root0600 `/etc/stalwart-deployment/initial-admin.json` on VM303.
 - Bulwark native admin password:
   UID1000/GID9860600 `/opt/arcane/projects/.secrets/bulwark.env`, inside a0700
