@@ -43,7 +43,7 @@ services:
   # Optional server-side slicing. Enable the slicer profile explicitly in Arcane.
   # No published port: only Bambuddy can reach this API on the project network.
   orca-slicer-api:
-    image: ghcr.io/maziggy/orca-slicer-api:latest
+    image: ghcr.io/maziggy/orca-slicer-api:latest@sha256:c83a55265c39140075f79c196f5f7f6ec6ff22509b9201a66a7397cb4db0e82f
     profiles: [slicer]
     restart: unless-stopped
     environment:
