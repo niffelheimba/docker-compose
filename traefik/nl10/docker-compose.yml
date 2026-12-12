@@ -2,7 +2,7 @@ name: nl10-traefik
 
 services:
   traefik:
-    image: traefik:v3.8.0@sha256:00c9734983e74ae35a1fc18eaee9e9da13f3dde95c4e45b3b8c3b60e0dbd2d17
+    image: traefik:v3.8.2@sha256:2726607832a1f9475c4b011547ccc27bba3d29bca70841696e46fd3f3cdaf267
     container_name: traefik
     restart: unless-stopped
     env_file:
@@ -66,7 +66,7 @@ services:
 
   traefik-manager-agent:
     # Upstream currently publishes the ARM64-compatible Docker image as latest.
-    image: ghcr.io/chr0nzz/traefik-manager-agent:1.15.9@sha256:594bb211d18d12663953420c1607f34ede0526e42915f90fc589fcfbab535099
+    image: ghcr.io/chr0nzz/traefik-manager-agent:1.16.2@sha256:4bcbdbca0104586c962731ffd01b8d33393eecc563f5e3a101bafd8dd6f52f48
     container_name: traefik-manager-agent
     restart: unless-stopped
     environment:
