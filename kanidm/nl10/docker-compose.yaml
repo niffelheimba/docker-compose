@@ -2,7 +2,7 @@ name: kanidm
 
 services:
   certdumper:
-    image: ghcr.io/kereis/traefik-certs-dumper:1.8.33@sha256:f5b94de8a15b71deafe7d989412d2755d8ab967cfc8be0ce44e87c201a3ed815
+    image: ghcr.io/kereis/traefik-certs-dumper:1.8.35@sha256:aee08622506326b0ec0a041e60b30811aa492a09ee7ef8fab241af060eb41de2
     container_name: kanidm-home-certdumper
     command: --restart-containers kanidm-home
     restart: unless-stopped
@@ -17,7 +17,7 @@ services:
       OVERRIDE_GID: "1000"
 
   kanidmd:
-    image: docker.io/kanidm/server:1.12.2@sha256:555618fc71aa5cbbacf0041136f8a5430615ee215d677386594726abcc18dbf0
+    image: docker.io/kanidm/server:1.12.3@sha256:584c9b301e1c24cf7e62b808b19d13904f11e4a55887b68368e157824fa39b6c
     container_name: kanidm-home
     restart: unless-stopped
     depends_on:
