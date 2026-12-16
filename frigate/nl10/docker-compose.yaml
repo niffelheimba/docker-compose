@@ -15,9 +15,11 @@ services:
         echo "Waiting for NAS mount /media/frigate...";
         sleep 10;
       done;
+      python3 /usr/local/bin/nginx-websocket-timeout.py || exit 1;
       exec /init'
 
     volumes:
+      - ./nginx-websocket-timeout.py:/usr/local/bin/nginx-websocket-timeout.py:ro
       - /etc/localtime:/etc/localtime:ro
       - /etc/Frigate/config:/config
       - ${FRIGATE_MEDIA_PATH:-/mnt/Frigate-rootless}:/media/frigate

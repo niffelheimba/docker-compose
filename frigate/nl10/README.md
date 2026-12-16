@@ -43,3 +43,24 @@ validation is complete. Stop rootless Frigate before any rollback. The pinned
 application version is unchanged, but reconcile any new database writes rather
 than restoring an older database blindly. Keep the mapped mount available while
 rootless Frigate is running.
+
+## Browser WebSocket backpressure
+
+At startup, nginx-websocket-timeout.py derives proxy-websocket.conf from the
+image's proxy.conf and changes only send_timeout to 30s. Only the /ws location
+uses this include; playback, exports, authentication and video transports retain
+the upstream configuration. This bounds the known slow-browser sendall/shared-IPC
+stall (upstream discussion #24051) before the six-segment recording cache is lost.
+The script refuses unknown nginx layouts and is safe to run repeatedly.
+
+The helper is mounted read-only from this project directory and invoked before
+/init, so container recreation and image updates regenerate the scoped include.
+Keep the helper beside the Compose definition when deploying. On image upgrades,
+verify the helper still recognizes the nginx layout and nginx -t passes.
+
+For an already running container, back up nginx.conf, execute the helper, run
+nginx -t and use nginx -s reload. A reload can let existing WebSockets finish on
+old workers; verify eventual worker retirement or reconnect the browser sessions.
+Rollback removes the helper mount/invocation from Compose and restores the
+original /ws include (proxy.conf) before nginx validation/reload. No media or
+Frigate database rollback is needed.
