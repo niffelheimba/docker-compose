@@ -58,6 +58,9 @@ and digest update PRs automatically, requires dashboard approval for major updat
 and disables automerge. PR and branch creation have no hourly or concurrency caps.
 Updates are grouped by Compose file, with major upgrades kept separate for approval.
 Kanidm server replicas remain a shared group across both sites.
+Alloy image updates share an `Alloy instances` group across all hosts, overriding
+the per-Compose-file grouping. Major updates still require dashboard approval;
+host-specific configurations and image pins remain independently deployed.
 
 Database images and persistent backends (including OpenBao and Loki) use separate
 `database review` groups per Compose file and dependency. Every update in these

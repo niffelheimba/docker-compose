@@ -103,6 +103,14 @@
         "getmeili/meilisearch"
       ],
       "allowedVersions": "/^1\\.57\\./"
+    },
+    {
+      "description": "Review Alloy image updates for all hosts in one pull request",
+      "matchPackageNames": [
+        "grafana/alloy"
+      ],
+      "groupName": "Alloy instances",
+      "groupSingleUpdates": true
     }
   ],
   "branchConcurrentLimit": 0
