@@ -2,7 +2,7 @@ name: kanidm
 
 services:
   certdumper:
-    image: ghcr.io/kereis/traefik-certs-dumper:1.8.35@sha256:aee08622506326b0ec0a041e60b30811aa492a09ee7ef8fab241af060eb41de2
+    image: ghcr.io/kereis/traefik-certs-dumper:1.8.36@sha256:a227f786dba7eff6fe3cf8ea1cebe1b3351870ea582f732149e617f575befc1d
     container_name: kanidm-home-certdumper
     command: --restart-containers kanidm-home
     restart: unless-stopped
