@@ -2,7 +2,7 @@ name: homelable
 
 services:
   backend:
-    image: ghcr.io/pouzor/homelable-backend:latest@sha256:42e7cf7874d67ae43e0c337caa7d02784fa827a1ec5221049f1c51781ff48ddf
+    image: ghcr.io/pouzor/homelable-backend:latest@sha256:b9846df5c8b6589e2a7ec1b446305953e5eadcf45d807228bfe441c7121d1ce3
     restart: unless-stopped
     env_file:
       - .env
@@ -22,7 +22,7 @@ services:
       - homelable
 
   frontend:
-    image: ghcr.io/pouzor/homelable-frontend:latest@sha256:301325dc8fbd6337b159f68a1a0e4f18dd527ee39d155447b8b472a56691aff2
+    image: ghcr.io/pouzor/homelable-frontend:latest@sha256:f93a05b4abde60e1c104214ba39ead1c550175d6599c004cb1ee6b480fa5b775
     restart: unless-stopped
     ports:
       - "${HOMELABLE_BIND_IP:-0.0.0.0}:${HOMELABLE_PORT:-3010}:80"
