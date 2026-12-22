@@ -34,7 +34,7 @@ Configure LAN DNS and a Traefik Manager HTTPS route for `homelable.home.northlak
 
 The backend and SQLite database have no published ports. Back up the `backend_data` volume, including uploads. Docker bridge networking supports routed scans but cannot discover LAN MAC addresses. No scans are run by this repository setup.
 
-Backend, frontend and optional MCP are pinned to the published 4.0.0 release with individual manifest digests. Edit the Compose references together; the old `HOMELABLE_VERSION` override is no longer used. This review-branch change switches from main builds to release images and is not deployed. Back up application data and review [the image policy](../../docs/versioned-image-policy.md) before merging or deploying.
+Backend, frontend and optional MCP are pinned to the published 4.0.0 release with individual manifest digests. Edit the Compose references together; the old `HOMELABLE_VERSION` override is no longer used. This change switches from main builds to release images. Back up application data and review [the image policy](../../docs/versioned-image-policy.md) before merging or deploying.
 
 ## Kanidm access
 

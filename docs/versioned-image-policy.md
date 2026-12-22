@@ -6,7 +6,7 @@ multi-platform manifest digests and published version labels were read without
 pulling images or starting containers. The machine-readable observations are in
 [image-pin-audit-2026-12-21.json](image-pin-audit-2026-12-21.json).
 
-This work is published on a review branch. It has not been merged or deployed.
+These changes were prepared and validated on a review branch before deployment.
 Active Arcane Git Syncs currently deploy Forgejo `main`; merging this branch
 would therefore apply changes to their running projects. The older shared-checkout README's
 claim that active syncs still used GitHub was superseded by current Forgejo
@@ -18,7 +18,7 @@ documentation and direct database inspection on December 21. Do not merge a chan
 | --- | --- | --- |
 | Karakeep web | `0.36.0` plus verified release digest | Replaces a newer nightly with the older December 6 stable release. Take a consistent data backup and verify downgrade compatibility before deploying. Existing Meilisearch 1.57 and Chrome 124 pins are preserved; this audit does not establish that the older app supports the migrated search/data state. |
 | Homelable backend/frontend/MCP | `4.0.0` plus each image's digest | Switches main-branch images to the matching published release. Back up application data and review the 4.0 migration/configuration notes. Optional MCP remains disabled unless its profile is enabled. |
-| Orca slicing profile | `bambuddy-1.4.0` plus existing digest | Versioned alias has exactly the same digest as the previous pinned `latest`; this is an artifact-preserving tag change. No deployment needed by this review branch. |
+| Orca slicing profile | `bambuddy-1.4.0` plus existing digest | Versioned alias has exactly the same digest as the previous pinned `latest`; this is an artifact-preserving tag change. The disabled profile remains opt-in. |
 | Fluxer first-party services | Individual timestamp versions plus digests | Each is verified equivalent to its current upstream `v1` alias at audit time. Services do not share one timestamp. This is a reproducible source snapshot, not a tested coordinated deployment or a claim that the old Compose template is compatible with these builds. |
 | Archived and undeployed stacks | Verified published version and digest defaults | These are new reproducible defaults, not evidence of previous deployment. Archive exclusion from Renovate is preserved; do not start them against existing data without compatibility review. |
 
@@ -54,8 +54,8 @@ remain explicit in comments. Source mappings can be extended in
 `renovate/nl10/release-notes-sources.json`.
 
 Existing Renovate update groups, database migration approval rules, archive
-exclusions and automerge settings are preserved. This branch does not repair
-Arcane's own WebUI self-updater or deploy the proposed image changes.
+exclusions and automerge settings are preserved. This policy does not repair
+Arcane's own WebUI self-updater or change the configured Git Sync sources.
 
 Upstream references: [Karakeep 0.36.0](https://github.com/karakeep-app/karakeep/releases/tag/v0.36.0),
 [Homelable 4.0.0](https://github.com/Pouzor/homelable/releases/tag/v4.0.0),

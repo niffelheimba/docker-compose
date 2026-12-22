@@ -41,7 +41,7 @@ Run `node scripts/check-image-pins.cjs` to check all repository defaults.
 
 Karakeep proposes stable 0.36.0 instead of a newer nightly; Homelable proposes
 matching 4.0.0 backend/frontend/MCP images. These are channel changes, not cosmetic
-renames. They remain on a review branch, not deployed; read the audit's backup
+renames. Read the audit's backup
 and compatibility requirements before merging. Orca's versioned alias preserves
 its existing digest. Fluxer uses individually verified timestamp builds.
 Local `northlake/error-pages:1.0.0` builds retain their project version and source.
