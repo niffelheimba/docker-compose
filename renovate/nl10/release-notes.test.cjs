@@ -1,0 +1,67 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { imageChanges, exactRelease, renderSection, main } = require('./release-notes.cjs');
+test('Compose diff pairs exact changed images, deduplicates replicas and skips interpolation', () => {
+  const hunk = '@@ -1 +1 @@\n- image: ghcr.io/a/b:v1.0.0@sha256:aaa\n+ image: ghcr.io/a/b:v1.1.0@sha256:bbb\n';
+  const changes = imageChanges(hunk + hunk + '@@\n- image: ${IMAGE}:1\n+ image: ${IMAGE}:2\n');
+  assert.equal(changes.length, 1);
+  assert.equal(changes[0].before.tag, 'v1.0.0');
+  assert.equal(changes[0].after.tag, 'v1.1.0');
+});
+test('release selection never substitutes latest, partial or nearby versions', () => {
+  const releases = [{ tag_name: 'v1.2.3', body: 'correct' }, { tag_name: 'v1.2.4', body: 'wrong' }];
+  assert.equal(exactRelease(releases, '1.2.3').body, 'correct');
+  assert.equal(exactRelease(releases, '1.2.3-rootless', '-rootless').body, 'correct');
+  for (const tag of ['latest', '1.2', 'v1.2.5']) assert.equal(exactRelease(releases, tag), null);
+  assert.equal(exactRelease([{ tag_name: 'v1.2.3', draft: true }], 'v1.2.3'), null);
+  assert.equal(exactRelease([{ tag_name: '4.47', body: 'publisher full version' }], '4.47').body, 'publisher full version');
+  assert.equal(exactRelease([{ tag_name: '124', body: 'browser release' }], '124').body, 'browser release');
+  assert.equal(exactRelease([{ tag_name: 'v8.12.2', body: 'redis release' }], '8.12.2-alpine', '-alpine').body, 'redis release');
+});
+test('same-tag digest changes never acquire unrelated release notes', () => {
+  const [c] = imageChanges('@@\n- image: a/b:latest@sha256:aaa\n+ image: a/b:latest@sha256:bbb');
+  assert.match(renderSection(c, 'a/b', [{ tag_name: 'latest', body: 'UNRELATED' }]), /Only the image digest changed/);
+  assert.doesNotMatch(renderSection(c, 'a/b', []), /UNRELATED/);
+});
+test('end-to-end: anonymous reads, dry-run, one comment, update and idempotency', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'notes-test-'));
+  fs.writeFileSync(path.join(dir, 'token'), 'forgejo-test-secret');
+  fs.writeFileSync(path.join(dir, 'sources.json'), JSON.stringify({ 'a/b': 'a/b' }));
+  const env = { RENOVATE_ENDPOINT: 'https://forgejo.example/api/v1/', RENOVATE_REPOSITORIES: 'a/config', RELEASE_NOTES_FORGEJO_TOKEN_FILE: path.join(dir, 'token'), RELEASE_NOTES_SOURCES: path.join(dir, 'sources.json'), RELEASE_NOTES_CACHE_DIR: dir };
+  let comments = [], writes = 0, github = 0, target = 'v1.1.0';
+  const saved = global.fetch;
+  global.fetch = async (url, options) => {
+    url = String(url);
+    let data;
+    if (url.startsWith('https://api.github.com/')) {
+      github++;
+      assert.equal(options.headers.Authorization, undefined);
+      assert.equal(options.redirect, 'error');
+      data = [{ tag_name: 'v1.1.0', body: 'Fixes #42 thanks @someone' }, { tag_name: 'v1.2.0', body: 'More fixes' }];
+    } else {
+      assert.equal(new URL(url).origin, 'https://forgejo.example');
+      assert.equal(options.headers.Authorization, 'token forgejo-test-secret');
+      const p = new URL(url).pathname;
+      if (p.endsWith('/user')) data = { id: 7 };
+      else if (p.endsWith('/pulls')) data = [{ number: 1, user: { id: 7 }, body: '<!--renovate-debug:abc-->', head: { ref: 'renovate/a-b', sha: 'head' } }, { number: 2, user: { id: 99 }, body: 'renovate-debug:', head: { ref: 'renovate/other' } }];
+      else if (p.endsWith('.diff')) return new Response(`@@\n- image: a/b:v1.0.0\n+ image: a/b:${target}`);
+      else if (p.endsWith('/pulls/1')) data = { state: 'open', head: { sha: 'head' } };
+      else if (options.method === 'POST') { writes++; data = { id: 12, user: { id: 7 }, ...JSON.parse(options.body) }; comments.push(data); }
+      else if (options.method === 'PATCH') { writes++; data = { ...comments[0], ...JSON.parse(options.body) }; comments[0] = data; }
+      else if (p.endsWith('/comments')) data = comments;
+      else throw Error('Unexpected URL ' + url);
+    }
+    return new Response(JSON.stringify(data), { headers: { 'content-type': 'application/json' } });
+  };
+  try {
+    await main({ ...env, RELEASE_NOTES_DRY_RUN: 'true' }); assert.equal(writes, 0);
+    await main(env); assert.equal(writes, 1); assert.equal(comments.length, 1);
+    assert.match(comments[0].body, /github.com\/a\/b\/issues\/42/);
+    assert.doesNotMatch(comments[0].body, /@someone/);
+    await main(env); assert.equal(writes, 1); assert.equal(github, 1);
+    target = 'v1.2.0'; await main(env); assert.equal(writes, 2); assert.equal(comments.length, 1);
+  } finally { global.fetch = saved; fs.rmSync(dir, { recursive: true, force: true }); }
+});

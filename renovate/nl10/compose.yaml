@@ -15,10 +15,13 @@ services:
       RENOVATE_ENDPOINT: ${RENOVATE_ENDPOINT:-https://git.home.northlake.dev/api/v1/}
       RENOVATE_REPOSITORIES: ${RENOVATE_REPOSITORIES:-nicholas/docker-compose}
       RENOVATE_INTERVAL_SECONDS: ${RENOVATE_INTERVAL_SECONDS:-3600}
+      RELEASE_NOTES_ENABLED: ${RELEASE_NOTES_ENABLED:-true}
       LOG_LEVEL: info
     volumes:
       - ./config.js:/opt/renovate/config.js:ro
       - ./run.sh:/opt/renovate/run.sh:ro
+      - ./release-notes.cjs:/opt/renovate/release-notes.cjs:ro
+      - ./release-notes-sources.json:/opt/renovate/release-notes-sources.json:ro
     secrets:
       - source: renovate_token
         target: renovate_token

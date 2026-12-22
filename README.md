@@ -33,21 +33,19 @@ directory. Moving Git source does not authorize moving live data.
 
 ## Image pins
 
-The 2026-11-01 audit pins verified services to their exact deployed release and
-manifest digest. See [the inventory](docs/image-inventory-2026-11-01.json) for
-references and explicit coverage gaps. Digest pins preserve the actual running
-artifact even when a publisher rebuilds a version tag.
+The [November 1 inventory](docs/image-inventory-2026-11-01.json) is historical.
+The [December 21 audit](docs/versioned-image-policy.md) replaces moving defaults
+with verified published versions and manifest digests across active, optional,
+archived and undeployed Compose files. Other existing version pins are preserved.
+Run `node scripts/check-image-pins.cjs` to check all repository defaults.
 
-- Karakeep is a nightly image; Homelable backend/frontend are main-branch builds.
-  Their deployed digests are frozen without claiming they are stable releases.
-- Alloy deliberately differs by host: cloud and home Multi run 1.21.0; home
-  ProxyAuth runs 1.20.1. Select the correct variant instead of upgrading it
-  implicitly through a shared file.
-- Archived, undeployed and stopped stacks are not assigned guessed versions.
-  Their floating defaults are intentionally preserved. Homelable's optional MCP
-  profile is also unverified.
-- Local `northlake/error-pages:1.0.0` builds retain their exact project version;
-  the source and Dockerfiles remain alongside each Traefik variant.
+Karakeep proposes stable 0.36.0 instead of a newer nightly; Homelable proposes
+matching 4.0.0 backend/frontend/MCP images. These are channel changes, not cosmetic
+renames. They remain on a review branch, not deployed; read the audit's backup
+and compatibility requirements before merging. Orca's versioned alias preserves
+its existing digest. Fluxer uses individually verified timestamp builds.
+Local `northlake/error-pages:1.0.0` builds retain their project version and source.
+The anonymous release-notes companion needs no GitHub account or token.
 
 For Forgejo/Renovate, point the repository URL at its new remote and use its
 Docker Compose manager with digest updates. Keep both Kanidm replicas in the
@@ -79,7 +77,7 @@ select them explicitly with `-PrNumbers` and `-AllowDatabase`; `-AllowMajor` alo
 does not include database PRs and `-MergeAll` cannot be combined with `-AllowDatabase`.
 
 Enabled Arcane Git syncs track this Forgejo repository's `main` every five minutes.
-In the installed Arcane 3.0.1, changed Compose files can redeploy running stacks
+In the verified installed Arcane 3.3.1, changed Compose files can redeploy running stacks
 even when the explicit image-pull/redeploy flags are disabled. Review and merge
 with deployment in mind; verify completed deployment jobs and application health.
 There is no automatic merge policy.

@@ -1,0 +1,290 @@
+{
+  "baseCommit": "7decf50a0df403d1f091f43a4f0c19fff34d7206",
+  "observedAt": "2026-12-22T04:41:04.604Z",
+  "changed": [
+    {
+      "file": "archive/authentik/docker-compose.yaml",
+      "imageLines": 4
+    },
+    {
+      "file": "archive/checkmate/docker-compose.yaml",
+      "imageLines": 2
+    },
+    {
+      "file": "archive/cloudflare-ddns/docker-compose.yaml",
+      "imageLines": 1
+    },
+    {
+      "file": "archive/linkwarden/docker-compose.yaml",
+      "imageLines": 2
+    },
+    {
+      "file": "archive/pangolin/docker-compose.yaml",
+      "imageLines": 2
+    },
+    {
+      "file": "archive/semaphore/docker-compose.yaml",
+      "imageLines": 1
+    },
+    {
+      "file": "bambuddy/nl10/compose.yaml",
+      "imageLines": 1
+    },
+    {
+      "file": "fluxer.gg/docker-compose.yaml",
+      "imageLines": 26
+    },
+    {
+      "file": "homelable/nl10/docker-compose.yaml",
+      "imageLines": 3
+    },
+    {
+      "file": "karakeep/nl10/docker-compose.yaml",
+      "imageLines": 1
+    },
+    {
+      "file": "parseable/nl10/compose.yaml",
+      "imageLines": 1
+    }
+  ],
+  "references": [
+    {
+      "image": "ghcr.io/karakeep-app/karakeep",
+      "oldTag": "latest",
+      "tag": "0.36.0",
+      "digest": "sha256:b6edd18580d4db13093fcddc6cd1fafc9787524a265c4060352f34c91ca8c9d2",
+      "source": "https://github.com/karakeep-app/karakeep"
+    },
+    {
+      "image": "ghcr.io/pouzor/homelable-backend",
+      "oldTag": "latest",
+      "tag": "4.0.0",
+      "digest": "sha256:f015f18b6217c1879bee6409eb3ce33e889518a39fc4a1724cd1721dcdb6e084",
+      "source": "https://github.com/Pouzor/homelable"
+    },
+    {
+      "image": "ghcr.io/pouzor/homelable-frontend",
+      "oldTag": "latest",
+      "tag": "4.0.0",
+      "digest": "sha256:8151089d15962d006c25502b88c0aafeca0fa78852d18797bb3e37211fb47b12",
+      "source": "https://github.com/Pouzor/homelable"
+    },
+    {
+      "image": "ghcr.io/pouzor/homelable-mcp",
+      "oldTag": "latest",
+      "tag": "4.0.0",
+      "digest": "sha256:b6303bb6a927cf874975f3dd0a4b363dab19a4a18d81c2e255c0aa082c682964",
+      "source": "https://github.com/Pouzor/homelable"
+    },
+    {
+      "image": "quay.io/parseablehq/parseable",
+      "oldTag": "latest",
+      "tag": "v3.2.9",
+      "digest": "sha256:7b7043a9d50bc6dc55edb27dbddf6b0e4d94bd293cc34836d2b1fab905a544be",
+      "source": null
+    },
+    {
+      "image": "favonia/cloudflare-ddns",
+      "oldTag": "latest",
+      "tag": "1.18.0",
+      "digest": "sha256:345b41895a8846d74c62d30bd27e61101a754f8ab8da10c68115823883803afb",
+      "source": "https://github.com/favonia/cloudflare-ddns"
+    },
+    {
+      "image": "ghcr.io/linkwarden/linkwarden",
+      "oldTag": "latest",
+      "tag": "v2.17.0",
+      "digest": "sha256:7c11fde57d1a0c819b6de0079966eba3a33584d718464af7dacde22bd470ae46",
+      "source": "https://github.com/linkwarden/linkwarden"
+    },
+    {
+      "image": "ghcr.io/bluewave-labs/checkmate-backend-mono-multiarch",
+      "oldTag": "latest",
+      "tag": "v3.9.2",
+      "digest": "sha256:2feb57c620b083ab06bfb7fb6e917d7f6071298db7516b67fff8b394062647d3",
+      "source": "https://github.com/bluewave-labs/checkmate"
+    },
+    {
+      "image": "postgres",
+      "oldTag": "16-alpine",
+      "tag": "16.16-alpine",
+      "digest": "sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93",
+      "source": null
+    },
+    {
+      "image": "redis",
+      "oldTag": "alpine",
+      "tag": "8.12.2-alpine",
+      "digest": "sha256:7c001f908c1ff6b7cb87fabf75dce17abea4de0f4a4a1e26d94a43a7c2a4ddb2",
+      "source": null
+    },
+    {
+      "image": "caddy",
+      "oldTag": "2.11-alpine",
+      "tag": "2.11.9-alpine",
+      "digest": "sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0",
+      "source": "https://github.com/caddyserver/caddy-docker"
+    },
+    {
+      "image": "valkey/valkey",
+      "oldTag": "9.1-alpine",
+      "tag": "9.1.5-alpine",
+      "digest": "sha256:c2047d12bffb8c00e1aafbb2b64322250bc3ca09a3da7e0cb740d678969e94bc",
+      "source": "https://github.com/valkey-io/valkey"
+    },
+    {
+      "image": "nats",
+      "oldTag": "2.14-alpine",
+      "tag": "2.14.11-alpine",
+      "digest": "sha256:072b45f71237871f0e79137aadfcf3bec7b43dec8419f8aa3318f54f9b78c055",
+      "source": "https://github.com/nats-io/nats-docker"
+    },
+    {
+      "image": "getmeili/meilisearch",
+      "oldTag": "v1.53",
+      "tag": "v1.53.3",
+      "digest": "sha256:cf9bb47e8ecf080f0b3ca33f58a2f9d1e382d5479d360541df05e1c49841e4a9",
+      "source": "https://github.com/meilisearch/meilisearch"
+    },
+    {
+      "image": "chrislusf/seaweedfs",
+      "oldTag": "4.47",
+      "tag": "4.47",
+      "digest": "sha256:ce9e796f1fe6f06968f4c04bdaf8f678dad9c8acdfef3d244133d71bfa6bf882",
+      "source": "https://github.com/seaweedfs/seaweedfs"
+    },
+    {
+      "image": "semaphoreui/semaphore",
+      "oldTag": "v2.15.0",
+      "tag": "v2.15.0",
+      "digest": "sha256:043216c9d1a13555d5bd16b9a1f8fd56712dcb65cd087a3aaeeafc2d1956d86e",
+      "source": "https://github.com/semaphoreui/semaphore"
+    },
+    {
+      "image": "mongo",
+      "oldTag": "4.4.18",
+      "tag": "4.4.18",
+      "digest": "sha256:d23ec07162ca06646a6329c452643f37494af644d045c002a7b41873981c160d",
+      "source": null
+    },
+    {
+      "image": "fosrl/pangolin",
+      "oldTag": "1.9.0",
+      "tag": "1.9.0",
+      "digest": "sha256:649cfc6c9d7082b1bb3773a5d63e64ef33eb8744da37bcc11ea0c95ec94be285",
+      "source": null
+    },
+    {
+      "image": "traefik",
+      "oldTag": "v3.4.0",
+      "tag": "v3.4.0",
+      "digest": "sha256:4cf907247939b5d20bf4eff73abd21cb413c339600dde76dbc94a874b2578a27",
+      "source": "https://github.com/traefik/traefik"
+    },
+    {
+      "image": "livekit/livekit-server",
+      "oldTag": "v1.12.0",
+      "tag": "v1.12.0",
+      "digest": "sha256:b1281e66e35e8f9749ffbcf0fe6ab4d40d1438aa00f36c2ea7e6975e5e261e2e",
+      "source": "https://github.com/livekit/livekit"
+    },
+    {
+      "image": "ghcr.io/maziggy/orca-slicer-api",
+      "oldTag": "latest",
+      "tag": "bambuddy-1.4.0",
+      "digest": "sha256:c83a55265c39140075f79c196f5f7f6ec6ff22509b9201a66a7397cb4db0e82f",
+      "source": null
+    },
+    {
+      "image": "ghcr.io/fluxerapp/fluxer-api",
+      "oldTag": "v1",
+      "tag": "2026.1221.223919",
+      "digest": "sha256:ffc85f0fe80c1c8da77c707140f2d8a48aebdf2621ea08342e7bde1d8928043e",
+      "source": "https://github.com/fluxerapp/fluxer"
+    },
+    {
+      "image": "ghcr.io/fluxerapp/fluxer-gateway",
+      "oldTag": "v1",
+      "tag": "2026.1221.172219",
+      "digest": "sha256:3e975c6b7ec1489266e5b3caf03afeb437096dc345115bdddcc9e5470b68186c",
+      "source": "https://github.com/fluxerapp/fluxer"
+    },
+    {
+      "image": "ghcr.io/fluxerapp/fluxer-media-proxy",
+      "oldTag": "v1",
+      "tag": "2026.1220.151447",
+      "digest": "sha256:f0dc354805b946df2cd058342a1c30ff7f73ef2e6cb80a2dd99244e0c555fa6e",
+      "source": "https://github.com/fluxerapp/fluxer"
+    },
+    {
+      "image": "ghcr.io/fluxerapp/fluxer-push",
+      "oldTag": "v1",
+      "tag": "2026.1221.10907",
+      "digest": "sha256:1d79e3631381f198297c611017269e09b054c3862cbe1a7fcbee4281bbdf67ce",
+      "source": "https://github.com/fluxerapp/fluxer"
+    },
+    {
+      "image": "ghcr.io/fluxerapp/fluxer-static",
+      "oldTag": "v1",
+      "tag": "2026.1208.123947",
+      "digest": "sha256:5fc9f130e57c20f20e687cdf6625df96a07f58a57e155b3d17b146f5832d05ec",
+      "source": "https://github.com/fluxerapp/fluxer"
+    },
+    {
+      "image": "ghcr.io/fluxerapp/fluxer-app-proxy-self-hosted",
+      "oldTag": "v1",
+      "tag": "2026.1124.195247",
+      "digest": "sha256:30cb19c289a2697dd3d80f50ec43da3caab0674fdee96dd24cee7cfbb0e62370",
+      "source": "https://github.com/fluxerapp/fluxer"
+    },
+    {
+      "image": "ghcr.io/fluxerapp/fluxer-snowflakes",
+      "oldTag": "v1",
+      "tag": "2026.1208.100522",
+      "digest": "sha256:aa07f0f4e26c36ade60fdb76bf975533699e6f83bf41135c374e24ec17b4eaa4",
+      "source": "https://github.com/fluxerapp/fluxer"
+    },
+    {
+      "image": "ghcr.io/fluxerapp/fluxer-users",
+      "oldTag": "v1",
+      "tag": "2026.1208.100444",
+      "digest": "sha256:ae5f4d1d00f3a888150692c8852515dca758d121b56c50bf6b6889402341834d",
+      "source": "https://github.com/fluxerapp/fluxer"
+    },
+    {
+      "image": "ghcr.io/fluxerapp/fluxer-gifs",
+      "oldTag": "v1",
+      "tag": "2026.1220.151528",
+      "digest": "sha256:a63ff5c825ccebdad9255f6738afdedacf09858eb83fab6b93363c6aeb00c95a",
+      "source": "https://github.com/fluxerapp/fluxer"
+    },
+    {
+      "image": "ghcr.io/fluxerapp/fluxer-messages",
+      "oldTag": "v1",
+      "tag": "2026.1213.45714",
+      "digest": "sha256:4c3dcc2e1c6f3a8573bed2cde8edc8c08f599b80ac386e671912f84d9f08e068",
+      "source": "https://github.com/fluxerapp/fluxer"
+    },
+    {
+      "image": "ghcr.io/fluxerapp/fluxer-unfurl",
+      "oldTag": "v1",
+      "tag": "2026.1220.151505",
+      "digest": "sha256:74a4514a3f23d71c28dcef4d3a0dfa33795ecda9bff393669a0f2d6c3bf06adc",
+      "source": "https://github.com/fluxerapp/fluxer"
+    },
+    {
+      "image": "ghcr.io/fluxerapp/fluxer-admin",
+      "oldTag": "v1",
+      "tag": "2026.1221.220042",
+      "digest": "sha256:cd69278849d04aeffcc9148ead8083962d67cce49ad2ac2f2e906e799b994c75",
+      "source": "https://github.com/fluxerapp/fluxer"
+    },
+    {
+      "image": "ghcr.io/goauthentik/server",
+      "oldTag": "2025.6.3",
+      "tag": "2025.6.3",
+      "digest": "sha256:334354d11e015037cc1b030a9710e564f6e3545369d28789db823e86171d3fdc",
+      "source": "https://github.com/goauthentik/authentik"
+    }
+  ]
+}

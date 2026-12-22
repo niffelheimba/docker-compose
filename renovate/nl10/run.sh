@@ -26,6 +26,14 @@ while :; do
     status=$?
     child=''
     printf '%s Renovate check finished; exit=%s\n' "$(date -u +%FT%TZ)" "$status"
+    if [ "$status" -eq 0 ] && [ "${RELEASE_NOTES_ENABLED:-true}" = true ]; then
+      node /opt/renovate/release-notes.cjs &
+      child=$!
+      wait "$child"
+      notes_status=$?
+      child=''
+      printf '%s Release notes companion finished; exit=%s\n' "$(date -u +%FT%TZ)" "$notes_status"
+    fi
   else
     printf '%s WAITING FOR CREDENTIAL: populate the host token file; no registry/repository update job has run.\n' "$(date -u +%FT%TZ)"
   fi

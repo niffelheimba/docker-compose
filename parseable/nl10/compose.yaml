@@ -1,6 +1,6 @@
 services:
   parseable:
-    image: quay.io/parseablehq/parseable:latest
+    image: quay.io/parseablehq/parseable:v3.2.9@sha256:7b7043a9d50bc6dc55edb27dbddf6b0e4d94bd293cc34836d2b1fab905a544be
     container_name: parseable
     restart: unless-stopped
 

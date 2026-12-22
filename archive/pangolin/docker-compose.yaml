@@ -1,7 +1,7 @@
 name: pangolin
 services:
   pangolin:
-    image: fosrl/pangolin:1.9.0
+    image: fosrl/pangolin:1.9.0@sha256:649cfc6c9d7082b1bb3773a5d63e64ef33eb8744da37bcc11ea0c95ec94be285
     container_name: pangolin
     restart: unless-stopped
     volumes:
@@ -13,7 +13,7 @@ services:
       retries: 15
 
   traefik:
-    image: traefik:v3.4.0
+    image: traefik:v3.4.0@sha256:4cf907247939b5d20bf4eff73abd21cb413c339600dde76dbc94a874b2578a27
     container_name: traefik
     restart: unless-stopped
     ports:
