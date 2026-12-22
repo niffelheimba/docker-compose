@@ -2,7 +2,7 @@ name: karakeep
 
 services:
   web:
-    image: ghcr.io/karakeep-app/karakeep:latest@sha256:d6e47fa30053b849fa4ff30d10df378b8953b2384741acef13964094680f1afc
+    image: ghcr.io/karakeep-app/karakeep:latest@sha256:12a1ae86fd730e0e4cb8080f20e8e434ca92b49fb620407fd61d4d096da184af
     restart: unless-stopped
     volumes:
       # By default, the data is stored in a docker volume called "data".
