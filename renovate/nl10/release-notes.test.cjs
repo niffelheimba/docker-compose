@@ -65,3 +65,33 @@ test('end-to-end: anonymous reads, dry-run, one comment, update and idempotency'
     target = 'v1.2.0'; await main(env); assert.equal(writes, 2); assert.equal(comments.length, 1);
   } finally { global.fetch = saved; fs.rmSync(dir, { recursive: true, force: true }); }
 });
+const { createGithubLookup } = require('./release-notes.cjs');
+test('fresh stale list falls back to exact tag, normalizes suffix and caches match', async () => {
+  const cache = { entries: { 'grafana/grafana': { expires: Date.now() + 86400000, releases: [{ tag_name: 'v13.4.0' }] } } };
+  const urls = [];
+  const lookup = createGithubLookup(cache, async (url, headers) => {
+    urls.push(url); assert.equal(headers.Authorization, undefined);
+    assert.ok(url.endsWith('/releases/tags/v13.4.1'));
+    return { r: new Response(), text: JSON.stringify({ tag_name: 'v13.4.1', body: 'Actual notes' }) };
+  }, 15, async () => {});
+  assert.equal(exactRelease(await lookup.releases('grafana/grafana', '13.4.1-alpine', '-alpine'), '13.4.1').body, 'Actual notes');
+  await lookup.releases('grafana/grafana', '13.4.1'); assert.equal(urls.length, 1);
+});
+test('missing exact tags retry after short negative cache; errors and budget defer', async () => {
+  const cache = { entries: { 'a/b': { expires: Date.now() + 86400000, releases: [] } } };
+  let available = false, calls = 0;
+  const request = async url => { calls++; return available && url.endsWith('/v1.2.3') ? { r: new Response(), text: JSON.stringify({ tag_name: 'v1.2.3', body: 'New' }) } : { r: new Response('', { status: 404 }), text: '' }; };
+  let lookup = createGithubLookup(cache, request, 15, async () => {});
+  assert.deepEqual(await lookup.releases('a/b', '1.2.3'), []); assert.equal(calls, 2);
+  await lookup.releases('a/b', '1.2.3'); assert.equal(calls, 2);
+  for (const [key, value] of Object.entries(cache.entries)) if (key.includes('/tags/')) { assert.ok(value.expires <= Date.now() + 300000); value.expires = 0; }
+  available = true; assert.equal(exactRelease(await lookup.releases('a/b', '1.2.3'), '1.2.3').body, 'New');
+  lookup = createGithubLookup(cache, async () => ({ r: new Response('', { status: 429, headers: { 'retry-after': '120' } }), text: '' }), 15, async () => {});
+  await assert.rejects(lookup.releases('a/b', '2.0.0'), /HTTP 429/);
+  await assert.rejects(lookup.releases('a/b', '2.0.0'), /allowance deferred/);
+  assert.equal(lookup.requests, 1); assert.ok(cache.blockedUntil > Date.now());
+  cache.blockedUntil = 0;
+  lookup = createGithubLookup(cache, request, 1, async () => {});
+  await assert.rejects(lookup.releases('a/b', '3.0.0'), /allowance deferred/);
+  assert.equal(lookup.requests, 1);
+});

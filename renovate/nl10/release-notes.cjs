@@ -49,13 +49,60 @@ function renderSection(change, source, releases) {
   const link = `https://github.com/${repo}/releases`;
   if (before.tag === after.tag) return `${heading}\n\nOnly the image digest changed. There is no distinct version-tag release to attribute to this update. [Upstream releases](${link}).`;
   const release = exactRelease(releases, after.tag, source?.stripSuffix);
-  if (!release) return `${heading}\n\nNo exact published release matched tag \`${after.tag}\` in the fetched release list. [Upstream releases](${link}).`;
+  if (!release) return `${heading}\n\nNo exact published release matched tag \`${after.tag}\` after checking the release list and exact tag endpoints. Notes may not be published yet; a later run will retry. [Upstream releases](${link}).`;
   let body = (release.body || '').trim().replace(/<!-- northlake-anonymous-release-notes:[\s\S]*?-->/g, '').replace(/(^|[^\w])@(?=[\w])/g, '$1＠');
   // Keep upstream references pointing at their upstream repository, not Forgejo.
   body = body.replace(/(^|\s)#(\d+)\b/g, `$1[#$2](https://github.com/${repo}/issues/$2)`);
   body = body.slice(0, 10000) + (body.length > 10000 ? '\n\n_Notes truncated; use the source link for the full text._' : '');
   return `${heading}\n\n[Release ${release.tag_name}](${link}/tag/${encodeURIComponent(release.tag_name)})\n\n${body || '_This release has no written notes._'}`;
 }
+function createGithubLookup(cache, request, budget, pause = () => new Promise(resolve => setTimeout(resolve, 1000))) {
+  let githubRequests = 0;
+  async function resource(key, url, list) {
+    const existing = cache.entries[key];
+    if (existing && existing.expires > Date.now()) return existing.releases;
+    if (cache.blockedUntil > Date.now() || githubRequests >= budget) throw Error('Anonymous GitHub allowance deferred');
+    githubRequests++;
+    const headers = { Accept: 'application/vnd.github+json', 'User-Agent': 'Northlake-Renovate-Release-Notes', 'X-GitHub-Api-Version': '2022-11-28' };
+    if (existing?.etag) headers['If-None-Match'] = existing.etag;
+    // No credential/header from Forgejo is passed to GitHub.
+    const { r, text } = await request(url, headers);
+    await pause();
+    if (r.status === 403 || r.status === 429 || r.headers.get('x-ratelimit-remaining') === '0') {
+      const reset = Number(r.headers.get('x-ratelimit-reset')) * 1000;
+      const retry = Number(r.headers.get('retry-after')) * 1000;
+      cache.blockedUntil = Math.max(Date.now() + 60000, Number.isFinite(reset) ? reset : 0, Date.now() + (Number.isFinite(retry) ? retry : 0));
+    }
+    if (r.status === 304 && existing) { existing.expires = Date.now() + (list ? 86400000 : 3600000); return existing.releases; }
+    if (r.status === 404) { cache.entries[key] = { releases: [], expires: Date.now() + 300000 }; return []; }
+    if (!r.ok) throw Error(`Anonymous GitHub HTTP ${r.status}`);
+    const data = JSON.parse(text);
+    if (list ? !Array.isArray(data) : !data || typeof data.tag_name !== 'string') throw Error('Invalid GitHub release response');
+    const releases = list ? data : [data];
+    cache.entries[key] = { releases: releases.map(({ tag_name, body, draft }) => ({ tag_name, body, draft })), expires: Date.now() + (list ? 86400000 : 3600000), etag: r.headers.get('etag') };
+    return cache.entries[key].releases;
+  }
+  return {
+    get requests() { return githubRequests; },
+    async releases(repo, tag, suffix = '') {
+      const releases = await resource(repo, `https://api.github.com/repos/${repo}/releases?per_page=100`, true);
+      if (exactRelease(releases, tag, suffix)) return releases;
+      const target = suffix && tag.endsWith(suffix) ? tag.slice(0, -suffix.length) : tag;
+      if (!/^v?\d+(?:\.\d+){0,2}(?:[-+][\w.-]+)?$/.test(target)) return releases;
+      // Cached first pages cannot prove absence of new or older releases.
+      const candidates = [target, target.startsWith('v') ? target.slice(1) : `v${target}`];
+      if (!target.startsWith('v') && releases.some(r => r.tag_name.startsWith('v'))) candidates.reverse();
+      for (const candidate of candidates) {
+        const key = `${repo}/tags/${candidate}`;
+        const found = await resource(key, `https://api.github.com/repos/${repo}/releases/tags/${encodeURIComponent(candidate)}`, false);
+        const match = exactRelease(found, tag, suffix);
+        if (match) return [...releases, match];
+      }
+      return releases;
+    },
+  };
+}
+
 async function main(env = process.env) {
   const dryRun = process.argv.includes('--dry-run') || env.RELEASE_NOTES_DRY_RUN === 'true' || Boolean(env.RENOVATE_DRY_RUN && env.RENOVATE_DRY_RUN !== 'false');
   const endpoint = new URL(env.RENOVATE_ENDPOINT);
@@ -73,7 +120,6 @@ async function main(env = process.env) {
   try { cache = JSON.parse(fs.readFileSync(cacheFile, 'utf8')); } catch (e) { if (e.code !== 'ENOENT') console.log('release-notes: rebuilding invalid cache'); }
   const budget = Number(env.RELEASE_NOTES_GITHUB_REQUEST_BUDGET || 15);
   if (!Number.isInteger(budget) || budget < 1 || budget > 30) throw Error('GitHub request budget must be 1–30');
-  let githubRequests = 0;
   async function request(url, headers, method = 'GET', body) {
     const r = await fetch(url, { headers, method, body: body === undefined ? undefined : JSON.stringify(body), redirect: 'error', signal: AbortSignal.timeout(20000) });
     const text = await r.text();
@@ -97,29 +143,7 @@ async function main(env = process.env) {
     }
     throw Error('Pagination limit reached; refusing incomplete comment lookup');
   }
-  async function github(repo) {
-    const existing = cache.entries[repo];
-    if (existing && existing.expires > Date.now()) return existing.releases;
-    if (cache.blockedUntil > Date.now() || githubRequests >= budget) throw Error('Anonymous GitHub allowance deferred');
-    githubRequests++;
-    const headers = { Accept: 'application/vnd.github+json', 'User-Agent': 'Northlake-Renovate-Release-Notes', 'X-GitHub-Api-Version': '2022-11-28' };
-    if (existing?.etag) headers['If-None-Match'] = existing.etag;
-    // No credential/header from Forgejo is passed to GitHub.
-    const { r, text } = await request(`https://api.github.com/repos/${repo}/releases?per_page=100`, headers);
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    if (r.status === 403 || r.status === 429 || r.headers.get('x-ratelimit-remaining') === '0') {
-      const reset = Number(r.headers.get('x-ratelimit-reset')) * 1000;
-      const retry = Number(r.headers.get('retry-after')) * 1000;
-      cache.blockedUntil = Math.max(Date.now() + 60000, Number.isFinite(reset) ? reset : 0, Date.now() + (Number.isFinite(retry) ? retry : 0));
-    }
-    if (r.status === 304 && existing) { existing.expires = Date.now() + 86400000; return existing.releases; }
-    if (r.status === 404) { cache.entries[repo] = { releases: [], expires: Date.now() + 86400000 }; return []; }
-    if (!r.ok) throw Error(`Anonymous GitHub HTTP ${r.status}`);
-    const releases = JSON.parse(text);
-    if (!Array.isArray(releases)) throw Error('Expected GitHub release array');
-    cache.entries[repo] = { releases: releases.map(({ tag_name, body, draft }) => ({ tag_name, body, draft })), expires: Date.now() + 86400000, etag: r.headers.get('etag') };
-    return cache.entries[repo].releases;
-  }
+  const github = createGithubLookup(cache, request, budget);
   const me = await forgejo('user');
   let changed = 0, unchanged = 0, errors = 0;
   try {
@@ -136,7 +160,7 @@ async function main(env = process.env) {
           for (const change of changes) {
             const source = sources[change.after.image];
             const repoName = typeof source === 'string' ? source : source?.repo;
-            const releases = repoName && change.before.tag !== change.after.tag ? await github(repoName) : [];
+            const releases = repoName && change.before.tag !== change.after.tag ? await github.releases(repoName, change.after.tag, source?.stripSuffix) : [];
             sections.push(renderSection(change, source, releases));
           }
           const fingerprint = crypto.createHash('sha256').update(JSON.stringify(changes)).digest('hex').slice(0, 16);
@@ -161,8 +185,8 @@ async function main(env = process.env) {
     fs.writeFileSync(temp, JSON.stringify(cache), { mode: 0o600 });
     fs.renameSync(temp, cacheFile);
   }
-  console.log(`release-notes: finished dryRun=${dryRun} changed=${changed} unchanged=${unchanged} deferred=${errors} githubRequests=${githubRequests}`);
+  console.log(`release-notes: finished dryRun=${dryRun} changed=${changed} unchanged=${unchanged} deferred=${errors} githubRequests=${github.requests}`);
   if (errors) process.exitCode = 1;
 }
-module.exports = { imageRef, imageChanges, exactRelease, renderSection, main };
+module.exports = { imageRef, imageChanges, exactRelease, renderSection, createGithubLookup, main };
 if (require.main === module) main().catch(e => { console.error(`release-notes: failed: ${e.message}`); process.exitCode = 1; });

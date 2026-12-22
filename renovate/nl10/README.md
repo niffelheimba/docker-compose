@@ -80,6 +80,11 @@ bounded; the upstream link retains the full release notes. GitHub errors leave
 existing comments intact and defer affected PRs. Check the companion log separately
 from Renovate's exit status; a companion failure does not stop future bot checks.
 
+Missing versions are checked against exact release-tag endpoints (including the
+`v` prefix variant), even when the list cache is fresh. Exact matches are cached
+for one hour; confirmed 404s are retried after five minutes. Request failures
+defer the PR without overwriting existing notes.
+
 Release lists are cached for 24 hours under `/tmp/renovate-release-notes`, with
 ETag revalidation, a default maximum 15 GitHub requests per run, one-second
 spacing, and persisted 403/429 backoff. Cache survives hourly runs but is reset
@@ -101,3 +106,7 @@ The older statement about optional GitHub lookup is qualified: native Renovate
 45.47.6 refuses GitHub changelog retrieval without a token; this companion uses
 the separate public REST release endpoint instead. It needs no change to
 Renovate's native authentication or changelog code.
+
+Native changelog fetching is disabled with `fetchChangeLogs: off` and its missing
+GitHub token warning is disabled with `githubTokenWarn: false`. The companion
+continues to fetch anonymous notes and reports its own failures in runner logs.
