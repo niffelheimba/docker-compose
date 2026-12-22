@@ -34,10 +34,17 @@ services:
       - --log.format=common
       - --accesslog=true
       - --accesslog.format=json
+      - --accesslog.fields.headers.defaultmode=drop
+      - --accesslog.fields.headers.names.User-Agent=keep
+      - --accesslog.fields.queryparameters.defaultmode=drop
+      - --experimental.plugins.crowdsec.modulename=github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin
+      - --experimental.plugins.crowdsec.version=v1.8.5
+      - --entryPoints.websecure.http.middlewares=crowdsec@file
       # Send JSON access logs to stdout so Alloy's Docker source collects them.
     volumes:
       - /home/service/docker-state/traefik/letsencrypt:/letsencrypt
       - /home/service/docker-state/traefik/logs:/var/log/traefik
+      - /home/service/docker-state/crowdsec/bouncer.key:/etc/traefik/crowdsec/bouncer.key:ro
       # Traefik Manager owns this host runtime directory after migration.
       - /home/service/docker-state/traefik/dynamic:/etc/traefik/dynamic:ro
     networks:

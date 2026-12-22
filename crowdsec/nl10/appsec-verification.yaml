@@ -1,0 +1,4 @@
+name: northlake/verification
+default_remediation: ban
+inband_rules:
+- crowdsecurity/appsec-generic-test

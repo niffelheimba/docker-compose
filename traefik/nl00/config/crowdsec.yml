@@ -1,0 +1,128 @@
+http:
+  middlewares:
+    crowdsec:
+      plugin:
+        crowdsec:
+          enabled: true
+          logLevel: INFO
+          crowdsecMode: stream
+          crowdsecLapiScheme: https
+          crowdsecLapiHost: 10.10.60.200:8443
+          crowdsecLapiKeyFile: /etc/traefik/crowdsec/bouncer.key
+          crowdsecLapiTlsCertificateAuthority: '-----BEGIN CERTIFICATE-----
+
+            MIIEMTCCApmgAwIBAgIUHV0t8wrZbT/7xN4yZ/81gDbrrZQwDQYJKoZIhvcNAQEL
+
+            BQAwKDEmMCQGA1UEAwwdTm9ydGhsYWtlIENyb3dkU2VjIFByaXZhdGUgQ0EwHhcN
+
+            MjYxMjIyMTk1NDAzWhcNMzYxMjE5MTk1NDAzWjAoMSYwJAYDVQQDDB1Ob3J0aGxh
+
+            a2UgQ3Jvd2RTZWMgUHJpdmF0ZSBDQTCCAaIwDQYJKoZIhvcNAQEBBQADggGPADCC
+
+            AYoCggGBALiIpXbAb65CY5tnVg77BnaC9fuRLqCobYHtNl2qVnPSAmQPuoCghhmI
+
+            STV/Tm4WoZgW2PAh5AHWu/9nU86wCZurT1O8cxPtD2ED3Dw1sHsG+hIyJLdBcGkz
+
+            0M1szQTUhcwDGyo9zAoM9naOB4fVL7eRtvQPm27bdRgteGHDWJEckWiRLCIVU+xA
+
+            fyq5WneNDN7ak7kpnvyg7jUYI6W6Shh2KR29SO0DZOuOzuB/xUix4XEZTnD8nMen
+
+            EuefNpeHksmkyMhUgxXLWxIsCe3V3dkqFDDKxZ/Yzn3v9FZhNDNBL9Tcg/NWuM7o
+
+            g4Bc9Qu0NI77qyJ0YS+j1xHT7R4MqxPRpGsYVSHXEpCtxo3+4zYg1EUTHcZytAE5
+
+            T1DjLqBYRWv1Bl3f1bwnVn1JbrJuMEdA6aStADWC2IPrSnaINx7Xw+C9NJb753a7
+
+            Dz8DmCPQQpvM5YduRRE/XZvEviWMm/iAf5EprFJUCaqO8RHAw9VF/POLYfoiBoew
+
+            zBlj/MdTmwIDAQABo1MwUTAdBgNVHQ4EFgQUoXNdWHymgN4W2Gw/yzaep4DpCqAw
+
+            HwYDVR0jBBgwFoAUoXNdWHymgN4W2Gw/yzaep4DpCqAwDwYDVR0TAQH/BAUwAwEB
+
+            /zANBgkqhkiG9w0BAQsFAAOCAYEASzwbz04trT8yfb1OCM5VEAHM4HBuC67htA7R
+
+            f62xvHDpajtgY4XwPDkVvRt/8S7ME7CpFBIkYcgOGSJk3yrgnXAub7FMlye8j6ru
+
+            EepgTxE1lghoOwRmVi1ST3Y2I2vNE6/07F2An/1tiLZX+9Y5jVLuzR9QcCEW/hNE
+
+            UF/Y28610jvrmG6PxTH3XKePg87fSjoP2awK5kSzzTJmv4Lk8g+2nUzO2d9MMnlf
+
+            rkmJTS2rHCUIZopQ8dwZJBHQaCRnrWYPGi2Kd4UxfafxpJaru9b2aRUKIoItdxlK
+
+            /gVUlZv5tpLILY8fwJI3Z6poJRqQIrHXawKeemeyMzo+iSt+aF7EnKQBmE8t64w1
+
+            U0UjM7uD1G3G2KLqJCj9JLioaXy5QjCYEpQFU6gbFM1nm13VePXaNeM8K3iykn7j
+
+            GXAn1RDhJmifSfhIgX86hCGUOSIvPggaW5iDOCqd+ZQCTCd7nYJQxwuTEjSenl1b
+
+            vVD8sY9wKnMWZ4Wri3wdTKVNYeha
+
+            -----END CERTIFICATE-----
+
+            '
+          crowdsecAppsecEnabled: true
+          crowdsecAppsecScheme: https
+          crowdsecAppsecHost: 10.10.60.200:8443
+          crowdsecAppsecPath: /appsec/
+          crowdsecAppsecTlsCertificateAuthority: '-----BEGIN CERTIFICATE-----
+
+            MIIEMTCCApmgAwIBAgIUHV0t8wrZbT/7xN4yZ/81gDbrrZQwDQYJKoZIhvcNAQEL
+
+            BQAwKDEmMCQGA1UEAwwdTm9ydGhsYWtlIENyb3dkU2VjIFByaXZhdGUgQ0EwHhcN
+
+            MjYxMjIyMTk1NDAzWhcNMzYxMjE5MTk1NDAzWjAoMSYwJAYDVQQDDB1Ob3J0aGxh
+
+            a2UgQ3Jvd2RTZWMgUHJpdmF0ZSBDQTCCAaIwDQYJKoZIhvcNAQEBBQADggGPADCC
+
+            AYoCggGBALiIpXbAb65CY5tnVg77BnaC9fuRLqCobYHtNl2qVnPSAmQPuoCghhmI
+
+            STV/Tm4WoZgW2PAh5AHWu/9nU86wCZurT1O8cxPtD2ED3Dw1sHsG+hIyJLdBcGkz
+
+            0M1szQTUhcwDGyo9zAoM9naOB4fVL7eRtvQPm27bdRgteGHDWJEckWiRLCIVU+xA
+
+            fyq5WneNDN7ak7kpnvyg7jUYI6W6Shh2KR29SO0DZOuOzuB/xUix4XEZTnD8nMen
+
+            EuefNpeHksmkyMhUgxXLWxIsCe3V3dkqFDDKxZ/Yzn3v9FZhNDNBL9Tcg/NWuM7o
+
+            g4Bc9Qu0NI77qyJ0YS+j1xHT7R4MqxPRpGsYVSHXEpCtxo3+4zYg1EUTHcZytAE5
+
+            T1DjLqBYRWv1Bl3f1bwnVn1JbrJuMEdA6aStADWC2IPrSnaINx7Xw+C9NJb753a7
+
+            Dz8DmCPQQpvM5YduRRE/XZvEviWMm/iAf5EprFJUCaqO8RHAw9VF/POLYfoiBoew
+
+            zBlj/MdTmwIDAQABo1MwUTAdBgNVHQ4EFgQUoXNdWHymgN4W2Gw/yzaep4DpCqAw
+
+            HwYDVR0jBBgwFoAUoXNdWHymgN4W2Gw/yzaep4DpCqAwDwYDVR0TAQH/BAUwAwEB
+
+            /zANBgkqhkiG9w0BAQsFAAOCAYEASzwbz04trT8yfb1OCM5VEAHM4HBuC67htA7R
+
+            f62xvHDpajtgY4XwPDkVvRt/8S7ME7CpFBIkYcgOGSJk3yrgnXAub7FMlye8j6ru
+
+            EepgTxE1lghoOwRmVi1ST3Y2I2vNE6/07F2An/1tiLZX+9Y5jVLuzR9QcCEW/hNE
+
+            UF/Y28610jvrmG6PxTH3XKePg87fSjoP2awK5kSzzTJmv4Lk8g+2nUzO2d9MMnlf
+
+            rkmJTS2rHCUIZopQ8dwZJBHQaCRnrWYPGi2Kd4UxfafxpJaru9b2aRUKIoItdxlK
+
+            /gVUlZv5tpLILY8fwJI3Z6poJRqQIrHXawKeemeyMzo+iSt+aF7EnKQBmE8t64w1
+
+            U0UjM7uD1G3G2KLqJCj9JLioaXy5QjCYEpQFU6gbFM1nm13VePXaNeM8K3iykn7j
+
+            GXAn1RDhJmifSfhIgX86hCGUOSIvPggaW5iDOCqd+ZQCTCd7nYJQxwuTEjSenl1b
+
+            vVD8sY9wKnMWZ4Wri3wdTKVNYeha
+
+            -----END CERTIFICATE-----
+
+            '
+          crowdsecAppsecFailureBlock: false
+          crowdsecAppsecUnreachableBlock: false
+          crowdsecAppsecBodyLimit: 1048576
+          crowdsecAppsecTimeoutMilliseconds: 10000
+          metricsUpdateIntervalSeconds: 0
+          updateIntervalSeconds: 30
+          updateMaxFailure: -1
+          streamStartupBlock: false
+          forwardedHeadersTrustedIPs:
+          - 127.0.0.1/32
+          - ::1/128

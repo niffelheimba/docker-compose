@@ -1,0 +1,15 @@
+{
+  admin off
+  auto_https off
+}
+https://:8443 {
+  tls /certs/server.crt /certs/server.key
+  @untrusted not remote_ip 10.0.0.154 10.10.50.100 10.10.60.200
+  respond @untrusted 403
+  handle_path /appsec/* {
+    reverse_proxy crowdsec:7422
+  }
+  handle {
+    reverse_proxy crowdsec:8080
+  }
+}

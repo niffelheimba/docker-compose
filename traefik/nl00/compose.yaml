@@ -32,11 +32,18 @@ services:
       - --log.format=common
       - --accesslog=true
       - --accesslog.format=json
+      - --accesslog.fields.headers.defaultmode=drop
+      - --accesslog.fields.headers.names.User-Agent=keep
+      - --accesslog.fields.queryparameters.defaultmode=drop
+      - --experimental.plugins.crowdsec.modulename=github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin
+      - --experimental.plugins.crowdsec.version=v1.8.5
+      - --entryPoints.websecure.http.middlewares=crowdsec@file
       # Send JSON access logs to stdout so Alloy's Docker source collects them.
       - --certificatesresolvers.letsencrypt.acme.dnschallenge.resolvers=1.1.1.1:53,1.0.0.1:53 # Oracle DNS does not work for the DNS challenge.
     volumes:
       - /home/docker-secure/docker-state/traefik/letsencrypt:/letsencrypt
       - /home/docker-secure/docker-state/traefik/logs:/var/log/traefik
+      - /home/docker-secure/docker-state/crowdsec/bouncer.key:/etc/traefik/crowdsec/bouncer.key:ro
       # Traefik Manager owns this host runtime directory after migration.
       - /home/docker-secure/docker-state/traefik/dynamic:/etc/traefik/dynamic:ro
       - /home/docker-secure/docker-compose/KanIDM/internal-certs/traefik/northlake-kanidm-internal-ca.crt:/etc/traefik/certs/northlake-kanidm-internal-ca.crt:ro

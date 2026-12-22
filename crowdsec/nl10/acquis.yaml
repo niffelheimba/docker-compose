@@ -1,0 +1,19 @@
+source: loki
+log_level: info
+url: http://loki:3100/
+limit: 1000
+query: '{source="docker",container="traefik",host=~"nl00-vm-multi-01|nl10-vm-proxyauth-01"}
+  |= `"DownstreamStatus"`'
+wait_for_ready: 60s
+max_failure_duration: 5m
+labels:
+  type: traefik
+---
+source: appsec
+listen_addr: 0.0.0.0:7422
+appsec_configs:
+- crowdsecurity/appsec-default
+- northlake/verification
+routines: 2
+labels:
+  type: appsec

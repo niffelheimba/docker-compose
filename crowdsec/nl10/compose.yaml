@@ -1,0 +1,85 @@
+name: northlake-crowdsec
+services:
+  crowdsec:
+    image: crowdsecurity/crowdsec:v1.8.3@sha256:37c8e8120838a18e1e27e1cd175764018143121972f3934ae801129fcc3c3c42
+    container_name: crowdsec
+    restart: unless-stopped
+    environment:
+      COLLECTIONS: crowdsecurity/traefik crowdsecurity/appsec-virtual-patching crowdsecurity/appsec-generic-rules
+      TZ: UTC
+    env_file:
+    - /home/service/docker-state/crowdsec/bouncers.env
+    volumes:
+    - crowdsec-config:/etc/crowdsec
+    - crowdsec-data:/var/lib/crowdsec/data
+    - ./config.yaml.local:/etc/crowdsec/config.yaml.local:ro
+    - /home/service/docker-state/crowdsec/console.yaml:/etc/crowdsec/console.yaml
+    - ./acquis.yaml:/etc/crowdsec/acquis.yaml:ro
+    - /home/service/docker-state/crowdsec/acquis.d:/etc/crowdsec/acquis.d:ro
+    - ./appsec-verification.yaml:/etc/crowdsec/appsec-configs/northlake-verification.yaml:ro
+    networks:
+    - crowdsec-private
+    - observability
+    security_opt:
+    - no-new-privileges:true
+    mem_limit: 768m
+    memswap_limit: 1g
+    cpus: 1.5
+    healthcheck:
+      test:
+      - CMD
+      - cscli
+      - lapi
+      - status
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+  crowdsec-tls:
+    image: caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    container_name: crowdsec-tls
+    restart: unless-stopped
+    ports:
+    - 10.10.60.200:8443:8443
+    volumes:
+    - ./Caddyfile:/etc/caddy/Caddyfile:ro
+    - /home/service/docker-state/crowdsec/tls/server.crt:/certs/server.crt:ro
+    - /home/service/docker-state/crowdsec/tls/server.key:/certs/server.key:ro
+    networks:
+    - crowdsec-private
+    - crowdsec-front
+    read_only: true
+    tmpfs:
+    - /tmp
+    - /config
+    - /data
+    cap_drop:
+    - ALL
+    security_opt:
+    - no-new-privileges:true
+    mem_limit: 128m
+    cpus: 0.5
+    depends_on:
+      crowdsec:
+        condition: service_healthy
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  crowdsec-private:
+    internal: true
+  observability:
+    external: true
+    name: grafanaloki_default
+  crowdsec-front:
+    driver: bridge
+volumes:
+  crowdsec-config: {}
+  crowdsec-data: {}
