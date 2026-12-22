@@ -10,11 +10,13 @@
     "docker-compose"
   ],
   "dependencyDashboard": {
-    "enabled": true
+    "enabled": true,
+    "header": "Renovate checks container updates hourly. Versions use **major.minor.patch** (for example, `2.3.4`).\n\n- **Automatic:** minor/patch updates (middle/last number) and image digest/pin updates. Renovate creates a **pull request (PR)**—a proposed file change—then merges it into **main**, the saved configuration, when mergeable. This repo has no CI tests; merges do not wait for test results. Arcane deploys changes for stacks connected to its Git sync.\n- **Manual:** major updates (first number). Under **Pending Approval**, tick an update to request its PR; review the changes/release notes, then click **Merge** in that PR. Approval alone does not merge or deploy.\n- **Using this dashboard:** **Open** links to proposed updates; its checkboxes request a retry/rebase. **Closed/Ignored** lists dismissed updates. Lists refresh on the next hourly check. Release notes appear in PR comments. Existing MySQL/Meilisearch version limits still apply.\n\n[Dashboard help](https://docs.renovatebot.com/key-concepts/dashboard/)"
   },
   "dependencyDashboardApproval": false,
   "major": {
-    "dependencyDashboardApproval": true
+    "dependencyDashboardApproval": true,
+    "automerge": false
   },
   "automerge": false,
   "prConcurrentLimit": 0,
@@ -51,6 +53,22 @@
       "groupSingleUpdates": true
     },
     {
+      "description": "Automatically merge minor, patch and image identity updates; this repository has no CI status checks",
+      "matchManagers": [
+        "docker-compose"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch",
+        "digest",
+        "pin",
+        "pinDigest"
+      ],
+      "dependencyDashboardApproval": false,
+      "automerge": true,
+      "ignoreTests": true
+    },
+    {
       "description": "Keep major stack upgrades separate and require dashboard approval",
       "matchManagers": [
         "docker-compose"
@@ -60,10 +78,11 @@
       ],
       "groupName": "{{packageFile}} major updates",
       "groupSingleUpdates": true,
-      "dependencyDashboardApproval": true
+      "dependencyDashboardApproval": true,
+      "automerge": false
     },
     {
-      "description": "Keep Kanidm replicas on the same reviewed image version",
+      "description": "Keep Kanidm replicas on the same image version",
       "matchPackageNames": [
         "kanidm/server",
         "docker.io/kanidm/server"
@@ -82,17 +101,20 @@
       "allowedVersions": "/^8\\.4\\./"
     },
     {
-      "description": "Separate database and persistent backend updates from application groups; review compatibility and migration before creating any PR",
+      "description": "Keep major database/backend migrations separate and manually approved",
       "matchManagers": [
         "docker-compose"
       ],
       "matchPackageNames": [
         "/(^|/)(mysql|mariadb|postgres|postgresql|redis|valkey|mongo|mongodb|meilisearch|clickhouse-server|influxdb|elasticsearch|opensearch|qdrant|dragonfly|openbao|loki)$/"
       ],
-      "groupName": "{{packageFile}} database review {{depName}}",
+      "groupName": "{{packageFile}} major database updates {{depName}}",
       "groupSingleUpdates": true,
       "dependencyDashboardApproval": true,
-      "automerge": false
+      "automerge": false,
+      "matchUpdateTypes": [
+        "major"
+      ]
     },
     {
       "description": "Keep Karakeep search on its migrated Meilisearch 1.57 data format; later minors require a planned migration",
@@ -105,7 +127,7 @@
       "allowedVersions": "/^1\\.57\\./"
     },
     {
-      "description": "Review Alloy image updates for all hosts in one pull request",
+      "description": "Keep Alloy image updates for all hosts in one pull request",
       "matchPackageNames": [
         "grafana/alloy"
       ],
@@ -113,5 +135,7 @@
       "groupSingleUpdates": true
     }
   ],
-  "branchConcurrentLimit": 0
+  "branchConcurrentLimit": 0,
+  "platformAutomerge": false,
+  "automergeType": "pr"
 }
