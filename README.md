@@ -30,7 +30,7 @@ flowchart TB
         homeEdge["Traefik + error pages + Manager agent<br/>CrowdSec bouncer / Kanidm + certificate dumper<br/>OAuth2 Proxy + Redis / Alloy (ProxyAuth)"]
         homeApps["Actual Budget: family, jacob, nicholas<br/>Karakeep + Chrome + Meilisearch<br/>Homelable backend + frontend (MCP optional)<br/>Cloudflare DDNS / Bambuddy"]
         homeDev["Forgejo / Renovate / VaulTLS<br/>Ubuntu Internal / Multi"]
-        homeObserve["Grafana + Loki / Alloy (Multi)<br/>CrowdSec engine + AppSec + TLS gateway"]
+        homeObserve["Grafana + Loki / Alloy (Multi)<br/>CrowdSec engine + AppSec + TLS gateway<br/>CrowdSec observer + control helpers"]
         homeMedia["Frigate - Internal-Multi<br/>Media stored on NAS"]
         homeChat["Fluxer + databases, queues, storage and LiveKit<br/>PVE1 VM302 / 10.10.50.148"]
         homeMail["Stalwart + Bulwark<br/>PVE1 VM303 / 10.10.50.91<br/>Mail blobs on TrueNAS S3; metadata local"]
@@ -69,7 +69,7 @@ Compose and deployment documentation; label unknown or planned placements.
 | Stalwart + Bulwark | `stalwart/nl10/` (PVE1 VM303; private Northlake mail) |
 | Bambuddy | `bambuddy/nl10/` (Ubuntu Internal; bambuddy.home.northlake.dev) |
 | Cloudflare DDNS, Frigate, Homelable, Karakeep, OAuth2 Proxy | each application’s `nl10/` directory |
-| CrowdSec | `crowdsec/nl10/` (central engine/AppSec); bouncers in both Traefik variants |
+| CrowdSec | `crowdsec/nl10/` (central engine/AppSec, host-local observer/control helpers); bouncers in both Traefik variants |
 | Grafana and Loki stack | `observability/nl10/` |
 | OpenBao, Semaphore, Uptime Kuma, Vaultwarden | each application’s `nl00/` directory |
 | Parseable | `parseable/nl10/` (no verified current deployment) |

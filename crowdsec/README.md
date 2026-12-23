@@ -42,4 +42,43 @@ Pre-change backups are retained on each proxy:
 
 For a full proxy rollback, restore that site's backed-up Compose file, remove only the newly added `docker-state/traefik/dynamic/crowdsec.yml`, and recreate only the `traefik` service with `docker compose ... up -d --no-deps traefik`. Do not replace other Manager-owned dynamic files or restart unrelated services.
 
-These source files mirror the deployed configuration. Publishing Git changes is a separate action; runtime `.env`, certificates and keys are never included.
+## Observer memory and source lifecycle
+
+The existing `crowdsec-observer` monitoring helper runs alongside the central
+engine on NL10 Multi. It reads CrowdSec's SQLite database and metrics, retains
+normalized history in its own volume, and serves authenticated read-only data to
+Grafana. Its separate 128 MiB memory limit does not limit the CrowdSec engine.
+The existing `crowdsec-control` companion is separate from this observer repair.
+
+The observer source is now versioned at `nl10/monitoring/observer.py`; its existing
+host-local Compose service and credentials have not been adopted into the base
+repository Compose definition. Do not deploy the base definition over that live
+stack expecting it to reproduce its extra observer/control services or routes.
+
+The 2026-12-23 OOM investigation reproduced native SQLite memory retention:
+`with sqlite3.connect(...)` commits/rolls back but does not close the connection.
+Deferred garbage collection let native page caches accumulate until the
+observer's 128 MiB cgroup limit was reached. Both database helpers now explicitly
+close connections in `finally`, including error paths. The limit, source database
+read-only access, history schema/retention and authentication stay unchanged.
+See the [Python SQLite connection documentation](https://docs.python.org/3.13/library/sqlite3.html#how-to-use-the-connection-context-manager).
+
+Regression validation uses temporary synthetic data, including 16,908 decisions,
+repeated collection/dashboard reads with cyclic GC disabled, and transaction
+commit/rollback checks:
+
+```sh
+python3 nl10/monitoring/test_observer.py
+```
+
+For this host-local deployment, first back up the mounted source at
+`/home/service/docker-compose/CrowdSec/monitoring/observer.py`. Copy the reviewed
+replacement into that existing file **in place**, preserving its inode because
+the running container has a single-file bind mount. Restart only
+`crowdsec-observer`; do not recreate the engine or run a whole-stack update.
+Verify authenticated `/health` and dashboard endpoints, current collection time,
+observer memory/restart counts, and continuing LAPI/AppSec health. For rollback,
+restore the backed-up source in place and restart only the observer. Its named
+history volume, token file, and CrowdSec state must remain intact.
+
+Runtime `.env`, certificates and keys are never included in Git.
