@@ -2,7 +2,7 @@ name: bambuddy
 
 services:
   bambuddy:
-    image: ghcr.io/maziggy/bambuddy:1.4.0@sha256:e8d69b021ce3008aa22698cd6ea3bb5f4f419b60944299f2fa31f4c437c3841f
+    image: ghcr.io/maziggy/bambuddy:1.4.1@sha256:0329f9f1f4e94429b6347b31326fa77b378ef3c9fd1ff19d170112a7fbf355e8
     container_name: bambuddy
     restart: unless-stopped
     stop_grace_period: 30s
