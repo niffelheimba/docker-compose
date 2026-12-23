@@ -457,7 +457,7 @@ services:
 
   api:
     <<: *fluxer-service
-    image: ${FLUXER_REGISTRY:-ghcr.io/${FLUXER_REGISTRY_OWNER:-fluxerapp}}/fluxer-api:${FLUXER_IMAGE_TAG:-2026.1221.223919@sha256:ffc85f0fe80c1c8da77c707140f2d8a48aebdf2621ea08342e7bde1d8928043e}
+    image: ghcr.io/fluxerapp/fluxer-api:2026.1222.171642@sha256:69abd3285ed45ca49cd1514b7b6bf7aa392d46e99fdb28793fbaac66d288c8e9
     deploy:
       resources:
         limits:
@@ -491,7 +491,7 @@ services:
 
   worker:
     <<: *fluxer-service
-    image: ${FLUXER_REGISTRY:-ghcr.io/${FLUXER_REGISTRY_OWNER:-fluxerapp}}/fluxer-api:${FLUXER_IMAGE_TAG:-2026.1221.223919@sha256:ffc85f0fe80c1c8da77c707140f2d8a48aebdf2621ea08342e7bde1d8928043e}
+    image: ghcr.io/fluxerapp/fluxer-api:2026.1222.171642@sha256:69abd3285ed45ca49cd1514b7b6bf7aa392d46e99fdb28793fbaac66d288c8e9
     deploy:
       resources:
         limits:
@@ -521,7 +521,7 @@ services:
 
   gateway:
     <<: *fluxer-service
-    image: ${FLUXER_REGISTRY:-ghcr.io/${FLUXER_REGISTRY_OWNER:-fluxerapp}}/fluxer-gateway:${FLUXER_IMAGE_TAG:-2026.1221.172219@sha256:3e975c6b7ec1489266e5b3caf03afeb437096dc345115bdddcc9e5470b68186c}
+    image: ghcr.io/fluxerapp/fluxer-gateway:2026.1221.172219@sha256:3e975c6b7ec1489266e5b3caf03afeb437096dc345115bdddcc9e5470b68186c
     deploy:
       resources:
         limits:
@@ -561,7 +561,7 @@ services:
 
   media-proxy:
     <<: *fluxer-service
-    image: ${FLUXER_REGISTRY:-ghcr.io/${FLUXER_REGISTRY_OWNER:-fluxerapp}}/fluxer-media-proxy:${FLUXER_IMAGE_TAG:-2026.1220.151447@sha256:f0dc354805b946df2cd058342a1c30ff7f73ef2e6cb80a2dd99244e0c555fa6e}
+    image: ghcr.io/fluxerapp/fluxer-media-proxy:2026.1220.151447@sha256:f0dc354805b946df2cd058342a1c30ff7f73ef2e6cb80a2dd99244e0c555fa6e
     deploy:
       resources:
         limits:
@@ -604,7 +604,7 @@ services:
 
   push:
     <<: *fluxer-service
-    image: ${FLUXER_REGISTRY:-ghcr.io/${FLUXER_REGISTRY_OWNER:-fluxerapp}}/fluxer-push:${FLUXER_IMAGE_TAG:-2026.1221.10907@sha256:1d79e3631381f198297c611017269e09b054c3862cbe1a7fcbee4281bbdf67ce}
+    image: ghcr.io/fluxerapp/fluxer-push:2026.1221.10907@sha256:1d79e3631381f198297c611017269e09b054c3862cbe1a7fcbee4281bbdf67ce
     deploy:
       resources:
         limits:
@@ -638,7 +638,7 @@ services:
 
   static-proxy:
     <<: *fluxer-service
-    image: ${FLUXER_REGISTRY:-ghcr.io/${FLUXER_REGISTRY_OWNER:-fluxerapp}}/fluxer-static:${FLUXER_IMAGE_TAG:-2026.1208.123947@sha256:5fc9f130e57c20f20e687cdf6625df96a07f58a57e155b3d17b146f5832d05ec}
+    image: ghcr.io/fluxerapp/fluxer-static:2026.1208.123947@sha256:5fc9f130e57c20f20e687cdf6625df96a07f58a57e155b3d17b146f5832d05ec
     deploy:
       resources:
         limits:
@@ -651,7 +651,7 @@ services:
 
   app-proxy:
     <<: *fluxer-service
-    image: ${FLUXER_REGISTRY:-ghcr.io/${FLUXER_REGISTRY_OWNER:-fluxerapp}}/fluxer-app-proxy-self-hosted:${FLUXER_IMAGE_TAG:-2026.1124.195247@sha256:30cb19c289a2697dd3d80f50ec43da3caab0674fdee96dd24cee7cfbb0e62370}
+    image: ghcr.io/fluxerapp/fluxer-app-proxy-self-hosted:2026.1124.195247@sha256:30cb19c289a2697dd3d80f50ec43da3caab0674fdee96dd24cee7cfbb0e62370
     deploy:
       resources:
         limits:
@@ -683,7 +683,7 @@ services:
 
   snowflakes:
     <<: *fluxer-service
-    image: ${FLUXER_REGISTRY:-ghcr.io/${FLUXER_REGISTRY_OWNER:-fluxerapp}}/fluxer-snowflakes:${FLUXER_IMAGE_TAG:-2026.1208.100522@sha256:aa07f0f4e26c36ade60fdb76bf975533699e6f83bf41135c374e24ec17b4eaa4}
+    image: ghcr.io/fluxerapp/fluxer-snowflakes:2026.1208.100522@sha256:aa07f0f4e26c36ade60fdb76bf975533699e6f83bf41135c374e24ec17b4eaa4
     deploy:
       resources:
         limits:
@@ -698,7 +698,7 @@ services:
 
   snowflakes-shard:
     <<: *fluxer-service
-    image: ${FLUXER_REGISTRY:-ghcr.io/${FLUXER_REGISTRY_OWNER:-fluxerapp}}/fluxer-snowflakes:${FLUXER_IMAGE_TAG:-2026.1208.100522@sha256:aa07f0f4e26c36ade60fdb76bf975533699e6f83bf41135c374e24ec17b4eaa4}
+    image: ghcr.io/fluxerapp/fluxer-snowflakes:2026.1208.100522@sha256:aa07f0f4e26c36ade60fdb76bf975533699e6f83bf41135c374e24ec17b4eaa4
     deploy:
       resources:
         limits:
@@ -714,7 +714,7 @@ services:
 
   users:
     <<: *fluxer-service
-    image: ${FLUXER_REGISTRY:-ghcr.io/${FLUXER_REGISTRY_OWNER:-fluxerapp}}/fluxer-users:${FLUXER_IMAGE_TAG:-2026.1208.100444@sha256:ae5f4d1d00f3a888150692c8852515dca758d121b56c50bf6b6889402341834d}
+    image: ghcr.io/fluxerapp/fluxer-users:2026.1208.100444@sha256:ae5f4d1d00f3a888150692c8852515dca758d121b56c50bf6b6889402341834d
     deploy:
       resources:
         limits:
@@ -729,7 +729,7 @@ services:
 
   users-shard:
     <<: *fluxer-service
-    image: ${FLUXER_REGISTRY:-ghcr.io/${FLUXER_REGISTRY_OWNER:-fluxerapp}}/fluxer-users:${FLUXER_IMAGE_TAG:-2026.1208.100444@sha256:ae5f4d1d00f3a888150692c8852515dca758d121b56c50bf6b6889402341834d}
+    image: ghcr.io/fluxerapp/fluxer-users:2026.1208.100444@sha256:ae5f4d1d00f3a888150692c8852515dca758d121b56c50bf6b6889402341834d
     deploy:
       resources:
         limits:
@@ -747,7 +747,7 @@ services:
 
   gifs:
     <<: *fluxer-service
-    image: ${FLUXER_REGISTRY:-ghcr.io/${FLUXER_REGISTRY_OWNER:-fluxerapp}}/fluxer-gifs:${FLUXER_IMAGE_TAG:-2026.1220.151528@sha256:a63ff5c825ccebdad9255f6738afdedacf09858eb83fab6b93363c6aeb00c95a}
+    image: ghcr.io/fluxerapp/fluxer-gifs:2026.1220.151528@sha256:a63ff5c825ccebdad9255f6738afdedacf09858eb83fab6b93363c6aeb00c95a
     deploy:
       resources:
         limits:
@@ -762,7 +762,7 @@ services:
 
   gifs-shard:
     <<: *fluxer-service
-    image: ${FLUXER_REGISTRY:-ghcr.io/${FLUXER_REGISTRY_OWNER:-fluxerapp}}/fluxer-gifs:${FLUXER_IMAGE_TAG:-2026.1220.151528@sha256:a63ff5c825ccebdad9255f6738afdedacf09858eb83fab6b93363c6aeb00c95a}
+    image: ghcr.io/fluxerapp/fluxer-gifs:2026.1220.151528@sha256:a63ff5c825ccebdad9255f6738afdedacf09858eb83fab6b93363c6aeb00c95a
     deploy:
       resources:
         limits:
@@ -779,7 +779,7 @@ services:
 
   messages:
     <<: *fluxer-service
-    image: ${FLUXER_REGISTRY:-ghcr.io/${FLUXER_REGISTRY_OWNER:-fluxerapp}}/fluxer-messages:${FLUXER_IMAGE_TAG:-2026.1213.45714@sha256:4c3dcc2e1c6f3a8573bed2cde8edc8c08f599b80ac386e671912f84d9f08e068}
+    image: ghcr.io/fluxerapp/fluxer-messages:2026.1213.45714@sha256:4c3dcc2e1c6f3a8573bed2cde8edc8c08f599b80ac386e671912f84d9f08e068
     deploy:
       resources:
         limits:
@@ -794,7 +794,7 @@ services:
 
   messages-shard:
     <<: *fluxer-service
-    image: ${FLUXER_REGISTRY:-ghcr.io/${FLUXER_REGISTRY_OWNER:-fluxerapp}}/fluxer-messages:${FLUXER_IMAGE_TAG:-2026.1213.45714@sha256:4c3dcc2e1c6f3a8573bed2cde8edc8c08f599b80ac386e671912f84d9f08e068}
+    image: ghcr.io/fluxerapp/fluxer-messages:2026.1213.45714@sha256:4c3dcc2e1c6f3a8573bed2cde8edc8c08f599b80ac386e671912f84d9f08e068
     deploy:
       resources:
         limits:
@@ -812,7 +812,7 @@ services:
 
   unfurl:
     <<: *fluxer-service
-    image: ${FLUXER_REGISTRY:-ghcr.io/${FLUXER_REGISTRY_OWNER:-fluxerapp}}/fluxer-unfurl:${FLUXER_IMAGE_TAG:-2026.1220.151505@sha256:74a4514a3f23d71c28dcef4d3a0dfa33795ecda9bff393669a0f2d6c3bf06adc}
+    image: ghcr.io/fluxerapp/fluxer-unfurl:2026.1220.151505@sha256:74a4514a3f23d71c28dcef4d3a0dfa33795ecda9bff393669a0f2d6c3bf06adc
     deploy:
       resources:
         limits:
@@ -827,7 +827,7 @@ services:
 
   unfurl-shard:
     <<: *fluxer-service
-    image: ${FLUXER_REGISTRY:-ghcr.io/${FLUXER_REGISTRY_OWNER:-fluxerapp}}/fluxer-unfurl:${FLUXER_IMAGE_TAG:-2026.1220.151505@sha256:74a4514a3f23d71c28dcef4d3a0dfa33795ecda9bff393669a0f2d6c3bf06adc}
+    image: ghcr.io/fluxerapp/fluxer-unfurl:2026.1220.151505@sha256:74a4514a3f23d71c28dcef4d3a0dfa33795ecda9bff393669a0f2d6c3bf06adc
     deploy:
       resources:
         limits:
@@ -844,7 +844,7 @@ services:
 
   admin:
     <<: *fluxer-service
-    image: ${FLUXER_REGISTRY:-ghcr.io/${FLUXER_REGISTRY_OWNER:-fluxerapp}}/fluxer-admin:${FLUXER_IMAGE_TAG:-2026.1221.220042@sha256:cd69278849d04aeffcc9148ead8083962d67cce49ad2ac2f2e906e799b994c75}
+    image: ghcr.io/fluxerapp/fluxer-admin:2026.1221.220042@sha256:cd69278849d04aeffcc9148ead8083962d67cce49ad2ac2f2e906e799b994c75
     deploy:
       resources:
         limits:

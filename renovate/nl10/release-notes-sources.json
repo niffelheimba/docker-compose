@@ -31,10 +31,34 @@
   "ghcr.io/chr0nzz/traefik-manager-agent": "chr0nzz/traefik-manager",
   "ghcr.io/kereis/traefik-certs-dumper": "kereis/traefik-certs-dumper",
   "zenika/alpine-chrome": "Zenika/alpine-chrome",
-  "redis": { "repo": "redis/redis", "stripSuffix": "-alpine" },
-  "caddy": { "repo": "caddyserver/caddy", "stripSuffix": "-alpine" },
-  "nats": { "repo": "nats-io/nats-server", "stripSuffix": "-alpine" },
-  "valkey/valkey": { "repo": "valkey-io/valkey", "stripSuffix": "-alpine" },
+  "redis": {
+    "repo": "redis/redis",
+    "stripSuffix": "-alpine"
+  },
+  "caddy": {
+    "repo": "caddyserver/caddy",
+    "stripSuffix": "-alpine"
+  },
+  "nats": {
+    "repo": "nats-io/nats-server",
+    "stripSuffix": "-alpine"
+  },
+  "valkey/valkey": {
+    "repo": "valkey-io/valkey",
+    "stripSuffix": "-alpine"
+  },
   "chrislusf/seaweedfs": "seaweedfs/seaweedfs",
-  "livekit/livekit-server": "livekit/livekit"
+  "livekit/livekit-server": "livekit/livekit",
+  "ghcr.io/fluxerapp/fluxer-api": "fluxerapp/fluxer",
+  "ghcr.io/fluxerapp/fluxer-gateway": "fluxerapp/fluxer",
+  "ghcr.io/fluxerapp/fluxer-media-proxy": "fluxerapp/fluxer",
+  "ghcr.io/fluxerapp/fluxer-push": "fluxerapp/fluxer",
+  "ghcr.io/fluxerapp/fluxer-static": "fluxerapp/fluxer",
+  "ghcr.io/fluxerapp/fluxer-app-proxy-self-hosted": "fluxerapp/fluxer",
+  "ghcr.io/fluxerapp/fluxer-snowflakes": "fluxerapp/fluxer",
+  "ghcr.io/fluxerapp/fluxer-users": "fluxerapp/fluxer",
+  "ghcr.io/fluxerapp/fluxer-gifs": "fluxerapp/fluxer",
+  "ghcr.io/fluxerapp/fluxer-messages": "fluxerapp/fluxer",
+  "ghcr.io/fluxerapp/fluxer-unfurl": "fluxerapp/fluxer",
+  "ghcr.io/fluxerapp/fluxer-admin": "fluxerapp/fluxer"
 }

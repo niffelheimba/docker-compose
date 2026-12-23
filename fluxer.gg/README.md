@@ -4,7 +4,8 @@ Public origin: `https://chat.home.northlake.dev`. This is the official Fluxer
 self-hosting stack at commit `7d2c51a57f4bdeeca5a716dfd96dc72187671272`, with
 its reverse-proxy settings folded into one compose file for Arcane. The Caddy
 routing file is embedded as a Compose config, so no additional host files are
-needed. All application images use the upstream `v1` channel by default.
+needed. Application images use explicit timestamp versions and digest pins managed by
+Renovate; the running-build baseline was verified before enabling tracking.
 
 Source: https://github.com/fluxerapp/fluxer/tree/7d2c51a57f4bdeeca5a716dfd96dc72187671272/deploy/self-hosting
 
@@ -111,3 +112,17 @@ After Arcane agent upgrades, the private project `.env` must be readable by the
 agent's runtime UID. Match its owner to the project directory and retain mode
 `0600`; rootless Docker maps that UID to a subordinate host UID. Avoid making the
 secret file world-readable.
+
+### Renovate tracking
+
+Fluxer is included in the Dependency Dashboard. Minor, patch and digest updates
+follow the repository automatic merge policy; major updates require dashboard
+approval and manual merging. Application image references are explicit so the
+Compose extractor can track them. The old `FLUXER_IMAGE_TAG=v1` and registry
+overrides are retired; change the image references in Git to change versions.
+A merged update is deployed by the existing Arcane Git sync.
+
+Meilisearch remains on its existing `1.53.x` data format (patch/digest updates
+still automatic); changing that series requires a planned data migration, like
+the existing Karakeep search constraint. Fluxer timestamp versions are calendar
+builds: year changes are treated as major updates by the Docker versioning rule.

@@ -23,7 +23,6 @@
   "prHourlyLimit": 0,
   "ignorePaths": [
     "archive/**",
-    "fluxer.gg/**",
     "parseable/**",
     "parseable (nl00)/**"
   ],
@@ -142,6 +141,16 @@
       ],
       "groupName": "Alloy instances",
       "groupSingleUpdates": true
+    },
+    {
+      "description": "Keep Fluxer search on its existing Meilisearch 1.53 data format; later minors need a planned migration",
+      "matchFileNames": [
+        "fluxer.gg/docker-compose.yaml"
+      ],
+      "matchPackageNames": [
+        "getmeili/meilisearch"
+      ],
+      "allowedVersions": "/^1\\.53\\./"
     }
   ],
   "branchConcurrentLimit": 0,
