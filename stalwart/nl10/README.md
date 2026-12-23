@@ -114,3 +114,42 @@ VMs. Do not use `down --volumes` or delete the VM/disks to troubleshoot.
 
 Official references: [Stalwart Docker](https://stalw.art/docs/install/platform/docker/),
 [Bulwark Compose](https://www.bulwarkmail.org/docs/deployment/docker/compose).
+
+## TrueNAS S3 blob storage
+
+Verified on 2026-12-23 with Stalwart1.3.2. The Blob Store is S3-compatible;
+RocksDB remains the local data store for accounts, configuration, message
+metadata and the search index. Bulwark keeps its existing application volume.
+
+- Endpoint: `https://s3.home.northlake.dev`, custom region `us-east-1`.
+- Bucket: `stalwart`, backed by `NAS1/ObjectStorage/stalwart` on TrueNAS27.
+- Private BUCKET layout, S3 permissions, bucket-owner-enforced ownership,
+  no public grants. Dedicated non-login owner `svc_s3_stalwart`; its key cannot
+  manage buckets. Cross-bucket reads and anonymous access were verified denied.
+- Certificate verification stays enabled. Verify-after-write enabled,
+  three retries and30second timeout. No key prefix or session token.
+- Keys are file references in the existing `stalwart-etc` volume:
+  `/etc/stalwart/s3-secrets/access-key` and `secret-key`, mode0400 owned by
+  application UID2000, inside a0700directory. Keep these files with the etc
+  volume during redeployment; no Compose secret values or new mount required.
+- The BlobStore setting lives in Stalwart's persistent management database.
+  Git sync therefore preserves it when recreating containers.
+
+Existing blobs were migrated with the installed binary's native export/import.
+Three original blob records were unchanged at cutover and copied to S3. A native
+re-export using a scratch database with its local blob keyspace removed matched
+the original blob export byte-for-byte. Both Stalwart and Bulwark subsequently
+reported healthy, and both HTTPS interfaces returned200. No external message
+was sent as part of validation.
+
+Protected migration/recovery files are on VM303 under
+`/etc/stalwart-deployment/s3-20261223`; native bucket provisioning recovery is
+on TrueNAS under `/mnt/NAS1/.codex-backups/stalwart-s3-20261223`.
+Original local blobs remain for rollback; production blob keys were not deleted.
+Only an isolated scratch copy's blob range was cleared to satisfy the native
+import empty-target check when moving from Default storage.
+
+Back up the metadata database, etc volume/secrets and S3 bucket as a consistent
+set. After accepting new mail into S3, simply selecting the old Default backend
+will not recover those new blobs. Preserve/export new S3 data before any rollback.
+This change did not add a backup schedule or move the metadata database off-VM.
