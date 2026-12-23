@@ -13,6 +13,8 @@
   "grafana/grafana": "grafana/grafana",
   "grafana/loki": "grafana/loki",
   "traefik": "traefik/traefik",
+  "netbirdio/netbird-server": "netbirdio/netbird",
+  "netbirdio/dashboard": "netbirdio/dashboard",
   "kanidm/server": "kanidm/kanidm",
   "openbao/openbao": "openbao/openbao",
   "vaultwarden/server": "dani-garcia/vaultwarden",

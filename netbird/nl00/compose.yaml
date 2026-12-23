@@ -1,0 +1,121 @@
+name: netbird
+services:
+  traefik:
+    image: traefik:v3.6.25@sha256:31267173a15b4944e797a76ffd9c419707c8d8b32fe5b610f80cd0cfa05f372d
+    container_name: netbird-traefik
+    restart: unless-stopped
+    networks:
+      netbird:
+        ipv4_address: 172.30.0.10
+    command:
+    - --log.level=INFO
+    - --accesslog=true
+    - --providers.docker=true
+    - --providers.docker.exposedbydefault=false
+    - --providers.docker.network=netbird
+    - --entrypoints.web.address=:80
+    - --entrypoints.websecure.address=:443
+    - --entrypoints.websecure.allowACMEByPass=true
+    - --entrypoints.websecure.transport.respondingTimeouts.readTimeout=0
+    - --entrypoints.websecure.transport.respondingTimeouts.writeTimeout=0
+    - --entrypoints.websecure.transport.respondingTimeouts.idleTimeout=0
+    - --entrypoints.web.http.redirections.entrypoint.to=websecure
+    - --entrypoints.web.http.redirections.entrypoint.scheme=https
+    - --certificatesresolvers.letsencrypt.acme.email=admin@netbird.northlake.dev
+    - --certificatesresolvers.letsencrypt.acme.storage=/letsencrypt/acme.json
+    - --certificatesresolvers.letsencrypt.acme.tlschallenge=true
+    - --serverstransport.forwardingtimeouts.responseheadertimeout=0s
+    - --serverstransport.forwardingtimeouts.idleconntimeout=0s
+    ports:
+    - 443:443
+    - 80:80
+    volumes:
+    - /run/user/1002/docker.sock:/var/run/docker.sock:ro
+    - netbird_traefik_letsencrypt:/letsencrypt
+    logging:
+      driver: json-file
+      options:
+        max-size: 500m
+        max-file: '2'
+  dashboard:
+    image: netbirdio/dashboard:v2.101.0@sha256:4ffc76afda0c0d8cf4de9cea50a293b4760e139d59c43f8a8080920eea307bd1
+    container_name: netbird-dashboard
+    restart: unless-stopped
+    networks:
+    - netbird
+    labels:
+    - traefik.enable=true
+    - traefik.http.routers.netbird-dashboard.rule=Host(`netbird.northlake.dev`)
+    - traefik.http.routers.netbird-dashboard.entrypoints=websecure
+    - traefik.http.routers.netbird-dashboard.tls=true
+    - traefik.http.routers.netbird-dashboard.tls.certresolver=letsencrypt
+    - traefik.http.routers.netbird-dashboard.service=dashboard
+    - traefik.http.routers.netbird-dashboard.priority=1
+    - traefik.http.services.dashboard.loadbalancer.server.port=80
+    logging:
+      driver: json-file
+      options:
+        max-size: 500m
+        max-file: '2'
+    environment:
+      NETBIRD_MGMT_API_ENDPOINT: https://netbird.northlake.dev
+      NETBIRD_MGMT_GRPC_API_ENDPOINT: https://netbird.northlake.dev
+      AUTH_AUDIENCE: netbird-dashboard
+      AUTH_CLIENT_ID: netbird-dashboard
+      AUTH_CLIENT_SECRET: ''
+      AUTH_AUTHORITY: https://netbird.northlake.dev/oauth2
+      USE_AUTH0: 'false'
+      AUTH_SUPPORTED_SCOPES: openid profile email groups
+      AUTH_REDIRECT_URI: /nb-auth
+      AUTH_SILENT_REDIRECT_URI: /nb-silent-auth
+      NGINX_SSL_PORT: '443'
+      LETSENCRYPT_DOMAIN: none
+  netbird-server:
+    image: netbirdio/netbird-server:0.85.1@sha256:8d678300c3fce70c627a86e44b3878bfc1ed491be21cc2cfb397aaae231fb6d8
+    container_name: netbird-server
+    restart: unless-stopped
+    networks:
+    - netbird
+    ports:
+    - 3478:3478/udp
+    volumes:
+    - netbird_data:/var/lib/netbird
+    - /home/docker-secure/netbird/config.yaml:/etc/netbird/config.yaml
+    command:
+    - --config
+    - /etc/netbird/config.yaml
+    labels:
+    - traefik.enable=true
+    - traefik.http.routers.netbird-grpc.rule=Host(`netbird.northlake.dev`) && (PathPrefix(`/signalexchange.SignalExchange/`)
+      || PathPrefix(`/management.ManagementService/`))
+    - traefik.http.routers.netbird-grpc.entrypoints=websecure
+    - traefik.http.routers.netbird-grpc.tls=true
+    - traefik.http.routers.netbird-grpc.tls.certresolver=letsencrypt
+    - traefik.http.routers.netbird-grpc.service=netbird-server-h2c
+    - traefik.http.routers.netbird-grpc.priority=100
+    - traefik.http.routers.netbird-backend.rule=Host(`netbird.northlake.dev`) && (PathPrefix(`/relay`)
+      || PathPrefix(`/ws-proxy/`) || PathPrefix(`/api`) || PathPrefix(`/oauth2`))
+    - traefik.http.routers.netbird-backend.entrypoints=websecure
+    - traefik.http.routers.netbird-backend.tls=true
+    - traefik.http.routers.netbird-backend.tls.certresolver=letsencrypt
+    - traefik.http.routers.netbird-backend.service=netbird-server
+    - traefik.http.routers.netbird-backend.priority=100
+    - traefik.http.services.netbird-server.loadbalancer.server.port=80
+    - traefik.http.services.netbird-server-h2c.loadbalancer.server.port=80
+    - traefik.http.services.netbird-server-h2c.loadbalancer.server.scheme=h2c
+    logging:
+      driver: json-file
+      options:
+        max-size: 500m
+        max-file: '2'
+volumes:
+  netbird_data:
+    external: true
+    name: docker-secure_netbird_management
+  netbird_traefik_letsencrypt:
+    external: true
+    name: netbird_netbird_traefik_letsencrypt
+networks:
+  netbird:
+    external: true
+    name: netbird_netbird

@@ -10,6 +10,7 @@ Deployable stacks are organized by application, then location. `nl00` is cloud;
 | Actual Budget | `actual-budget/nl10/{family,jacob,nicholas}/` |
 | Alloy | `alloy/nl00/`, `alloy/nl10/multi/`, `alloy/nl10/proxyauth/` |
 | Kanidm | `kanidm/nl00/`, `kanidm/nl10/` |
+| NetBird | [netbird/nl00/](netbird/nl00/) (OCI2; existing control plane and dashboard) |
 | Traefik | `traefik/nl00/`, `traefik/nl10/` |
 | VaulTLS | `vaultls/nl10/` (Ubuntu Internal; mtls.home.northlake.dev) |
 | Forgejo | `forgejo/nl10/` (Ubuntu Internal); `forgejo/nl00/` (undeployed starter) |
@@ -97,6 +98,7 @@ Configured GitOps source paths move to:
 | Traefik | `traefik/nl00/compose.yaml` |
 | Alloy (cloud manager) | `alloy/nl00/compose.yaml` |
 | Fluxer (PVE1 VM302) | `fluxer.gg/docker-compose.yaml` |
+| NetBird (OCI2) | `netbird/nl00/compose.yaml` |
 
 The existing runtime project destinations and secrets stay in place. The explicit
 GitOps image-pull/redeploy flags are disabled, but changed-file deployment behavior
