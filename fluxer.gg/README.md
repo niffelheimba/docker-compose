@@ -14,11 +14,11 @@ Source: https://github.com/fluxerapp/fluxer/tree/7d2c51a57f4bdeeca5a716dfd96dc72
 2. Generate the environment on a Linux Docker host with
    `sh generate-env.sh > .env`, or fill the blanks in `.env.example` yourself.
    Paste the result into Arcane's project Environment editor. Keep `.env` private.
-3. `FLUXER_EDGE_BIND=10.10.60.148:18080` publishes the edge on Multi-02's LAN
+3. `FLUXER_EDGE_BIND=10.10.50.148:18080` publishes the edge on Multi-02's LAN
    address, for Traefik on ProxyAuth (`10.10.50.100`). Change the address if you
    deploy Fluxer on a different host. No external Docker network is required.
 4. The live Traefik Manager configuration on ProxyAuth routes host
-   `chat.home.northlake.dev` to `http://10.10.60.148:18080`, with TLS using
+   `chat.home.northlake.dev` to `http://10.10.50.148:18080`, with TLS using
    the existing certificate resolver and the `private-net` access policy.
    DNS must point to ProxyAuth. Traefik routing is managed at runtime, not by
    Git synchronization; Docker labels will not work with its disabled Docker provider.
@@ -65,12 +65,12 @@ Email is disabled by default. Enable SMTP only after setting a real sender and
 server credentials. Voice/video needs client reachability to the Docker host on
 TCP 7881 and UDP 7882, in addition to the proxied `/livekit` signaling endpoint.
 For public and LAN voice, use `FLUXER_LIVEKIT_USE_EXTERNAL_IP=true`, forward WAN
-UDP 7882 and TCP 7881 to Multi-02 (`10.10.60.148`), and allow client VLAN traffic
+UDP 7882 and TCP 7881 to Multi-02 (`10.10.50.148`), and allow client VLAN traffic
 to those ports. UniFi NAT loopback lets LAN clients reach the advertised public
 media address; split DNS continues to route HTTPS signaling locally. HTTPS
 access to Traefik alone does not carry voice media. Public app access also needs
 the Fluxer Traefik route to permit public clients.
-For LAN-only voice, set `FLUXER_LIVEKIT_NODE_IP=10.10.60.148` and
+For LAN-only voice, set `FLUXER_LIVEKIT_NODE_IP=10.10.50.148` and
 `FLUXER_LIVEKIT_USE_EXTERNAL_IP=false` instead.
 
 ## Kanidm and native SSO
