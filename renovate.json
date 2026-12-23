@@ -28,6 +28,12 @@
   ],
   "packageRules": [
     {
+      "description": "Fluxer data is PostgreSQL 16; later majors require an explicit backed-up database migration, not an image-only PR",
+      "matchFileNames": ["fluxer.gg/docker-compose.yaml"],
+      "matchPackageNames": ["postgres", "docker.io/postgres"],
+      "allowedVersions": "/^16\\./"
+    },
+    {
       "description": "Arcane manager and agents use their WebUI self-updater; avoid digest pins that prevent version advancement",
       "matchPackageNames": [
         "ghcr.io/getarcaneapp/arcane",

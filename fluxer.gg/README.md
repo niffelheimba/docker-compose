@@ -122,6 +122,19 @@ Compose extractor can track them. The old `FLUXER_IMAGE_TAG=v1` and registry
 overrides are retired; change the image references in Git to change versions.
 A merged update is deployed by the existing Arcane Git sync.
 
+PostgreSQL stays on `16.x`, matching the existing database volume. Routine
+16.x releases and digest updates remain tracked and grouped with the Fluxer
+Compose updates. Do not pair a PostgreSQL major bump with an application update:
+neither grouping nor Fluxer's application migrations convert PostgreSQL's data
+format. A major upgrade requires a separate maintenance plan, application
+compatibility verification, a verified backup, `pg_upgrade` or dump/restore,
+and a tested recovery path before changing this constraint and the image pin.
+The 2026-12-23 image-only 16-to-19 change failed before PostgreSQL startup;
+restoring the exact 16.16 image preserves the version-16 volume.
+
+References: [PostgreSQL versioning and upgrades](https://www.postgresql.org/support/versioning/)
+and [official Docker image upgrade layout](https://github.com/docker-library/postgres/pull/1259).
+
 Meilisearch remains on its existing `1.53.x` data format (patch/digest updates
 still automatic); changing that series requires a planned data migration, like
 the existing Karakeep search constraint. Fluxer timestamp versions are calendar
