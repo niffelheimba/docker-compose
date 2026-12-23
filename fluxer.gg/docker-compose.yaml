@@ -298,7 +298,7 @@ services:
 
   valkey:
     <<: *fluxer-service
-    image: ${FLUXER_VALKEY_IMAGE:-valkey/valkey:9.1.5-alpine@sha256:c2047d12bffb8c00e1aafbb2b64322250bc3ca09a3da7e0cb740d678969e94bc}
+    image: ${FLUXER_VALKEY_IMAGE:-valkey/valkey:9.2.2-alpine@sha256:63acba13b60aa26caba528dd1db935fc635607daf043cd49f76162187059784c}
     deploy:
       resources:
         limits:
@@ -316,7 +316,7 @@ services:
 
   nats:
     <<: *fluxer-service
-    image: ${FLUXER_NATS_IMAGE:-nats:2.14.11-alpine@sha256:072b45f71237871f0e79137aadfcf3bec7b43dec8419f8aa3318f54f9b78c055}
+    image: ${FLUXER_NATS_IMAGE:-nats:2.15.4-alpine@sha256:fa092d225d8f01cf6a2e8dd0cb51f2dc9457a4cabc47996c18eb1c0bd79aa523}
     deploy:
       resources:
         limits:
@@ -354,7 +354,7 @@ services:
 
   seaweedfs:
     <<: *fluxer-service
-    image: ${FLUXER_SEAWEEDFS_IMAGE:-chrislusf/seaweedfs:4.47@sha256:ce9e796f1fe6f06968f4c04bdaf8f678dad9c8acdfef3d244133d71bfa6bf882}
+    image: ${FLUXER_SEAWEEDFS_IMAGE:-chrislusf/seaweedfs:4.59@sha256:99e4fa17c0e5e449e75faa67957a6216b4c342f9c5ab868474c25d5f028c3aef}
     deploy:
       resources:
         limits:
@@ -373,7 +373,7 @@ services:
       start_period: ${FLUXER_SEAWEEDFS_HEALTHCHECK_START_PERIOD:-60s}
 
   seaweedfs-init:
-    image: ${FLUXER_SEAWEEDFS_IMAGE:-chrislusf/seaweedfs:4.47@sha256:ce9e796f1fe6f06968f4c04bdaf8f678dad9c8acdfef3d244133d71bfa6bf882}
+    image: ${FLUXER_SEAWEEDFS_IMAGE:-chrislusf/seaweedfs:4.59@sha256:99e4fa17c0e5e449e75faa67957a6216b4c342f9c5ab868474c25d5f028c3aef}
     deploy:
       resources:
         limits:
@@ -424,7 +424,7 @@ services:
 
   livekit:
     <<: *fluxer-service
-    image: ${FLUXER_LIVEKIT_IMAGE:-livekit/livekit-server:v1.12.0@sha256:b1281e66e35e8f9749ffbcf0fe6ab4d40d1438aa00f36c2ea7e6975e5e261e2e}
+    image: ${FLUXER_LIVEKIT_IMAGE:-livekit/livekit-server:v1.14.1@sha256:d5156d09b1053fd51a11d4cb568031185813044ea6a93a19363705fa270b1b3c}
     deploy:
       resources:
         limits:
@@ -457,7 +457,7 @@ services:
 
   api:
     <<: *fluxer-service
-    image: ghcr.io/fluxerapp/fluxer-api:2026.1222.171642@sha256:69abd3285ed45ca49cd1514b7b6bf7aa392d46e99fdb28793fbaac66d288c8e9
+    image: ghcr.io/fluxerapp/fluxer-api:2026.1222.192130@sha256:0d43157686d7e56abc2568eb6ade7142a0e9041afca37414f9cf6a087839a1c5
     deploy:
       resources:
         limits:
@@ -491,7 +491,7 @@ services:
 
   worker:
     <<: *fluxer-service
-    image: ghcr.io/fluxerapp/fluxer-api:2026.1222.171642@sha256:69abd3285ed45ca49cd1514b7b6bf7aa392d46e99fdb28793fbaac66d288c8e9
+    image: ghcr.io/fluxerapp/fluxer-api:2026.1222.192130@sha256:0d43157686d7e56abc2568eb6ade7142a0e9041afca37414f9cf6a087839a1c5
     deploy:
       resources:
         limits:
