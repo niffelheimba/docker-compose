@@ -28,7 +28,7 @@ flowchart TB
     subgraph home["nl10 - Home / Proxmox"]
         direction TB
         homeEdge["Traefik + error pages + Manager agent<br/>CrowdSec bouncer / Kanidm + certificate dumper<br/>OAuth2 Proxy + Redis / Alloy (ProxyAuth)"]
-        homeApps["Actual Budget: family, jacob, nicholas<br/>Karakeep + Chrome + Meilisearch<br/>Homelable backend + frontend (MCP optional)<br/>Cloudflare DDNS / Bambuddy"]
+        homeApps["Actual Budget: family, jacob, nicholas<br/>Karakeep + Chrome + Meilisearch<br/>Homelable backend + frontend + MCP (SSH access)<br/>Cloudflare DDNS / Bambuddy"]
         homeDev["Forgejo / Renovate / VaulTLS<br/>Ubuntu Internal / Multi"]
         homeObserve["Grafana + Loki / Alloy (Multi)<br/>CrowdSec engine + AppSec + TLS gateway<br/>CrowdSec observer + control helpers"]
         homeMedia["Frigate - Internal-Multi<br/>Media stored on NAS"]
@@ -68,7 +68,8 @@ Compose and deployment documentation; label unknown or planned placements.
 | Arcane manager and agents | [WebUI lifecycle](arcane/README.md); `arcane/nl00/` is a legacy definition |
 | Stalwart + Bulwark | `stalwart/nl10/` (PVE1 VM303; private Northlake mail) |
 | Bambuddy | `bambuddy/nl10/` (Ubuntu Internal; bambuddy.home.northlake.dev) |
-| Cloudflare DDNS, Frigate, Homelable, Karakeep, OAuth2 Proxy | each application’s `nl10/` directory |
+| Homelable + MCP | [homelable/nl10/](homelable/nl10/) (home Multi; MCP enabled, loopback HTTP + SSH stdio) |
+| Cloudflare DDNS, Frigate, Karakeep, OAuth2 Proxy | each application’s `nl10/` directory |
 | CrowdSec | `crowdsec/nl10/` (central engine/AppSec, host-local observer/control helpers); bouncers in both Traefik variants |
 | Grafana and Loki stack | `observability/nl10/` |
 | OpenBao, Semaphore, Uptime Kuma, Vaultwarden | each application’s `nl00/` directory |
