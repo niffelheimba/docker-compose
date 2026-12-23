@@ -1,4 +1,5 @@
 {
+  "postgres": { "repo": "postgres/postgres", "releaseNotes": "postgresql" },
   "ghcr.io/getarcaneapp/manager": "getarcaneapp/arcane",
   "ghcr.io/getarcaneapp/agent": "getarcaneapp/arcane",
   "ghcr.io/renovatebot/renovate": "renovatebot/renovate",

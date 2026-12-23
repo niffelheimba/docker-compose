@@ -7,7 +7,10 @@ const crypto = require('node:crypto');
 const MARKER = '<!-- northlake-anonymous-release-notes:v1 -->';
 const validRepo = s => /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(s);
 function imageRef(value) {
-  const ref = value.replace(/^['"]|['"]$/g, '');
+  let ref = value.replace(/^['"]|['"]$/g, '');
+  // Report the Git default only; never evaluate host variables or nested expansion.
+  const fallback = /^\$\{[A-Za-z_][A-Za-z0-9_]*:-([^${}\s]+)\}$/.exec(ref);
+  if (fallback) ref = fallback[1];
   if (ref.includes('$')) return null;
   const [nameTag] = ref.split('@');
   const colon = nameTag.lastIndexOf(':');
@@ -44,6 +47,19 @@ function exactRelease(releases, tag, suffix = '') {
 function renderSection(change, source, releases) {
   const { before, after } = change;
   const heading = `### ${after.image}: ${before.tag} → ${after.tag}`;
+  if (source?.releaseNotes === 'postgresql') {
+    const version = /^(\d+)\.(\d+)(?:-alpine)?$/.exec(after.tag);
+    const previous = /^(\d+)\./.exec(before.tag);
+    const majorChange = previous && version && previous[1] !== version[1];
+    const warning = majorChange
+      ? '**Major database upgrade: an image change does not migrate existing data.** Verify application compatibility, back up and test recovery, and run pg_upgrade or dump/restore before deployment. PostgreSQL 18+ Docker images also change the default data-directory layout. Read every intervening major release migration section.\n\n'
+      : '';
+    const notes = version
+      ? `[PostgreSQL ${version[1]}.${version[2]} release notes](https://www.postgresql.org/docs/release/${version[1]}.${version[2]}/)`
+      : '[PostgreSQL release notes](https://www.postgresql.org/docs/release/)';
+    const digest = before.tag === after.tag ? 'Only the image digest changed; these are version notes, not a changelog for the rebuilt image.\n\n' : '';
+    return `${heading}\n\n${warning}${digest}${notes}\n\n[Upgrade policy](https://www.postgresql.org/support/versioning/) · [Docker migration layout](https://github.com/docker-library/postgres/pull/1259).\n\nThis section describes the Compose default; a private environment override may select a different image.`;
+  }
   const repo = typeof source === 'string' ? source : source?.repo;
   if (!repo) return `${heading}\n\nNo verified GitHub source mapping is configured for this image.`;
   const link = `https://github.com/${repo}/releases`;
@@ -160,11 +176,11 @@ async function main(env = process.env) {
           for (const change of changes) {
             const source = sources[change.after.image];
             const repoName = typeof source === 'string' ? source : source?.repo;
-            const releases = repoName && change.before.tag !== change.after.tag ? await github.releases(repoName, change.after.tag, source?.stripSuffix) : [];
+            const releases = repoName && source?.releaseNotes !== 'postgresql' && change.before.tag !== change.after.tag ? await github.releases(repoName, change.after.tag, source?.stripSuffix) : [];
             sections.push(renderSection(change, source, releases));
           }
           const fingerprint = crypto.createHash('sha256').update(JSON.stringify(changes)).digest('hex').slice(0, 16);
-          const body = `${MARKER}\n<!-- proposed-images:${fingerprint} -->\n## Upstream release notes\n\nGitHub reads use the public API without an account or token. Notes cover the exact destination version when a match exists; intermediate releases are not included.\n\n${sections.join('\n\n---\n\n')}`.slice(0, 55000);
+          const body = `${MARKER}\n<!-- proposed-images:${fingerprint} -->\n## Upstream release notes\n\nGitHub reads use the public API without an account or token. PostgreSQL links use its official release notes. Notes cover the exact destination version when a match exists; intermediate releases are not included.\n\n${sections.join('\n\n---\n\n')}`.slice(0, 55000);
           const comments = await pages(`${root}issues/${pr.number}/comments`);
           const existing = comments.find(c => c.user?.id === me.id && c.body?.startsWith(MARKER));
           if (existing?.body === body) { unchanged++; console.log(`release-notes: ${repo}#${pr.number} unchanged`); continue; }

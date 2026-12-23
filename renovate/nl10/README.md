@@ -15,6 +15,13 @@ merge restrictions can still block a merge. Major updates require a dashboard
 approval to create the PR, followed by a manual review and merge. Database major
 updates stay separate. Existing MySQL 8.4 and Meilisearch 1.57 limits remain.
 
+Fluxer's PostgreSQL is constrained to `16.x`, the existing volume's major
+version; compatible release/digest updates remain in its routine Compose group.
+Moving outside that range requires a planned database migration and a reviewed
+constraint change. Grouping a database major bump with Fluxer cannot perform
+`pg_upgrade` or establish compatibility. The manual database-major approval rule
+alone did not prevent the image-only 16-to-19 outage on 2026-12-23 (PR #103).
+
 Kanidm replicas and Alloy instances each stay grouped across hosts. Archived and
 excluded variants remain ignored. The Dependency Dashboard header explains the
 policy and the distinction between requesting a PR and merging it.
@@ -63,6 +70,13 @@ PAT, or placeholder token is configured. Redirects are rejected.
 
 The companion reads exact changed `image:` references from the PR diff. The
 reviewed `release-notes-sources.json` maps image names to upstream repositories.
+Simple Compose defaults (`${VARIABLE:-image:tag@digest}`) are parsed as their
+Git default, without resolving private environment values or nested expressions.
+PostgreSQL uses its official version-specific release-note links instead of
+GitHub Releases, and major-version changes include an explicit migration warning.
+Its mapping uses `releaseNotes: postgresql` with the verified source repository.
+Other mappings still use the public GitHub API. These comments are informational;
+they do not gate merging or validate an upgrade against the live database.
 Add mappings there for additional images; do not assume the image name always
 matches the source repository. It matches the destination release tag exactly
 (with optional `v` prefix), not every intervening release. An optional mapping

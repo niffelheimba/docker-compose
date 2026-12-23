@@ -21,6 +21,22 @@ test('release selection never substitutes latest, partial or nearby versions', (
   assert.equal(exactRelease([{ tag_name: '124', body: 'browser release' }], '124').body, 'browser release');
   assert.equal(exactRelease([{ tag_name: 'v8.12.2', body: 'redis release' }], '8.12.2-alpine', '-alpine').body, 'redis release');
 });
+
+test('Compose image defaults produce PostgreSQL migration notes; unresolved expressions stay skipped', () => {
+  const diff = '@@\n- image: ${FLUXER_POSTGRES_IMAGE:-postgres:16.16-alpine@sha256:aaa}\n+ image: ${FLUXER_POSTGRES_IMAGE:-postgres:19.0-alpine@sha256:bbb}\n';
+  const [change] = imageChanges(diff);
+  assert.equal(change.after.image, 'postgres');
+  const body = renderSection(change, { repo: 'postgres/postgres', releaseNotes: 'postgresql' }, []);
+  assert.match(body, /Major database upgrade/);
+  assert.match(body, /pg_upgrade or dump\/restore/);
+  assert.match(body, /https:\/\/www.postgresql.org\/docs\/release\/19.0\//);
+  assert.match(body, /Compose default/);
+  const digest = renderSection({ before: change.before, after: { ...change.before, ref: 'new-digest' } }, { releaseNotes: 'postgresql' }, []);
+  assert.match(digest, /Only the image digest changed/);
+  assert.doesNotMatch(digest, /Major database upgrade/);
+  assert.deepEqual(imageChanges('@@\n- image: ${IMAGE}:16\n+ image: ${IMAGE}:19\n'), []);
+  assert.deepEqual(imageChanges('@@\n- image: ${IMAGE:-${REGISTRY}/postgres:16}\n+ image: ${IMAGE:-${REGISTRY}/postgres:19}\n'), []);
+});
 test('same-tag digest changes never acquire unrelated release notes', () => {
   const [c] = imageChanges('@@\n- image: a/b:latest@sha256:aaa\n+ image: a/b:latest@sha256:bbb');
   assert.match(renderSection(c, 'a/b', [{ tag_name: 'latest', body: 'UNRELATED' }]), /Only the image digest changed/);
