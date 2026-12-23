@@ -1,7 +1,7 @@
 name: netbird
 services:
   traefik:
-    image: traefik:v3.6.25@sha256:31267173a15b4944e797a76ffd9c419707c8d8b32fe5b610f80cd0cfa05f372d
+    image: traefik:v3.8.3@sha256:1b619d8d1a5b81c0669c88bb131d09e8fbf578f5105e6d4bc516121ef7db0a09
     container_name: netbird-traefik
     restart: unless-stopped
     networks:
@@ -38,7 +38,7 @@ services:
         max-size: 500m
         max-file: '2'
   dashboard:
-    image: netbirdio/dashboard:v2.101.0@sha256:4ffc76afda0c0d8cf4de9cea50a293b4760e139d59c43f8a8080920eea307bd1
+    image: netbirdio/dashboard:v2.103.1@sha256:ce099074c41c54e79bb60f46f34f711c588cabf42f8b56b3e10b5e8f38826319
     container_name: netbird-dashboard
     restart: unless-stopped
     networks:
@@ -71,7 +71,7 @@ services:
       NGINX_SSL_PORT: '443'
       LETSENCRYPT_DOMAIN: none
   netbird-server:
-    image: netbirdio/netbird-server:0.85.1@sha256:8d678300c3fce70c627a86e44b3878bfc1ed491be21cc2cfb397aaae231fb6d8
+    image: netbirdio/netbird-server:0.85.2@sha256:b23f76820c34ca604f2c940096dacae626b0a5237d02ede671eac1789a6ab736
     container_name: netbird-server
     restart: unless-stopped
     networks:
