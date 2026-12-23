@@ -3,6 +3,56 @@
 Deployable stacks are organized by application, then location. `nl00` is cloud;
 `nl10` is the home site. A further subfolder identifies multiple instances.
 
+## Service placement
+
+This is a site-level map of repository stacks and documented placements, not a
+live health check. Supporting containers are grouped with their application.
+The catalog was reconciled with Forgejo main on 2026-12-23; site membership does
+not imply that every service shares one Docker host or network.
+
+```mermaid
+flowchart TB
+    northlake["Northlake"]
+    northlake --> cloud
+    northlake --> home
+
+    subgraph cloud["nl00 - Cloud / Oracle Cloud"]
+        direction TB
+        cloudEdge["Traefik + error pages + Traefik Manager<br/>CrowdSec bouncer"]
+        cloudIdentity["Kanidm / OpenBao / Vaultwarden"]
+        cloudOps["Arcane manager / Semaphore + MySQL<br/>Uptime Kuma / Alloy"]
+        cloudVpn["NetBird server + dashboard + dedicated Traefik<br/>OCI2 / nl00-vm-multi-02"]
+        cloudStarter["Forgejo starter - not deployed"]
+    end
+
+    subgraph home["nl10 - Home / Proxmox"]
+        direction TB
+        homeEdge["Traefik + error pages + Manager agent<br/>CrowdSec bouncer / Kanidm + certificate dumper<br/>OAuth2 Proxy + Redis / Alloy (ProxyAuth)"]
+        homeApps["Actual Budget: family, jacob, nicholas<br/>Karakeep + Chrome + Meilisearch<br/>Homelable backend + frontend (MCP optional)<br/>Cloudflare DDNS / Bambuddy"]
+        homeDev["Forgejo / Renovate / VaulTLS<br/>Ubuntu Internal / Multi"]
+        homeObserve["Grafana + Loki / Alloy (Multi)<br/>CrowdSec engine + AppSec + TLS gateway"]
+        homeMedia["Frigate - Internal-Multi<br/>Media stored on NAS"]
+        homeChat["Fluxer + databases, queues, storage and LiveKit<br/>PVE1 VM302 / 10.10.50.148"]
+        homeMail["Stalwart + Bulwark<br/>PVE1 VM303 / 10.10.50.91<br/>Mail blobs on TrueNAS S3; metadata local"]
+        homeAgents["Arcane agents - host-local lifecycle"]
+        homeUnverified["Parseable - deployment unverified"]
+    end
+
+    classDef inactive fill:#f3f4f6,stroke:#6b7280,stroke-dasharray:5 5,color:#111827
+    class cloudStarter,homeUnverified inactive
+```
+
+Dashed boxes are undeployed or unverified definitions. Archived templates and
+shared source directories are excluded. Arcane's live manager/agents use their
+host-local lifecycle; `arcane/nl00/` is a legacy definition. Fluxer belongs to
+nl10 even though its repository path has no location suffix. NetBird's dedicated
+Traefik is separate from the nl00 shared proxy. CrowdSec's central engine is at
+nl10; its bouncers run with both sites' shared Traefik proxies.
+
+When adding, moving, retiring or changing the deployment status of a service,
+update this diagram and the Layout table together. Confirm the site/host from
+Compose and deployment documentation; label unknown or planned placements.
+
 ## Layout
 
 | Application | Variants |
@@ -19,6 +69,7 @@ Deployable stacks are organized by application, then location. `nl00` is cloud;
 | Stalwart + Bulwark | `stalwart/nl10/` (PVE1 VM303; private Northlake mail) |
 | Bambuddy | `bambuddy/nl10/` (Ubuntu Internal; bambuddy.home.northlake.dev) |
 | Cloudflare DDNS, Frigate, Homelable, Karakeep, OAuth2 Proxy | each application’s `nl10/` directory |
+| CrowdSec | `crowdsec/nl10/` (central engine/AppSec); bouncers in both Traefik variants |
 | Grafana and Loki stack | `observability/nl10/` |
 | OpenBao, Semaphore, Uptime Kuma, Vaultwarden | each application’s `nl00/` directory |
 | Parseable | `parseable/nl10/` (no verified current deployment) |
