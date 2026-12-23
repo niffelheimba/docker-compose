@@ -11,7 +11,7 @@
   ],
   "dependencyDashboard": {
     "enabled": true,
-    "header": "Renovate checks container updates hourly. Versions use **major.minor.patch** (for example, `2.3.4`).\n\n- **Automatic:** minor/patch updates (middle/last number) and image digest/pin updates. Renovate creates a **pull request (PR)**—a proposed file change—then merges it into **main**, the saved configuration, when mergeable. This repo has no CI tests; merges do not wait for test results. Arcane deploys changes for stacks connected to its Git sync.\n- **Manual:** major updates (first number). Under **Pending Approval**, tick an update to request its PR; review the changes/release notes, then click **Merge** in that PR. Approval alone does not merge or deploy.\n- **Using this dashboard:** **Open** links to proposed updates; its checkboxes request a retry/rebase. **Closed/Ignored** lists dismissed updates. Lists refresh on the next hourly check. Release notes appear in PR comments. Existing MySQL/Meilisearch version limits still apply.\n\n[Dashboard help](https://docs.renovatebot.com/key-concepts/dashboard/)"
+    "header": "Renovate checks container updates hourly. Versions use **major.minor.patch** (for example, `2.3.4`).\n\n- **Automatic:** minor/patch updates (middle/last number) and image digest/pin updates. Renovate creates a **pull request (PR)**—a proposed file change—then merges it into **main**, the saved configuration, when mergeable. This repo has no CI tests; merges do not wait for test results. Arcane deploys changes for stacks connected to its Git sync.\n- **Manual:** major updates (first number). Under **Pending Approval**, tick an update to request its PR; review the changes/release notes, then click **Merge** in that PR. Approval alone does not merge or deploy.\n- **Using this dashboard:** **Open** links to proposed updates; its checkboxes request a retry/rebase. **Closed/Ignored** lists dismissed updates. Lists refresh on the next hourly check. Release notes appear in PR comments. Existing MySQL/Meilisearch version limits still apply. Arcane itself is updated through its own WebUI.\n\n[Dashboard help](https://docs.renovatebot.com/key-concepts/dashboard/)"
   },
   "dependencyDashboardApproval": false,
   "major": {
@@ -28,6 +28,15 @@
     "parseable (nl00)/**"
   ],
   "packageRules": [
+    {
+      "description": "Arcane manager and agents use their WebUI self-updater; avoid digest pins that prevent version advancement",
+      "matchPackageNames": [
+        "ghcr.io/getarcaneapp/arcane",
+        "ghcr.io/getarcaneapp/manager",
+        "ghcr.io/getarcaneapp/agent"
+      ],
+      "enabled": false
+    },
     {
       "description": "Local application builds are maintained with their source",
       "matchPackageNames": [
