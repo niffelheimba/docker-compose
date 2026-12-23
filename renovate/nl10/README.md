@@ -21,6 +21,9 @@ Moving outside that range requires a planned database migration and a reviewed
 constraint change. Grouping a database major bump with Fluxer cannot perform
 `pg_upgrade` or establish compatibility. The manual database-major approval rule
 alone did not prevent the image-only 16-to-19 outage on 2026-12-23 (PR #103).
+The PostgreSQL rule also puts the data-version constraint, migration requirement
+and official notes links directly in the PR body at creation; it does not depend
+on the companion running before a manual or automatic merge.
 
 Kanidm replicas and Alloy instances each stay grouped across hosts. Archived and
 excluded variants remain ignored. The Dependency Dashboard header explains the

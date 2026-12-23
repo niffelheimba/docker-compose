@@ -31,7 +31,10 @@
       "description": "Fluxer data is PostgreSQL 16; later majors require an explicit backed-up database migration, not an image-only PR",
       "matchFileNames": ["fluxer.gg/docker-compose.yaml"],
       "matchPackageNames": ["postgres", "docker.io/postgres"],
-      "allowedVersions": "/^16\\./"
+      "allowedVersions": "/^16\\./",
+      "prBodyNotes": [
+        "Fluxer uses an existing PostgreSQL 16 data volume. Updates stay within 16.x. A PostgreSQL major upgrade requires a verified backup, application compatibility review and pg_upgrade or dump/restore; changing the image or grouping it with Fluxer does not migrate the database. Review the [official PostgreSQL release notes](https://www.postgresql.org/docs/release/) and [upgrade policy](https://www.postgresql.org/support/versioning/)."
+      ]
     },
     {
       "description": "Arcane manager and agents use their WebUI self-updater; avoid digest pins that prevent version advancement",
