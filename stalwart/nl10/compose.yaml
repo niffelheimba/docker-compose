@@ -25,7 +25,7 @@ services:
         max-file: "3"
 
   bulwark:
-    image: ghcr.io/bulwarkmail/webmail:1.25.0@sha256:426ae5ce2f6692a56575bfada1e18c1f4b4fd4e4cacacc3313247bd33046e153
+    image: ghcr.io/bulwarkmail/webmail:1.25.1@sha256:d189335476743d47350d49fe1c2b30d31c15e288d0267e3f6f794896c6214295
     container_name: bulwark
     restart: unless-stopped
     ports:
