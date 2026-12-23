@@ -1,0 +1,15 @@
+# AMP uses the public manager endpoint; keep access limited to its verified home WAN.
+# Update this /32 when that WAN address changes. Other Arcane clients use the
+# existing private-net router. Agent enrollment/authentication still applies.
+http:
+  routers:
+    arcane-home:
+      rule: Host(`arcane.cloud.northlake.dev`) && ClientIP(`96.225.164.18/32`)
+      entryPoints:
+        - websecure
+      middlewares:
+        - northlake-errors@file
+      service: arcane@file
+      priority: 110
+      tls:
+        certResolver: letsencrypt
