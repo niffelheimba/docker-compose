@@ -2,7 +2,7 @@ name: vaultls
 
 services:
   vaultls:
-    image: ghcr.io/7ritn/vaultls:v1.4.1@sha256:fc8ea1491626974973678294ef964c47aafaa22a67e20e1f1c6b88725f3a99f7
+    image: ghcr.io/7ritn/vaultls:v1.5.0@sha256:2ee69a625a4f5c9578280cc66b28330e401118b96e9f681c54b791d8e1817b13
     container_name: vaultls
     restart: unless-stopped
     environment:
