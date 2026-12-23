@@ -14,7 +14,7 @@ Deployable stacks are organized by application, then location. `nl00` is cloud;
 | VaulTLS | `vaultls/nl10/` (Ubuntu Internal; mtls.home.northlake.dev) |
 | Forgejo | `forgejo/nl10/` (Ubuntu Internal); `forgejo/nl00/` (undeployed starter) |
 | Renovate | `renovate/nl10/` (Forgejo pilot; major updates need approval) |
-| Arcane manager | `arcane/nl00/` |
+| Arcane manager and agents | [WebUI lifecycle](arcane/README.md); `arcane/nl00/` is a legacy definition |
 | Stalwart + Bulwark | `stalwart/nl10/` (PVE1 VM303; private Northlake mail) |
 | Bambuddy | `bambuddy/nl10/` (Ubuntu Internal; bambuddy.home.northlake.dev) |
 | Cloudflare DDNS, Frigate, Homelable, Karakeep, OAuth2 Proxy | each application’s `nl10/` directory |
@@ -22,7 +22,8 @@ Deployable stacks are organized by application, then location. `nl00` is cloud;
 | OpenBao, Semaphore, Uptime Kuma, Vaultwarden | each application’s `nl00/` directory |
 | Parseable | `parseable/nl10/` (no verified current deployment) |
 | Shared error-page source | `traefik-error-pages/` |
-| Stopped Fluxer / historical templates | `fluxer.gg/`, `archive/` (unchanged) |
+| Fluxer | [fluxer.gg/](fluxer.gg/) (active; PVE1 VM302, `10.10.50.148`; [chat.home.northlake.dev](https://chat.home.northlake.dev)) |
+| Historical templates | `archive/` |
 
 Verified Compose variants declare their deployed project names explicitly, so
 leaf directories such as `nl00` do not become a shared default project name.
@@ -52,19 +53,20 @@ Docker Compose manager with digest updates. Keep both Kanidm replicas in the
 same version update and roll them out deliberately. Review major upgrades and
 migrations before deployment. The Renovate stack in `renovate/nl10/` runs hourly
 with its dedicated Forgejo bot credential. Root `renovate.json` creates patch/minor
-and digest update PRs automatically, requires dashboard approval for major updates,
-and disables automerge. PR and branch creation have no hourly or concurrency caps.
+and digest update PRs automatically and merges eligible non-major updates. Major
+updates require dashboard approval followed by manual review and merge. Arcane
+itself uses its WebUI updater and is excluded from Renovate. PR and branch creation have no hourly or concurrency caps.
 Updates are grouped by Compose file, with major upgrades kept separate for approval.
 Kanidm server replicas remain a shared group across both sites.
 Alloy image updates share an `Alloy instances` group across all hosts, overriding
 the per-Compose-file grouping. Major updates still require dashboard approval;
 host-specific configurations and image pins remain independently deployed.
 
-Database images and persistent backends (including OpenBao and Loki) use separate
-`database review` groups per Compose file and dependency. Every update in these
-groups waits for dashboard approval, including patch and digest updates. They do
-not ride along with an application PR. Approval only opens a PR; it does not prove
-application compatibility or perform a database migration.
+Major database and persistent-backend updates (including OpenBao and Loki) use
+separate review groups and require dashboard approval and manual merging. Eligible
+minor, patch and digest changes follow the automatic policy. This repository has
+no CI tests, so automatic merges do not wait for tests. Approval only opens a PR;
+it does not establish application compatibility or perform a database migration.
 
 Semaphore MySQL stays on 8.4.x LTS. Karakeep Meilisearch stays on its migrated
 1.57.x data format. Moving beyond these lines requires an explicit configuration
@@ -80,7 +82,7 @@ Enabled Arcane Git syncs track this Forgejo repository's `main` every five minut
 In the verified installed Arcane 3.3.1, changed Compose files can redeploy running stacks
 even when the explicit image-pull/redeploy flags are disabled. Review and merge
 with deployment in mind; verify completed deployment jobs and application health.
-There is no automatic merge policy.
+Automatic non-major merges can therefore lead to deployments through these syncs.
 
 ## Arcane path migration
 
@@ -94,6 +96,7 @@ Configured GitOps source paths move to:
 | Semaphore | `semaphore/nl00/compose.yaml` |
 | Traefik | `traefik/nl00/compose.yaml` |
 | Alloy (cloud manager) | `alloy/nl00/compose.yaml` |
+| Fluxer (PVE1 VM302) | `fluxer.gg/docker-compose.yaml` |
 
 The existing runtime project destinations and secrets stay in place. The explicit
 GitOps image-pull/redeploy flags are disabled, but changed-file deployment behavior
