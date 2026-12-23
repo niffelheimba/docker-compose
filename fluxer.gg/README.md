@@ -99,3 +99,15 @@ Northlake administrators Fluxer membership. The OAuth scope map grants
 Fluxer's current SSO implementation does not automatically promote users to
 instance administrators from a Kanidm group; assign instance admin privileges
 in Fluxer after login. Group nesting and login authorization still apply.
+
+### Current-image environment requirements
+
+Current `v1` images require a stable `FLUXER_ADDRESS_HASH_SECRET`. Generate it once
+with `openssl rand -hex 32` and keep it in the private project `.env`; the shared
+Compose environment passes it to the Fluxer services. Do not commit the value or
+regenerate it during ordinary deployments.
+
+After Arcane agent upgrades, the private project `.env` must be readable by the
+agent's runtime UID. Match its owner to the project directory and retain mode
+`0600`; rootless Docker maps that UID to a subordinate host UID. Avoid making the
+secret file world-readable.
