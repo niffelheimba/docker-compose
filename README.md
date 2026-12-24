@@ -141,6 +141,12 @@ even when the explicit image-pull/redeploy flags are disabled. Review and merge
 with deployment in mind; verify completed deployment jobs and application health.
 Automatic non-major merges can therefore lead to deployments through these syncs.
 
+The four monitoring syncs were rechecked on Arcane 3.4.2 on 2026-12-23:
+OCI1 Alloy, home Multi Alloy, ProxyAuth Alloy and Grafana/Loki/Prometheus all
+track Forgejo main every five minutes, sync sibling files and redeploy when
+running (`redeploy_policy=running`). Publish reviewed source before live edits
+and preserve ignored metrics credentials/TLS files during directory sync.
+
 ## Arcane path migration
 
 Configured GitOps source paths move to:
@@ -153,6 +159,8 @@ Configured GitOps source paths move to:
 | Semaphore | `semaphore/nl00/compose.yaml` |
 | Traefik | `traefik/nl00/compose.yaml` |
 | Alloy (cloud manager) | `alloy/nl00/compose.yaml` |
+| Alloy (home Multi / ProxyAuth) | `alloy/nl10/multi/compose.yaml`, `alloy/nl10/proxyauth/compose.yaml` |
+| Grafana / Loki / Prometheus | `observability/nl10/compose.yaml` |
 | Fluxer (PVE1 VM302) | `fluxer.gg/docker-compose.yaml` |
 | NetBird (OCI2) | `netbird/nl00/compose.yaml` |
 

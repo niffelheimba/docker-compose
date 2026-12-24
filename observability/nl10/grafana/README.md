@@ -1,3 +1,10 @@
+# Resource metrics — 2026-12-23
+
+Prometheus and the provisioned [Host & VM Resources dashboard](https://grafana.home.northlake.dev/d/northlake-host-resources)
+are deployed. See [current metrics coverage, accounting and recovery](../README.md).
+The older Loki-only datasource statement below describes the September snapshot.
+Existing logging dashboards and alert policies are preserved by the metrics rollout.
+
 # Grafana improvements — 2026-09-09
 
 Applied live through the Grafana MCP:
