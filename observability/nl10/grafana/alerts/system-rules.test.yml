@@ -1,0 +1,241 @@
+{
+  "rule_files": [
+    "system-rules.test-only.yml"
+  ],
+  "evaluation_interval": "30s",
+  "tests": [
+    {
+      "name": "90% inclusive boundary held 15m; full filesystem; bind dedup; large free disk cannot hide full small disks",
+      "interval": "30s",
+      "input_series": [
+        {
+          "series": "northlake:collector_up{host=\"fixture\",role=\"vm\",site=\"nl10\"}",
+          "values": "1+0x45"
+        },
+        {
+          "series": "northlake:cpu_busy:ratio{host=\"fixture\",role=\"vm\",site=\"nl10\"}",
+          "values": "0.9+0x45"
+        },
+        {
+          "series": "northlake:memory_used:ratio{host=\"fixture\",role=\"vm\",site=\"nl10\"}",
+          "values": "0.9+0x45"
+        },
+        {
+          "series": "node_filesystem_size_bytes{host=\"fixture\",role=\"vm\",site=\"nl10\",job=\"northlake-unix\",device=\"root\",mountpoint=\"/\",fstype=\"ext4\"}",
+          "values": "100+0x45"
+        },
+        {
+          "series": "node_filesystem_avail_bytes{host=\"fixture\",role=\"vm\",site=\"nl10\",job=\"northlake-unix\",device=\"root\",mountpoint=\"/\",fstype=\"ext4\"}",
+          "values": "10+0x45"
+        },
+        {
+          "series": "node_filesystem_size_bytes{host=\"fixture\",role=\"vm\",site=\"nl10\",job=\"northlake-unix\",device=\"root\",mountpoint=\"/bind\",fstype=\"ext4\"}",
+          "values": "100+0x45"
+        },
+        {
+          "series": "node_filesystem_avail_bytes{host=\"fixture\",role=\"vm\",site=\"nl10\",job=\"northlake-unix\",device=\"root\",mountpoint=\"/bind\",fstype=\"ext4\"}",
+          "values": "10+0x45"
+        },
+        {
+          "series": "node_filesystem_size_bytes{host=\"fixture\",role=\"vm\",site=\"nl10\",job=\"northlake-unix\",device=\"data\",mountpoint=\"/data\",fstype=\"ext4\"}",
+          "values": "1000+0x45"
+        },
+        {
+          "series": "node_filesystem_avail_bytes{host=\"fixture\",role=\"vm\",site=\"nl10\",job=\"northlake-unix\",device=\"data\",mountpoint=\"/data\",fstype=\"ext4\"}",
+          "values": "800+0x45"
+        },
+        {
+          "series": "node_filesystem_size_bytes{host=\"fixture\",role=\"vm\",site=\"nl10\",job=\"northlake-unix\",device=\"full\",mountpoint=\"/full\",fstype=\"ext4\"}",
+          "values": "100+0x45"
+        },
+        {
+          "series": "node_filesystem_avail_bytes{host=\"fixture\",role=\"vm\",site=\"nl10\",job=\"northlake-unix\",device=\"full\",mountpoint=\"/full\",fstype=\"ext4\"}",
+          "values": "0+0x45"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "14m30s",
+          "alertname": "northlake-cpu-90",
+          "exp_alerts": []
+        },
+        {
+          "eval_time": "15m",
+          "alertname": "northlake-cpu-90",
+          "exp_alerts": [
+            {
+              "exp_labels": {
+                "host": "fixture",
+                "role": "vm",
+                "site": "nl10",
+                "service": "host-resources",
+                "severity": "warning",
+                "source": "prometheus",
+                "category": "system",
+                "resource": "cpu"
+              },
+              "exp_annotations": {}
+            }
+          ]
+        },
+        {
+          "eval_time": "14m30s",
+          "alertname": "northlake-ram-90",
+          "exp_alerts": []
+        },
+        {
+          "eval_time": "15m",
+          "alertname": "northlake-ram-90",
+          "exp_alerts": [
+            {
+              "exp_labels": {
+                "host": "fixture",
+                "role": "vm",
+                "site": "nl10",
+                "service": "host-resources",
+                "severity": "warning",
+                "source": "prometheus",
+                "category": "system",
+                "resource": "memory"
+              },
+              "exp_annotations": {}
+            }
+          ]
+        },
+        {
+          "eval_time": "14m30s",
+          "alertname": "northlake-storage-90",
+          "exp_alerts": []
+        },
+        {
+          "eval_time": "15m",
+          "alertname": "northlake-storage-90",
+          "exp_alerts": [
+            {
+              "exp_labels": {
+                "host": "fixture",
+                "role": "vm",
+                "site": "nl10",
+                "service": "host-resources",
+                "severity": "warning",
+                "source": "prometheus",
+                "category": "system",
+                "resource": "filesystem",
+                "device": "root",
+                "fstype": "ext4"
+              },
+              "exp_annotations": {}
+            },
+            {
+              "exp_labels": {
+                "host": "fixture",
+                "role": "vm",
+                "site": "nl10",
+                "service": "host-resources",
+                "severity": "warning",
+                "source": "prometheus",
+                "category": "system",
+                "resource": "filesystem",
+                "device": "full",
+                "fstype": "ext4"
+              },
+              "exp_annotations": {}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "New OOM kill fires, existing historical value and reset do not",
+      "interval": "30s",
+      "input_series": [
+        {
+          "series": "northlake:collector_up{host=\"killed\",role=\"vm\",site=\"nl10\"}",
+          "values": "1+0x30"
+        },
+        {
+          "series": "node_vmstat_oom_kill{host=\"killed\",role=\"vm\",site=\"nl10\",job=\"northlake-unix\"}",
+          "values": "0+0x9 1+0x20"
+        },
+        {
+          "series": "northlake:collector_up{host=\"historical\",role=\"vm\",site=\"nl10\"}",
+          "values": "1+0x30"
+        },
+        {
+          "series": "node_vmstat_oom_kill{host=\"historical\",role=\"vm\",site=\"nl10\",job=\"northlake-unix\"}",
+          "values": "7+0x30"
+        },
+        {
+          "series": "northlake:collector_up{host=\"reset\",role=\"vm\",site=\"nl10\"}",
+          "values": "1+0x30"
+        },
+        {
+          "series": "node_vmstat_oom_kill{host=\"reset\",role=\"vm\",site=\"nl10\",job=\"northlake-unix\"}",
+          "values": "10+0x7 0+0x22"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "5m",
+          "alertname": "northlake-oom-kill",
+          "exp_alerts": [
+            {
+              "exp_labels": {
+                "host": "killed",
+                "role": "vm",
+                "site": "nl10",
+                "service": "host-resources",
+                "severity": "critical",
+                "source": "prometheus",
+                "category": "system",
+                "resource": "oom"
+              },
+              "exp_annotations": {}
+            }
+          ]
+        },
+        {
+          "eval_time": "11m",
+          "alertname": "northlake-oom-kill",
+          "exp_alerts": []
+        }
+      ]
+    },
+    {
+      "name": "Below threshold and missing collector do not trigger",
+      "interval": "30s",
+      "input_series": [
+        {
+          "series": "northlake:cpu_busy:ratio{host=\"low\",role=\"vm\",site=\"nl10\"}",
+          "values": "0.899+0x45"
+        },
+        {
+          "series": "northlake:memory_used:ratio{host=\"low\",role=\"vm\",site=\"nl10\"}",
+          "values": "0.899+0x45"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "20m",
+          "alertname": "northlake-cpu-90",
+          "exp_alerts": []
+        },
+        {
+          "eval_time": "20m",
+          "alertname": "northlake-ram-90",
+          "exp_alerts": []
+        },
+        {
+          "eval_time": "20m",
+          "alertname": "northlake-storage-90",
+          "exp_alerts": []
+        },
+        {
+          "eval_time": "20m",
+          "alertname": "northlake-oom-kill",
+          "exp_alerts": []
+        }
+      ]
+    }
+  ]
+}

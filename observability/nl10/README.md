@@ -108,6 +108,11 @@ receiver requests must return401. Inspect repeated host rows in Edge after sign-
 
 ## Recovery
 
+Resource alerts and the reviewed 38-rule Grafana severity policy are documented
+in [grafana/alerts](grafana/alerts/README.md). CPU, RAM and each local
+filesystem/thin-data pool use >=90% for15minutes; kernel OOM kills are immediate.
+The API snapshot is applied separately from Compose dashboard provisioning.
+
 Original private central backup:
 `~/.local/state/northlake-metrics/backups/20261224T021555Z` (Compose and validated
 Grafana database); later pre-operation snapshots are alongside it. Per-Alloy

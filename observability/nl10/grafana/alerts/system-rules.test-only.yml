@@ -1,0 +1,58 @@
+{
+  "groups": [
+    {
+      "name": "test-system-resources",
+      "interval": "30s",
+      "rules": [
+        {
+          "alert": "northlake-cpu-90",
+          "expr": "((northlake:cpu_busy:ratio) >= bool 0.9) > 0",
+          "for": "15m",
+          "labels": {
+            "service": "host-resources",
+            "severity": "warning",
+            "source": "prometheus",
+            "category": "system",
+            "resource": "cpu"
+          }
+        },
+        {
+          "alert": "northlake-ram-90",
+          "expr": "((northlake:memory_used:ratio) >= bool 0.9) > 0",
+          "for": "15m",
+          "labels": {
+            "service": "host-resources",
+            "severity": "warning",
+            "source": "prometheus",
+            "category": "system",
+            "resource": "memory"
+          }
+        },
+        {
+          "alert": "northlake-storage-90",
+          "expr": "(((max by(host,role,site,device,fstype) (1 - (node_filesystem_avail_bytes{job=\"northlake-unix\",fstype=~\"ext[234]|xfs|btrfs|zfs\",mountpoint!~\"/var/lib/(docker|containers)(/.*)?|/run/.*|/snap/.*\"} / (node_filesystem_size_bytes{job=\"northlake-unix\"} > 0))) and on(host) (northlake:collector_up == 1)) or (label_replace(max by(host,role,site,storage) ((northlake_pve_storage_used_bytes{job=\"northlake-unix\",storage_type=\"lvmthin\",shared=\"0\"} / (northlake_pve_storage_capacity_bytes > 0)) and (northlake_pve_storage_active == 1) and on(hypervisor) (northlake:pve_source_success == 1)), \"device\", \"thinpool:$1\", \"storage\", \"(.*)\") and on(host) (northlake:collector_up == 1))) >= bool 0.9) > 0",
+          "for": "15m",
+          "labels": {
+            "service": "host-resources",
+            "severity": "warning",
+            "source": "prometheus",
+            "category": "system",
+            "resource": "filesystem"
+          }
+        },
+        {
+          "alert": "northlake-oom-kill",
+          "expr": "((max by(host,role,site) (increase(node_vmstat_oom_kill{job=\"northlake-unix\"}[5m])) and on(host) (northlake:collector_up == 1)) > bool 0) > 0",
+          "for": "0s",
+          "labels": {
+            "service": "host-resources",
+            "severity": "critical",
+            "source": "prometheus",
+            "category": "system",
+            "resource": "oom"
+          }
+        }
+      ]
+    }
+  ]
+}

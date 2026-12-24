@@ -1,0 +1,4168 @@
+[
+  {
+    "annotations": {
+      "__dashboardUid__": "homelab-security",
+      "__panelId__": "8",
+      "description": "At least 10 authentication failure matches in 5 minutes on {{ $labels.host }}. Review usernames and source addresses. SSH/PAM ingestion still requires a normal-login validation.",
+      "runbook_url": "https://grafana.home.northlake.dev/d/homelab-security/homelab-security?from=now-1h&to=now",
+      "summary": "Security - authentication failure burst on {{ $labels.host }}"
+    },
+    "condition": "C",
+    "data": [
+      {
+        "datasourceUid": "loki",
+        "model": {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "editorMode": "code",
+          "expr": "sum by(host)(count_over_time({source=\"journal\"} |~ `(?i)(Failed (password|publickey|keyboard-interactive)|Invalid user |authentication failure|maximum authentication attempts exceeded)`[5m]))",
+          "instant": true,
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "queryType": "instant",
+          "refId": "A"
+        },
+        "queryType": "instant",
+        "refId": "A",
+        "relativeTimeRange": {
+          "from": 300,
+          "to": 0
+        }
+      },
+      {
+        "datasourceUid": "__expr__",
+        "model": {
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "A",
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "reducer": "last",
+          "refId": "B",
+          "type": "reduce"
+        },
+        "queryType": "",
+        "refId": "B",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        }
+      },
+      {
+        "datasourceUid": "__expr__",
+        "model": {
+          "conditions": [
+            {
+              "evaluator": {
+                "params": [
+                  9
+                ],
+                "type": "gt"
+              },
+              "operator": {
+                "type": "and"
+              },
+              "query": {
+                "params": [
+                  "C"
+                ]
+              },
+              "reducer": {
+                "type": "last"
+              }
+            }
+          ],
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "B",
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "refId": "C",
+          "type": "threshold"
+        },
+        "queryType": "",
+        "refId": "C",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        }
+      }
+    ],
+    "execErrState": "Error",
+    "folderUID": "observability",
+    "for": "1m",
+    "isPaused": false,
+    "keep_firing_for": "2m",
+    "labels": {
+      "category": "security",
+      "service": "host-security",
+      "severity": "warning",
+      "source": "journal"
+    },
+    "noDataState": "OK",
+    "notification_settings": null,
+    "orgID": 1,
+    "ruleGroup": "Homelab Security",
+    "title": "Security - authentication failure burst",
+    "uid": "sec-auth-failures"
+  },
+  {
+    "annotations": {
+      "__dashboardUid__": "homelab-security",
+      "__panelId__": "7",
+      "description": "Successful SSH authentication explicitly naming root matched on {{ $labels.host }}. Inspect the original Accepted ... for root log. A service-account login or a cron root session does not match this rule. Warning requests review: root authentication alone does not establish an unauthorized login or compromise.",
+      "runbook_url": "https://grafana.home.northlake.dev/d/homelab-security/homelab-security?from=now-1h&to=now",
+      "summary": "Security - root SSH login on {{ $labels.host }}"
+    },
+    "condition": "C",
+    "data": [
+      {
+        "datasourceUid": "loki",
+        "model": {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "editorMode": "code",
+          "expr": "sum by(host)(count_over_time({source=\"journal\"} |~ `Accepted (publickey|password|keyboard-interactive) for root `[5m])) or (0 * sum by(host)(count_over_time({source=\"journal\"}[15m])))",
+          "instant": true,
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "queryType": "instant",
+          "refId": "A"
+        },
+        "queryType": "instant",
+        "refId": "A",
+        "relativeTimeRange": {
+          "from": 300,
+          "to": 0
+        }
+      },
+      {
+        "datasourceUid": "__expr__",
+        "model": {
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "A",
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "reducer": "last",
+          "refId": "B",
+          "type": "reduce"
+        },
+        "queryType": "",
+        "refId": "B",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        }
+      },
+      {
+        "datasourceUid": "__expr__",
+        "model": {
+          "conditions": [
+            {
+              "evaluator": {
+                "params": [
+                  0
+                ],
+                "type": "gt"
+              },
+              "operator": {
+                "type": "and"
+              },
+              "query": {
+                "params": [
+                  "C"
+                ]
+              },
+              "reducer": {
+                "type": "last"
+              }
+            }
+          ],
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "B",
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "refId": "C",
+          "type": "threshold"
+        },
+        "queryType": "",
+        "refId": "C",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        }
+      }
+    ],
+    "execErrState": "Error",
+    "folderUID": "observability",
+    "for": "0s",
+    "isPaused": false,
+    "keep_firing_for": "2m",
+    "labels": {
+      "category": "security",
+      "service": "host-security",
+      "severity": "warning",
+      "source": "journal"
+    },
+    "noDataState": "OK",
+    "notification_settings": null,
+    "orgID": 1,
+    "ruleGroup": "Homelab Security",
+    "title": "Security - root SSH login",
+    "uid": "sec-root-ssh"
+  },
+  {
+    "annotations": {
+      "__dashboardUid__": "homelab-security",
+      "__panelId__": "10",
+      "description": "Account/group-management messages matched on {{ $labels.host }}. Compare with planned administration or package installation. This detects logged events, not arbitrary edits to account files. Informational audit: expected package installation and authorized administration also produce these events; investigate unexpected changes.",
+      "runbook_url": "https://grafana.home.northlake.dev/d/homelab-security/homelab-security?from=now-1h&to=now",
+      "summary": "Security - account or group change on {{ $labels.host }}"
+    },
+    "condition": "C",
+    "data": [
+      {
+        "datasourceUid": "loki",
+        "model": {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "editorMode": "code",
+          "expr": "sum by(host)(count_over_time({source=\"journal\"} |~ `(?i)(new user:|new group:|delete user |delete group |add .* to group |usermod\\[|useradd\\[|userdel\\[)`[5m]))",
+          "instant": true,
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "queryType": "instant",
+          "refId": "A"
+        },
+        "queryType": "instant",
+        "refId": "A",
+        "relativeTimeRange": {
+          "from": 300,
+          "to": 0
+        }
+      },
+      {
+        "datasourceUid": "__expr__",
+        "model": {
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "A",
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "reducer": "last",
+          "refId": "B",
+          "type": "reduce"
+        },
+        "queryType": "",
+        "refId": "B",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        }
+      },
+      {
+        "datasourceUid": "__expr__",
+        "model": {
+          "conditions": [
+            {
+              "evaluator": {
+                "params": [
+                  0
+                ],
+                "type": "gt"
+              },
+              "operator": {
+                "type": "and"
+              },
+              "query": {
+                "params": [
+                  "C"
+                ]
+              },
+              "reducer": {
+                "type": "last"
+              }
+            }
+          ],
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "B",
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "refId": "C",
+          "type": "threshold"
+        },
+        "queryType": "",
+        "refId": "C",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        }
+      }
+    ],
+    "execErrState": "Error",
+    "folderUID": "observability",
+    "for": "0s",
+    "isPaused": false,
+    "keep_firing_for": "2m",
+    "labels": {
+      "category": "security",
+      "service": "host-security",
+      "severity": "info",
+      "source": "journal"
+    },
+    "noDataState": "OK",
+    "notification_settings": null,
+    "orgID": 1,
+    "ruleGroup": "Homelab Security",
+    "title": "Security - account or group change",
+    "uid": "sec-account-change"
+  },
+  {
+    "annotations": {
+      "__dashboardUid__": "homelab-security",
+      "__panelId__": "11",
+      "description": "At least 10 AppArmor/SELinux/seccomp denial matches in 5 minutes on {{ $labels.host }}. Check the profile, process and target. Existing Ubuntu Pro / Kanidm policy conflicts may trigger this; denials alone do not establish compromise.",
+      "runbook_url": "https://grafana.home.northlake.dev/d/homelab-security/homelab-security?from=now-1h&to=now",
+      "summary": "Security - repeated policy denials on {{ $labels.host }}"
+    },
+    "condition": "C",
+    "data": [
+      {
+        "datasourceUid": "loki",
+        "model": {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "editorMode": "code",
+          "expr": "sum by(host)(count_over_time({source=\"journal\"} |~ `(?i)(apparmor=\"DENIED\"|avc:.*denied|SECCOMP)`[5m]))",
+          "instant": true,
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "queryType": "instant",
+          "refId": "A"
+        },
+        "queryType": "instant",
+        "refId": "A",
+        "relativeTimeRange": {
+          "from": 300,
+          "to": 0
+        }
+      },
+      {
+        "datasourceUid": "__expr__",
+        "model": {
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "A",
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "reducer": "last",
+          "refId": "B",
+          "type": "reduce"
+        },
+        "queryType": "",
+        "refId": "B",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        }
+      },
+      {
+        "datasourceUid": "__expr__",
+        "model": {
+          "conditions": [
+            {
+              "evaluator": {
+                "params": [
+                  9
+                ],
+                "type": "gt"
+              },
+              "operator": {
+                "type": "and"
+              },
+              "query": {
+                "params": [
+                  "C"
+                ]
+              },
+              "reducer": {
+                "type": "last"
+              }
+            }
+          ],
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "B",
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "refId": "C",
+          "type": "threshold"
+        },
+        "queryType": "",
+        "refId": "C",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        }
+      }
+    ],
+    "execErrState": "Error",
+    "folderUID": "observability",
+    "for": "1m",
+    "isPaused": false,
+    "keep_firing_for": "2m",
+    "labels": {
+      "category": "security",
+      "service": "host-security",
+      "severity": "warning",
+      "source": "journal"
+    },
+    "noDataState": "OK",
+    "notification_settings": null,
+    "orgID": 1,
+    "ruleGroup": "Homelab Security",
+    "title": "Security - repeated policy denials",
+    "uid": "sec-policy-denials"
+  },
+  {
+    "annotations": {
+      "__dashboardUid__": "homelab-security",
+      "__panelId__": "12",
+      "description": "A journal message indicates automatic-update service failure on {{ $labels.host }}. Inspect apt-daily-upgrade/unattended-upgrades status and their log files. This is not a complete pending-patch or reboot-status check.",
+      "runbook_url": "https://grafana.home.northlake.dev/d/homelab-security/homelab-security?from=now-1h&to=now",
+      "summary": "Security - automatic update service failure on {{ $labels.host }}"
+    },
+    "condition": "C",
+    "data": [
+      {
+        "datasourceUid": "loki",
+        "model": {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "editorMode": "code",
+          "expr": "sum by(host)(count_over_time({source=\"journal\"} |~ `(?i)((apt-daily-upgrade|unattended-upgrades).*(failed|failure|error)|(Failed to start|Failed with result).*(apt-daily-upgrade|unattended))`[15m]))",
+          "instant": true,
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "queryType": "instant",
+          "refId": "A"
+        },
+        "queryType": "instant",
+        "refId": "A",
+        "relativeTimeRange": {
+          "from": 900,
+          "to": 0
+        }
+      },
+      {
+        "datasourceUid": "__expr__",
+        "model": {
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "A",
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "reducer": "last",
+          "refId": "B",
+          "type": "reduce"
+        },
+        "queryType": "",
+        "refId": "B",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        }
+      },
+      {
+        "datasourceUid": "__expr__",
+        "model": {
+          "conditions": [
+            {
+              "evaluator": {
+                "params": [
+                  0
+                ],
+                "type": "gt"
+              },
+              "operator": {
+                "type": "and"
+              },
+              "query": {
+                "params": [
+                  "C"
+                ]
+              },
+              "reducer": {
+                "type": "last"
+              }
+            }
+          ],
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "B",
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "refId": "C",
+          "type": "threshold"
+        },
+        "queryType": "",
+        "refId": "C",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        }
+      }
+    ],
+    "execErrState": "Error",
+    "folderUID": "observability",
+    "for": "0s",
+    "isPaused": false,
+    "keep_firing_for": "2m",
+    "labels": {
+      "category": "security",
+      "service": "host-security",
+      "severity": "warning",
+      "source": "journal"
+    },
+    "noDataState": "OK",
+    "notification_settings": null,
+    "orgID": 1,
+    "ruleGroup": "Homelab Security",
+    "title": "Security - automatic update service failure",
+    "uid": "sec-update-failure"
+  },
+  {
+    "annotations": {
+      "__dashboardUid__": "northlake-service-health",
+      "__panelId__": "4",
+      "description": "No service-health heartbeat through journald/Alloy/Loki for 5 minutes, held 2 minutes. Check host reachability, health timer, Alloy and Loki. Status is unknown until fresh telemetry resumes.",
+      "runbook_url": "https://grafana.home.northlake.dev/d/northlake-service-health/service-health-and-alert-evidence?var-host={{ $labels.host }}&var-resource={{ $labels.resource }}&from=now-1h&to=now",
+      "summary": "Health telemetry missing from {{ $labels.host }}"
+    },
+    "condition": "C",
+    "data": [
+      {
+        "datasourceUid": "loki",
+        "model": {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "sum(absent_over_time({source=\"journal\",host=\"nl10-vm-multi-01\"} |= `\"event\":\"northlake_service_health\"` |= `\"check\":\"collector\"` [5m])) or vector(0)",
+          "instant": true,
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "queryType": "instant",
+          "refId": "A"
+        },
+        "queryType": "instant",
+        "refId": "A",
+        "relativeTimeRange": {
+          "from": 900,
+          "to": 0
+        }
+      },
+      {
+        "datasourceUid": "__expr__",
+        "model": {
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "A",
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "reducer": "last",
+          "refId": "B",
+          "type": "reduce"
+        },
+        "queryType": "",
+        "refId": "B",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        }
+      },
+      {
+        "datasourceUid": "__expr__",
+        "model": {
+          "conditions": [
+            {
+              "evaluator": {
+                "params": [
+                  0
+                ],
+                "type": "gt"
+              },
+              "operator": {
+                "type": "and"
+              },
+              "query": {
+                "params": [
+                  "C"
+                ]
+              },
+              "reducer": {
+                "type": "last"
+              }
+            }
+          ],
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "B",
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "refId": "C",
+          "type": "threshold"
+        },
+        "queryType": "",
+        "refId": "C",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        }
+      }
+    ],
+    "execErrState": "Error",
+    "folderUID": "observability",
+    "for": "2m",
+    "isPaused": false,
+    "keep_firing_for": "2m",
+    "labels": {
+      "host": "nl10-vm-multi-01",
+      "resource": "health-collector",
+      "service": "observability",
+      "severity": "warning",
+      "source": "health"
+    },
+    "noDataState": "Alerting",
+    "notification_settings": null,
+    "orgID": 1,
+    "ruleGroup": "Homelab Security",
+    "title": "Monitoring - health telemetry missing - nl10-vm-multi-01",
+    "uid": "sec-journal-multi"
+  },
+  {
+    "annotations": {
+      "__dashboardUid__": "northlake-service-health",
+      "__panelId__": "4",
+      "description": "No service-health heartbeat through journald/Alloy/Loki for 5 minutes, held 2 minutes. Check host reachability, health timer, Alloy and Loki. Status is unknown until fresh telemetry resumes.",
+      "runbook_url": "https://grafana.home.northlake.dev/d/northlake-service-health/service-health-and-alert-evidence?var-host={{ $labels.host }}&var-resource={{ $labels.resource }}&from=now-1h&to=now",
+      "summary": "Health telemetry missing from {{ $labels.host }}"
+    },
+    "condition": "C",
+    "data": [
+      {
+        "datasourceUid": "loki",
+        "model": {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "sum(absent_over_time({source=\"journal\",host=\"nl10-vm-proxyauth-01\"} |= `\"event\":\"northlake_service_health\"` |= `\"check\":\"collector\"` [5m])) or vector(0)",
+          "instant": true,
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "queryType": "instant",
+          "refId": "A"
+        },
+        "queryType": "instant",
+        "refId": "A",
+        "relativeTimeRange": {
+          "from": 900,
+          "to": 0
+        }
+      },
+      {
+        "datasourceUid": "__expr__",
+        "model": {
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "A",
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "reducer": "last",
+          "refId": "B",
+          "type": "reduce"
+        },
+        "queryType": "",
+        "refId": "B",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        }
+      },
+      {
+        "datasourceUid": "__expr__",
+        "model": {
+          "conditions": [
+            {
+              "evaluator": {
+                "params": [
+                  0
+                ],
+                "type": "gt"
+              },
+              "operator": {
+                "type": "and"
+              },
+              "query": {
+                "params": [
+                  "C"
+                ]
+              },
+              "reducer": {
+                "type": "last"
+              }
+            }
+          ],
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "B",
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "refId": "C",
+          "type": "threshold"
+        },
+        "queryType": "",
+        "refId": "C",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        }
+      }
+    ],
+    "execErrState": "Error",
+    "folderUID": "observability",
+    "for": "2m",
+    "isPaused": false,
+    "keep_firing_for": "2m",
+    "labels": {
+      "host": "nl10-vm-proxyauth-01",
+      "resource": "health-collector",
+      "service": "observability",
+      "severity": "warning",
+      "source": "health"
+    },
+    "noDataState": "Alerting",
+    "notification_settings": null,
+    "orgID": 1,
+    "ruleGroup": "Homelab Security",
+    "title": "Monitoring - health telemetry missing - nl10-vm-proxyauth-01",
+    "uid": "sec-journal-proxyauth"
+  },
+  {
+    "annotations": {
+      "description": "An SMB or group operation has an uncertain result. Inspect the broker audit and upstream state before retrying. This is a review signal, not proof of compromise.",
+      "runbook_url": "https://dashboard.home.northlake.dev/#audit",
+      "summary": "Northlake broker - operation needs review"
+    },
+    "condition": "C",
+    "data": [
+      {
+        "datasourceUid": "loki",
+        "model": {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "editorMode": "code",
+          "expr": "sum(count_over_time({container=\"northlake-dashboard-broker\"} |= \"security_audit\" | logfmt | outcome=~\"unconfirmed|review_required\" [5m])) or vector(0)",
+          "instant": true,
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "queryType": "instant",
+          "refId": "A"
+        },
+        "queryType": "instant",
+        "refId": "A",
+        "relativeTimeRange": {
+          "from": 300,
+          "to": 0
+        }
+      },
+      {
+        "datasourceUid": "__expr__",
+        "model": {
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "A",
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "reducer": "last",
+          "refId": "B",
+          "type": "reduce"
+        },
+        "queryType": "",
+        "refId": "B",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        }
+      },
+      {
+        "datasourceUid": "__expr__",
+        "model": {
+          "conditions": [
+            {
+              "evaluator": {
+                "params": [
+                  0
+                ],
+                "type": "gt"
+              },
+              "operator": {
+                "type": "and"
+              },
+              "query": {
+                "params": [
+                  "C"
+                ]
+              },
+              "reducer": {
+                "type": "last"
+              }
+            }
+          ],
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "B",
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "refId": "C",
+          "type": "threshold"
+        },
+        "queryType": "",
+        "refId": "C",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        }
+      }
+    ],
+    "execErrState": "Error",
+    "folderUID": "observability",
+    "for": "0s",
+    "isPaused": false,
+    "keep_firing_for": "2m",
+    "labels": {
+      "category": "security",
+      "service": "northlake-broker",
+      "severity": "warning",
+      "source": "docker"
+    },
+    "noDataState": "OK",
+    "notification_settings": null,
+    "orgID": 1,
+    "ruleGroup": "Northlake Broker",
+    "title": "Northlake broker - operation needs review",
+    "uid": "nl-broker-review"
+  },
+  {
+    "annotations": {
+      "description": "At least three metadata refresh/publish failures in five minutes, sustained for two minutes. Check broker health, integration-token expiry, Kanidm and file permissions. Stale directory/import data fails closed.",
+      "runbook_url": "https://dashboard.home.northlake.dev/#health",
+      "summary": "Northlake broker - repeated metadata failures"
+    },
+    "condition": "C",
+    "data": [
+      {
+        "datasourceUid": "loki",
+        "model": {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "editorMode": "code",
+          "expr": "sum(count_over_time({container=\"northlake-dashboard-broker\"} |~ \"broker metadata (refresh|publish) failed\" [5m])) or vector(0)",
+          "instant": true,
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "queryType": "instant",
+          "refId": "A"
+        },
+        "queryType": "instant",
+        "refId": "A",
+        "relativeTimeRange": {
+          "from": 300,
+          "to": 0
+        }
+      },
+      {
+        "datasourceUid": "__expr__",
+        "model": {
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "A",
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "reducer": "last",
+          "refId": "B",
+          "type": "reduce"
+        },
+        "queryType": "",
+        "refId": "B",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        }
+      },
+      {
+        "datasourceUid": "__expr__",
+        "model": {
+          "conditions": [
+            {
+              "evaluator": {
+                "params": [
+                  2
+                ],
+                "type": "gt"
+              },
+              "operator": {
+                "type": "and"
+              },
+              "query": {
+                "params": [
+                  "C"
+                ]
+              },
+              "reducer": {
+                "type": "last"
+              }
+            }
+          ],
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "B",
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "refId": "C",
+          "type": "threshold"
+        },
+        "queryType": "",
+        "refId": "C",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        }
+      }
+    ],
+    "execErrState": "Error",
+    "folderUID": "observability",
+    "for": "2m",
+    "isPaused": false,
+    "keep_firing_for": "2m",
+    "labels": {
+      "category": "security",
+      "service": "northlake-broker",
+      "severity": "warning",
+      "source": "docker"
+    },
+    "noDataState": "OK",
+    "notification_settings": null,
+    "orgID": 1,
+    "ruleGroup": "Northlake Broker",
+    "title": "Northlake broker - repeated metadata failures",
+    "uid": "nl-broker-metadata"
+  },
+  {
+    "annotations": {
+      "description": "A broker-admin group assignment or existing-account link was recorded. Review actor and target in Loki against planned administration. This includes ordinary authorized changes and does not establish compromise. Informational audit events are retained in Grafana/Loki without interrupting Discord.",
+      "runbook_url": "https://dashboard.home.northlake.dev/#audit",
+      "summary": "Northlake broker - access change recorded"
+    },
+    "condition": "C",
+    "data": [
+      {
+        "datasourceUid": "loki",
+        "model": {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "editorMode": "code",
+          "expr": "sum(count_over_time({container=\"northlake-dashboard-broker\"} |= \"security_audit\" | logfmt | action=~\"directory.membership.*|smb.link.review\" | outcome=~\"confirmed|approved\" [5m])) or vector(0)",
+          "instant": true,
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "queryType": "instant",
+          "refId": "A"
+        },
+        "queryType": "instant",
+        "refId": "A",
+        "relativeTimeRange": {
+          "from": 300,
+          "to": 0
+        }
+      },
+      {
+        "datasourceUid": "__expr__",
+        "model": {
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "A",
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "reducer": "last",
+          "refId": "B",
+          "type": "reduce"
+        },
+        "queryType": "",
+        "refId": "B",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        }
+      },
+      {
+        "datasourceUid": "__expr__",
+        "model": {
+          "conditions": [
+            {
+              "evaluator": {
+                "params": [
+                  0
+                ],
+                "type": "gt"
+              },
+              "operator": {
+                "type": "and"
+              },
+              "query": {
+                "params": [
+                  "C"
+                ]
+              },
+              "reducer": {
+                "type": "last"
+              }
+            }
+          ],
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "B",
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "refId": "C",
+          "type": "threshold"
+        },
+        "queryType": "",
+        "refId": "C",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        }
+      }
+    ],
+    "execErrState": "Error",
+    "folderUID": "observability",
+    "for": "0s",
+    "isPaused": false,
+    "keep_firing_for": "2m",
+    "labels": {
+      "category": "security",
+      "service": "northlake-broker",
+      "severity": "info",
+      "source": "docker"
+    },
+    "noDataState": "OK",
+    "notification_settings": null,
+    "orgID": 1,
+    "ruleGroup": "Northlake Broker",
+    "title": "Northlake broker - access change recorded",
+    "uid": "nl-broker-access-change"
+  },
+  {
+    "annotations": {
+      "description": "Latest read-only check is warning/error/unknown. Open Integration health and review credential expiry, certificate ownership and current eligibility. No automatic account or certificate mutations are performed by this monitor.",
+      "runbook_url": "https://dashboard.home.northlake.dev/#health",
+      "summary": "Northlake integration {{ $labels.check }} needs attention"
+    },
+    "condition": "B",
+    "data": [
+      {
+        "datasourceUid": "loki",
+        "model": {
+          "expr": "max by (check) (last_over_time({source=\"journal\",host=\"nl10-vm-multi-01\"} |= `\"event\": \"northlake_integration\"` | json check=\"check\", value=\"value\" | keep check,value | unwrap value | __error__=\"\" [45m]))",
+          "instant": true,
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "queryType": "instant",
+          "refId": "A"
+        },
+        "queryType": "instant",
+        "refId": "A",
+        "relativeTimeRange": {
+          "from": 2700,
+          "to": 0
+        }
+      },
+      {
+        "datasourceUid": "__expr__",
+        "model": {
+          "conditions": [
+            {
+              "evaluator": {
+                "params": [
+                  0
+                ],
+                "type": "gt"
+              },
+              "operator": {
+                "type": "and"
+              },
+              "reducer": {
+                "type": "last"
+              }
+            }
+          ],
+          "expression": "A",
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "refId": "B",
+          "type": "threshold"
+        },
+        "queryType": "",
+        "refId": "B",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        }
+      }
+    ],
+    "execErrState": "Error",
+    "folderUID": "observability",
+    "for": "2m",
+    "isPaused": false,
+    "keep_firing_for": "2m",
+    "labels": {
+      "service": "northlake-dashboard",
+      "severity": "warning",
+      "source": "journal"
+    },
+    "noDataState": "OK",
+    "notification_settings": null,
+    "orgID": 1,
+    "ruleGroup": "Northlake Integrations",
+    "title": "Northlake - integration or expiry needs attention",
+    "uid": "northlake-integrations"
+  },
+  {
+    "annotations": {
+      "description": "This enrolled check has not reported for 45 minutes, held another 5 minutes, even if other checks still arrive. Check the monitor timer and per-check execution, Alloy and Loki. Availability is unknown until this specific check reports again.",
+      "runbook_url": "https://dashboard.home.northlake.dev/#health",
+      "summary": "Integration check {{ $labels.check }} stopped reporting"
+    },
+    "condition": "B",
+    "data": [
+      {
+        "datasourceUid": "loki",
+        "model": {
+          "expr": "((label_replace(vector(1),\"check\",\"apps\",\"\",\"\") or label_replace(vector(1),\"check\",\"directory\",\"\",\"\") or label_replace(vector(1),\"check\",\"directory-token\",\"\",\"\") or label_replace(vector(1),\"check\",\"idm-certificate\",\"\",\"\") or label_replace(vector(1),\"check\",\"nas\",\"\",\"\") or label_replace(vector(1),\"check\",\"nas-certificate\",\"\",\"\") or label_replace(vector(1),\"check\",\"nas-token\",\"\",\"\") or label_replace(vector(1),\"check\",\"people-token\",\"\",\"\") or label_replace(vector(1),\"check\",\"vaultls\",\"\",\"\") or label_replace(vector(1),\"check\",\"vaultls-ledger\",\"\",\"\") or label_replace(vector(1),\"check\",\"vaultls-offboarding\",\"\",\"\") or label_replace(vector(1),\"check\",\"vaultls-root\",\"\",\"\") or label_replace(vector(1),\"check\",\"vaultls-tls\",\"\",\"\")) unless on(check) sum by(check)(count_over_time({source=\"journal\",host=\"nl10-vm-multi-01\"} |= `\"event\": \"northlake_integration\"` | json check=\"check\" | __error__=\"\" [45m])))",
+          "instant": true,
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "queryType": "instant",
+          "refId": "A"
+        },
+        "queryType": "instant",
+        "refId": "A",
+        "relativeTimeRange": {
+          "from": 2700,
+          "to": 0
+        }
+      },
+      {
+        "datasourceUid": "__expr__",
+        "model": {
+          "conditions": [
+            {
+              "evaluator": {
+                "params": [
+                  0
+                ],
+                "type": "gt"
+              },
+              "operator": {
+                "type": "and"
+              },
+              "reducer": {
+                "type": "last"
+              }
+            }
+          ],
+          "expression": "A",
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "refId": "B",
+          "type": "threshold"
+        },
+        "queryType": "",
+        "refId": "B",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        }
+      }
+    ],
+    "execErrState": "Error",
+    "folderUID": "observability",
+    "for": "5m",
+    "isPaused": false,
+    "keep_firing_for": "2m",
+    "labels": {
+      "service": "northlake-dashboard",
+      "severity": "warning",
+      "source": "journal"
+    },
+    "noDataState": "OK",
+    "notification_settings": null,
+    "orgID": 1,
+    "ruleGroup": "Northlake Integrations",
+    "title": "Northlake - individual integration check missing",
+    "uid": "northlake-integration-silent"
+  },
+  {
+    "annotations": {
+      "__dashboardUid__": "northlake-service-health",
+      "__panelId__": "4",
+      "description": "Fresh Docker inspection reports this enrolled container stopped, missing, or unhealthy for 2 minutes. Inspect state/health in the evidence panel, then the named container. Recovery requires a fresh healthy inspection.",
+      "runbook_url": "https://grafana.home.northlake.dev/d/northlake-service-health/service-health-and-alert-evidence?var-host={{ $labels.host }}&var-resource={{ $labels.resource }}&from=now-1h&to=now",
+      "summary": "{{ $labels.resource }} is stopped or unhealthy on {{ $labels.host }}"
+    },
+    "condition": "C",
+    "data": [
+      {
+        "datasourceUid": "loki",
+        "model": {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "max by(host,resource) (last_over_time({source=\"journal\"} |= `\"event\":\"northlake_service_health\"` | json check=\"check\",resource=\"resource\",value=\"value\" | check=\"container\" | unwrap value | __error__=\"\" [3m]))",
+          "instant": true,
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "queryType": "instant",
+          "refId": "A"
+        },
+        "queryType": "instant",
+        "refId": "A",
+        "relativeTimeRange": {
+          "from": 900,
+          "to": 0
+        }
+      },
+      {
+        "datasourceUid": "__expr__",
+        "model": {
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "A",
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "reducer": "last",
+          "refId": "B",
+          "type": "reduce"
+        },
+        "queryType": "",
+        "refId": "B",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        }
+      },
+      {
+        "datasourceUid": "__expr__",
+        "model": {
+          "conditions": [
+            {
+              "evaluator": {
+                "params": [
+                  0
+                ],
+                "type": "gt"
+              },
+              "operator": {
+                "type": "and"
+              },
+              "query": {
+                "params": [
+                  "C"
+                ]
+              },
+              "reducer": {
+                "type": "last"
+              }
+            }
+          ],
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "B",
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "refId": "C",
+          "type": "threshold"
+        },
+        "queryType": "",
+        "refId": "C",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        }
+      }
+    ],
+    "execErrState": "Error",
+    "folderUID": "observability",
+    "for": "2m",
+    "isPaused": false,
+    "keep_firing_for": "2m",
+    "labels": {
+      "service": "platform",
+      "severity": "critical",
+      "source": "health"
+    },
+    "missingSeriesEvalsToResolve": 15,
+    "noDataState": "KeepLast",
+    "notification_settings": null,
+    "orgID": 1,
+    "ruleGroup": "Service Health",
+    "title": "Service - container stopped or unhealthy",
+    "uid": "svc-container"
+  },
+  {
+    "annotations": {
+      "__dashboardUid__": "northlake-service-health",
+      "__panelId__": "4",
+      "description": "{{ printf \"%.0f\" $values.B.Value }} seconds since a confirmed Incremental Replication Success for {{ $labels.resource }}; normally about every 15 seconds. Threshold 5 minutes held 2 minutes. Check peer reachability, TLS and version/patch compatibility. Login availability is monitored separately. Recovery requires a new replication success.",
+      "runbook_url": "https://grafana.home.northlake.dev/d/northlake-service-health/service-health-and-alert-evidence?var-host={{ $labels.host }}&var-resource={{ $labels.resource }}&from=now-1h&to=now",
+      "summary": "Kanidm replication overdue on {{ $labels.host }}"
+    },
+    "condition": "C",
+    "data": [
+      {
+        "datasourceUid": "loki",
+        "model": {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "max by(host,resource) (last_over_time({source=\"journal\"} |= `\"event\":\"northlake_service_health\"` | json check=\"check\",resource=\"resource\",value=\"value\" | check=\"kanidm_replication\" | unwrap value | __error__=\"\" [3m]))",
+          "instant": true,
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "queryType": "instant",
+          "refId": "A"
+        },
+        "queryType": "instant",
+        "refId": "A",
+        "relativeTimeRange": {
+          "from": 900,
+          "to": 0
+        }
+      },
+      {
+        "datasourceUid": "__expr__",
+        "model": {
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "A",
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "reducer": "last",
+          "refId": "B",
+          "type": "reduce"
+        },
+        "queryType": "",
+        "refId": "B",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        }
+      },
+      {
+        "datasourceUid": "__expr__",
+        "model": {
+          "conditions": [
+            {
+              "evaluator": {
+                "params": [
+                  300
+                ],
+                "type": "gt"
+              },
+              "operator": {
+                "type": "and"
+              },
+              "query": {
+                "params": [
+                  "C"
+                ]
+              },
+              "reducer": {
+                "type": "last"
+              }
+            }
+          ],
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "B",
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "refId": "C",
+          "type": "threshold"
+        },
+        "queryType": "",
+        "refId": "C",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        }
+      }
+    ],
+    "execErrState": "Error",
+    "folderUID": "observability",
+    "for": "2m",
+    "isPaused": false,
+    "keep_firing_for": "2m",
+    "labels": {
+      "service": "kanidm",
+      "severity": "critical",
+      "source": "health"
+    },
+    "missingSeriesEvalsToResolve": 15,
+    "noDataState": "KeepLast",
+    "notification_settings": null,
+    "orgID": 1,
+    "ruleGroup": "Service Health",
+    "title": "Kanidm - confirmed replication overdue",
+    "uid": "svc-replication"
+  },
+  {
+    "annotations": {
+      "__dashboardUid__": "northlake-service-health",
+      "__panelId__": "4",
+      "description": "Latest retained continuous recording segment is {{ printf \"%.0f\" $values.B.Value }} seconds old on {{ $labels.host }}. Threshold 180 seconds held 2 minutes. Check stream connectivity and FFmpeg; confirm new segments appear. Disabled cameras and non-continuous recording are excluded. Recovery requires fresh retained recordings.",
+      "runbook_url": "https://grafana.home.northlake.dev/d/northlake-service-health/service-health-and-alert-evidence?var-host={{ $labels.host }}&var-resource={{ $labels.resource }}&from=now-1h&to=now",
+      "summary": "{{ $labels.resource }} has stopped recording"
+    },
+    "condition": "C",
+    "data": [
+      {
+        "datasourceUid": "loki",
+        "model": {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "max by(host,resource) (last_over_time({source=\"journal\"} |= `\"event\":\"northlake_service_health\"` | json check=\"check\",resource=\"resource\",value=\"value\" | check=\"camera_recording\" | unwrap value | __error__=\"\" [3m]))",
+          "instant": true,
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "queryType": "instant",
+          "refId": "A"
+        },
+        "queryType": "instant",
+        "refId": "A",
+        "relativeTimeRange": {
+          "from": 900,
+          "to": 0
+        }
+      },
+      {
+        "datasourceUid": "__expr__",
+        "model": {
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "A",
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "reducer": "last",
+          "refId": "B",
+          "type": "reduce"
+        },
+        "queryType": "",
+        "refId": "B",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        }
+      },
+      {
+        "datasourceUid": "__expr__",
+        "model": {
+          "conditions": [
+            {
+              "evaluator": {
+                "params": [
+                  180
+                ],
+                "type": "gt"
+              },
+              "operator": {
+                "type": "and"
+              },
+              "query": {
+                "params": [
+                  "C"
+                ]
+              },
+              "reducer": {
+                "type": "last"
+              }
+            }
+          ],
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "B",
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "refId": "C",
+          "type": "threshold"
+        },
+        "queryType": "",
+        "refId": "C",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        }
+      }
+    ],
+    "execErrState": "Error",
+    "folderUID": "observability",
+    "for": "2m",
+    "isPaused": false,
+    "keep_firing_for": "2m",
+    "labels": {
+      "service": "frigate",
+      "severity": "critical",
+      "source": "health"
+    },
+    "missingSeriesEvalsToResolve": 15,
+    "noDataState": "KeepLast",
+    "notification_settings": null,
+    "orgID": 1,
+    "ruleGroup": "Service Health",
+    "title": "Frigate - camera recording stopped",
+    "uid": "svc-camera-recording"
+  },
+  {
+    "annotations": {
+      "__dashboardUid__": "northlake-service-health",
+      "__panelId__": "4",
+      "description": "The mirror database still records a failed push after 15 minutes. Health evidence distinguishes branch-reference conflict from another push failure. Inspect remote branches and mirror logs before retrying. Recovery requires the recorded error to clear.",
+      "runbook_url": "https://grafana.home.northlake.dev/d/northlake-service-health/service-health-and-alert-evidence?var-host={{ $labels.host }}&var-resource={{ $labels.resource }}&from=now-1h&to=now",
+      "summary": "Mirror push failed: {{ $labels.resource }}"
+    },
+    "condition": "C",
+    "data": [
+      {
+        "datasourceUid": "loki",
+        "model": {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "max by(host,resource) (last_over_time({source=\"journal\"} |= `\"event\":\"northlake_service_health\"` | json check=\"check\",resource=\"resource\",value=\"value\" | check=\"mirror_failure\" | unwrap value | __error__=\"\" [3m]))",
+          "instant": true,
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "queryType": "instant",
+          "refId": "A"
+        },
+        "queryType": "instant",
+        "refId": "A",
+        "relativeTimeRange": {
+          "from": 900,
+          "to": 0
+        }
+      },
+      {
+        "datasourceUid": "__expr__",
+        "model": {
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "A",
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "reducer": "last",
+          "refId": "B",
+          "type": "reduce"
+        },
+        "queryType": "",
+        "refId": "B",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        }
+      },
+      {
+        "datasourceUid": "__expr__",
+        "model": {
+          "conditions": [
+            {
+              "evaluator": {
+                "params": [
+                  0
+                ],
+                "type": "gt"
+              },
+              "operator": {
+                "type": "and"
+              },
+              "query": {
+                "params": [
+                  "C"
+                ]
+              },
+              "reducer": {
+                "type": "last"
+              }
+            }
+          ],
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "B",
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "refId": "C",
+          "type": "threshold"
+        },
+        "queryType": "",
+        "refId": "C",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        }
+      }
+    ],
+    "execErrState": "Error",
+    "folderUID": "observability",
+    "for": "15m",
+    "isPaused": false,
+    "keep_firing_for": "2m",
+    "labels": {
+      "service": "forgejo",
+      "severity": "warning",
+      "source": "health"
+    },
+    "missingSeriesEvalsToResolve": 15,
+    "noDataState": "KeepLast",
+    "notification_settings": null,
+    "orgID": 1,
+    "ruleGroup": "Service Health",
+    "title": "Forgejo - mirror push remains failed",
+    "uid": "svc-mirror-failure"
+  },
+  {
+    "annotations": {
+      "__dashboardUid__": "northlake-service-health",
+      "__panelId__": "4",
+      "description": "No synchronization within twice the configured interval (minimum 2 hours), held 10 minutes. Current age/budget ratio {{ printf \"%.2f\" $values.B.Value }}. Check scheduling, last error and remote availability. Recovery requires a fresh synchronization.",
+      "runbook_url": "https://grafana.home.northlake.dev/d/northlake-service-health/service-health-and-alert-evidence?var-host={{ $labels.host }}&var-resource={{ $labels.resource }}&from=now-1h&to=now",
+      "summary": "Mirror synchronization overdue: {{ $labels.resource }}"
+    },
+    "condition": "C",
+    "data": [
+      {
+        "datasourceUid": "loki",
+        "model": {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "max by(host,resource) (last_over_time({source=\"journal\"} |= `\"event\":\"northlake_service_health\"` | json check=\"check\",resource=\"resource\",value=\"value\" | check=\"mirror_stale\" | unwrap value | __error__=\"\" [3m]))",
+          "instant": true,
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "queryType": "instant",
+          "refId": "A"
+        },
+        "queryType": "instant",
+        "refId": "A",
+        "relativeTimeRange": {
+          "from": 900,
+          "to": 0
+        }
+      },
+      {
+        "datasourceUid": "__expr__",
+        "model": {
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "A",
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "reducer": "last",
+          "refId": "B",
+          "type": "reduce"
+        },
+        "queryType": "",
+        "refId": "B",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        }
+      },
+      {
+        "datasourceUid": "__expr__",
+        "model": {
+          "conditions": [
+            {
+              "evaluator": {
+                "params": [
+                  1
+                ],
+                "type": "gt"
+              },
+              "operator": {
+                "type": "and"
+              },
+              "query": {
+                "params": [
+                  "C"
+                ]
+              },
+              "reducer": {
+                "type": "last"
+              }
+            }
+          ],
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "B",
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "refId": "C",
+          "type": "threshold"
+        },
+        "queryType": "",
+        "refId": "C",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        }
+      }
+    ],
+    "execErrState": "Error",
+    "folderUID": "observability",
+    "for": "10m",
+    "isPaused": false,
+    "keep_firing_for": "2m",
+    "labels": {
+      "service": "forgejo",
+      "severity": "warning",
+      "source": "health"
+    },
+    "missingSeriesEvalsToResolve": 15,
+    "noDataState": "KeepLast",
+    "notification_settings": null,
+    "orgID": 1,
+    "ruleGroup": "Service Health",
+    "title": "Forgejo - mirror synchronization overdue",
+    "uid": "svc-mirror-stale"
+  },
+  {
+    "annotations": {
+      "__dashboardUid__": "northlake-service-health",
+      "__panelId__": "4",
+      "description": "The latest completed run has remained failed for 2 hours. Internal repository aborts and HTTP 429 registry rate limits count even if the wrapper exits zero. Read health evidence for the current cause. Check registry limits/authentication. A successful run clears failure.",
+      "runbook_url": "https://grafana.home.northlake.dev/d/northlake-service-health/service-health-and-alert-evidence?var-host={{ $labels.host }}&var-resource={{ $labels.resource }}&from=now-1h&to=now",
+      "summary": "Dependency update checks failed for 2 hours"
+    },
+    "condition": "C",
+    "data": [
+      {
+        "datasourceUid": "loki",
+        "model": {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "max by(host,resource) (last_over_time({source=\"journal\"} |= `\"event\":\"northlake_service_health\"` | json check=\"check\",resource=\"resource\",value=\"value\" | check=\"renovate_failure\" | unwrap value | __error__=\"\" [3m]))",
+          "instant": true,
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "queryType": "instant",
+          "refId": "A"
+        },
+        "queryType": "instant",
+        "refId": "A",
+        "relativeTimeRange": {
+          "from": 900,
+          "to": 0
+        }
+      },
+      {
+        "datasourceUid": "__expr__",
+        "model": {
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "A",
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "reducer": "last",
+          "refId": "B",
+          "type": "reduce"
+        },
+        "queryType": "",
+        "refId": "B",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        }
+      },
+      {
+        "datasourceUid": "__expr__",
+        "model": {
+          "conditions": [
+            {
+              "evaluator": {
+                "params": [
+                  0
+                ],
+                "type": "gt"
+              },
+              "operator": {
+                "type": "and"
+              },
+              "query": {
+                "params": [
+                  "C"
+                ]
+              },
+              "reducer": {
+                "type": "last"
+              }
+            }
+          ],
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "B",
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "refId": "C",
+          "type": "threshold"
+        },
+        "queryType": "",
+        "refId": "C",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        }
+      }
+    ],
+    "execErrState": "Error",
+    "folderUID": "observability",
+    "for": "2h",
+    "isPaused": false,
+    "keep_firing_for": "2m",
+    "labels": {
+      "service": "renovate",
+      "severity": "warning",
+      "source": "health"
+    },
+    "missingSeriesEvalsToResolve": 15,
+    "noDataState": "KeepLast",
+    "notification_settings": null,
+    "orgID": 1,
+    "ruleGroup": "Service Health",
+    "title": "Renovate - dependency checks repeatedly failing",
+    "uid": "svc-renovate-failure"
+  },
+  {
+    "annotations": {
+      "__dashboardUid__": "northlake-service-health",
+      "__panelId__": "4",
+      "description": "{{ printf \"%.0f\" $values.B.Value }} seconds since the last completed hourly run, held 10 minutes. Check runner state, credential availability and hung runs. A fresh completion clears staleness; failed results are tracked separately.",
+      "runbook_url": "https://grafana.home.northlake.dev/d/northlake-service-health/service-health-and-alert-evidence?var-host={{ $labels.host }}&var-resource={{ $labels.resource }}&from=now-1h&to=now",
+      "summary": "Dependency checks have not completed for over 2 hours"
+    },
+    "condition": "C",
+    "data": [
+      {
+        "datasourceUid": "loki",
+        "model": {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "max by(host,resource) (last_over_time({source=\"journal\"} |= `\"event\":\"northlake_service_health\"` | json check=\"check\",resource=\"resource\",value=\"value\" | check=\"renovate_stale\" | unwrap value | __error__=\"\" [3m]))",
+          "instant": true,
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "queryType": "instant",
+          "refId": "A"
+        },
+        "queryType": "instant",
+        "refId": "A",
+        "relativeTimeRange": {
+          "from": 900,
+          "to": 0
+        }
+      },
+      {
+        "datasourceUid": "__expr__",
+        "model": {
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "A",
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "reducer": "last",
+          "refId": "B",
+          "type": "reduce"
+        },
+        "queryType": "",
+        "refId": "B",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        }
+      },
+      {
+        "datasourceUid": "__expr__",
+        "model": {
+          "conditions": [
+            {
+              "evaluator": {
+                "params": [
+                  7200
+                ],
+                "type": "gt"
+              },
+              "operator": {
+                "type": "and"
+              },
+              "query": {
+                "params": [
+                  "C"
+                ]
+              },
+              "reducer": {
+                "type": "last"
+              }
+            }
+          ],
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "B",
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "refId": "C",
+          "type": "threshold"
+        },
+        "queryType": "",
+        "refId": "C",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        }
+      }
+    ],
+    "execErrState": "Error",
+    "folderUID": "observability",
+    "for": "10m",
+    "isPaused": false,
+    "keep_firing_for": "2m",
+    "labels": {
+      "service": "renovate",
+      "severity": "warning",
+      "source": "health"
+    },
+    "missingSeriesEvalsToResolve": 15,
+    "noDataState": "KeepLast",
+    "notification_settings": null,
+    "orgID": 1,
+    "ruleGroup": "Service Health",
+    "title": "Renovate - no completed dependency check",
+    "uid": "svc-renovate-stale"
+  },
+  {
+    "annotations": {
+      "__dashboardUid__": "northlake-service-health",
+      "__panelId__": "4",
+      "description": "Latest completed task for template {{ $labels.resource }} is failed or stopped, held 3 minutes. Starting a retry does not clear the previous failure. Health evidence includes task ID/status; inspect its failed step and affected hosts. A new completed success clears failure. Unscheduled manual jobs older than 24 hours are excluded.",
+      "runbook_url": "https://grafana.home.northlake.dev/d/northlake-service-health/service-health-and-alert-evidence?var-host={{ $labels.host }}&var-resource={{ $labels.resource }}&from=now-1h&to=now",
+      "summary": "Automation job failed: {{ $labels.job_name }}"
+    },
+    "condition": "C",
+    "data": [
+      {
+        "datasourceUid": "loki",
+        "model": {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "max by(host,resource,job_name) (last_over_time({source=\"journal\"} |= `\"event\":\"northlake_service_health\"` | json check=\"check\",resource=\"resource\",value=\"value\",job_name=\"job\" | check=\"semaphore_job\" | unwrap value | __error__=\"\" [3m]))",
+          "instant": true,
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "queryType": "instant",
+          "refId": "A"
+        },
+        "queryType": "instant",
+        "refId": "A",
+        "relativeTimeRange": {
+          "from": 900,
+          "to": 0
+        }
+      },
+      {
+        "datasourceUid": "__expr__",
+        "model": {
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "A",
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "reducer": "last",
+          "refId": "B",
+          "type": "reduce"
+        },
+        "queryType": "",
+        "refId": "B",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        }
+      },
+      {
+        "datasourceUid": "__expr__",
+        "model": {
+          "conditions": [
+            {
+              "evaluator": {
+                "params": [
+                  0
+                ],
+                "type": "gt"
+              },
+              "operator": {
+                "type": "and"
+              },
+              "query": {
+                "params": [
+                  "C"
+                ]
+              },
+              "reducer": {
+                "type": "last"
+              }
+            }
+          ],
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "B",
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "refId": "C",
+          "type": "threshold"
+        },
+        "queryType": "",
+        "refId": "C",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        }
+      }
+    ],
+    "execErrState": "Error",
+    "folderUID": "observability",
+    "for": "3m",
+    "isPaused": false,
+    "keep_firing_for": "2m",
+    "labels": {
+      "service": "semaphore",
+      "severity": "warning",
+      "source": "health"
+    },
+    "missingSeriesEvalsToResolve": 15,
+    "noDataState": "KeepLast",
+    "notification_settings": null,
+    "orgID": 1,
+    "ruleGroup": "Service Health",
+    "title": "Semaphore - automation job failed",
+    "uid": "svc-semaphore-failure"
+  },
+  {
+    "annotations": {
+      "__dashboardUid__": "northlake-service-health",
+      "__panelId__": "4",
+      "description": "{{ printf \"%.0f\" $values.B.Value }} seconds since the hourly maintenance collector completed; threshold 2 hours held 10 minutes. Check its active schedule and queue. Enrollment: verified hourly project 1/template 9. New schedules require an explicit freshness budget.",
+      "runbook_url": "https://grafana.home.northlake.dev/d/northlake-service-health/service-health-and-alert-evidence?var-host={{ $labels.host }}&var-resource={{ $labels.resource }}&from=now-1h&to=now",
+      "summary": "Scheduled job overdue: {{ $labels.job_name }}"
+    },
+    "condition": "C",
+    "data": [
+      {
+        "datasourceUid": "loki",
+        "model": {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "max by(host,resource,job_name) (last_over_time({source=\"journal\"} |= `\"event\":\"northlake_service_health\"` | json check=\"check\",resource=\"resource\",value=\"value\",job_name=\"job\" | check=\"semaphore_stale\" | unwrap value | __error__=\"\" [3m]))",
+          "instant": true,
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "queryType": "instant",
+          "refId": "A"
+        },
+        "queryType": "instant",
+        "refId": "A",
+        "relativeTimeRange": {
+          "from": 900,
+          "to": 0
+        }
+      },
+      {
+        "datasourceUid": "__expr__",
+        "model": {
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "A",
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "reducer": "last",
+          "refId": "B",
+          "type": "reduce"
+        },
+        "queryType": "",
+        "refId": "B",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        }
+      },
+      {
+        "datasourceUid": "__expr__",
+        "model": {
+          "conditions": [
+            {
+              "evaluator": {
+                "params": [
+                  7200
+                ],
+                "type": "gt"
+              },
+              "operator": {
+                "type": "and"
+              },
+              "query": {
+                "params": [
+                  "C"
+                ]
+              },
+              "reducer": {
+                "type": "last"
+              }
+            }
+          ],
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "B",
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "refId": "C",
+          "type": "threshold"
+        },
+        "queryType": "",
+        "refId": "C",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        }
+      }
+    ],
+    "execErrState": "Error",
+    "folderUID": "observability",
+    "for": "10m",
+    "isPaused": false,
+    "keep_firing_for": "2m",
+    "labels": {
+      "service": "semaphore",
+      "severity": "warning",
+      "source": "health"
+    },
+    "missingSeriesEvalsToResolve": 15,
+    "noDataState": "KeepLast",
+    "notification_settings": null,
+    "orgID": 1,
+    "ruleGroup": "Service Health",
+    "title": "Semaphore - maintenance collection overdue",
+    "uid": "svc-semaphore-stale"
+  },
+  {
+    "annotations": {
+      "__dashboardUid__": "northlake-service-health",
+      "__panelId__": "4",
+      "description": "Monitor {{ $labels.resource }} has reported down for 5 minutes. Inspect its named protocol/endpoint and expected availability. Failed game queries do not prove the server process stopped. Paused/maintenance monitors do not trigger. Recovery requires fresh up/maintenance status.",
+      "runbook_url": "https://grafana.home.northlake.dev/d/northlake-service-health/service-health-and-alert-evidence?var-host={{ $labels.host }}&var-resource={{ $labels.resource }}&from=now-1h&to=now",
+      "summary": "{{ $labels.monitor_name }} is failing availability checks"
+    },
+    "condition": "C",
+    "data": [
+      {
+        "datasourceUid": "loki",
+        "model": {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "max by(host,resource,monitor_name) (last_over_time({source=\"journal\"} |= `\"event\":\"northlake_service_health\"` | json check=\"check\",resource=\"resource\",value=\"value\",monitor_name=\"monitor\" | check=\"uptime_monitor\" | unwrap value | __error__=\"\" [3m]))",
+          "instant": true,
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "queryType": "instant",
+          "refId": "A"
+        },
+        "queryType": "instant",
+        "refId": "A",
+        "relativeTimeRange": {
+          "from": 900,
+          "to": 0
+        }
+      },
+      {
+        "datasourceUid": "__expr__",
+        "model": {
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "A",
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "reducer": "last",
+          "refId": "B",
+          "type": "reduce"
+        },
+        "queryType": "",
+        "refId": "B",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        }
+      },
+      {
+        "datasourceUid": "__expr__",
+        "model": {
+          "conditions": [
+            {
+              "evaluator": {
+                "params": [
+                  0
+                ],
+                "type": "gt"
+              },
+              "operator": {
+                "type": "and"
+              },
+              "query": {
+                "params": [
+                  "C"
+                ]
+              },
+              "reducer": {
+                "type": "last"
+              }
+            }
+          ],
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "B",
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "refId": "C",
+          "type": "threshold"
+        },
+        "queryType": "",
+        "refId": "C",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        }
+      }
+    ],
+    "execErrState": "Error",
+    "folderUID": "observability",
+    "for": "5m",
+    "isPaused": false,
+    "keep_firing_for": "2m",
+    "labels": {
+      "service": "uptime-kuma",
+      "severity": "warning",
+      "source": "health"
+    },
+    "missingSeriesEvalsToResolve": 15,
+    "noDataState": "KeepLast",
+    "notification_settings": null,
+    "orgID": 1,
+    "ruleGroup": "Service Health",
+    "title": "Availability - Uptime Kuma monitor down",
+    "uid": "svc-uptime-down"
+  },
+  {
+    "annotations": {
+      "__dashboardUid__": "northlake-service-health",
+      "__panelId__": "4",
+      "description": "Heartbeat age exceeds five configured intervals (minimum 10 minutes), held 5 minutes. Check the monitor worker and database. This reports unknown availability, not a confirmed outage.",
+      "runbook_url": "https://grafana.home.northlake.dev/d/northlake-service-health/service-health-and-alert-evidence?var-host={{ $labels.host }}&var-resource={{ $labels.resource }}&from=now-1h&to=now",
+      "summary": "{{ $labels.monitor_name }} has stale availability results"
+    },
+    "condition": "C",
+    "data": [
+      {
+        "datasourceUid": "loki",
+        "model": {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "max by(host,resource,monitor_name) (last_over_time({source=\"journal\"} |= `\"event\":\"northlake_service_health\"` | json check=\"check\",resource=\"resource\",value=\"value\",monitor_name=\"monitor\" | check=\"uptime_stale\" | unwrap value | __error__=\"\" [3m]))",
+          "instant": true,
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "queryType": "instant",
+          "refId": "A"
+        },
+        "queryType": "instant",
+        "refId": "A",
+        "relativeTimeRange": {
+          "from": 900,
+          "to": 0
+        }
+      },
+      {
+        "datasourceUid": "__expr__",
+        "model": {
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "A",
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "reducer": "last",
+          "refId": "B",
+          "type": "reduce"
+        },
+        "queryType": "",
+        "refId": "B",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        }
+      },
+      {
+        "datasourceUid": "__expr__",
+        "model": {
+          "conditions": [
+            {
+              "evaluator": {
+                "params": [
+                  1
+                ],
+                "type": "gt"
+              },
+              "operator": {
+                "type": "and"
+              },
+              "query": {
+                "params": [
+                  "C"
+                ]
+              },
+              "reducer": {
+                "type": "last"
+              }
+            }
+          ],
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "B",
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "refId": "C",
+          "type": "threshold"
+        },
+        "queryType": "",
+        "refId": "C",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        }
+      }
+    ],
+    "execErrState": "Error",
+    "folderUID": "observability",
+    "for": "5m",
+    "isPaused": false,
+    "keep_firing_for": "2m",
+    "labels": {
+      "service": "uptime-kuma",
+      "severity": "warning",
+      "source": "health"
+    },
+    "missingSeriesEvalsToResolve": 15,
+    "noDataState": "KeepLast",
+    "notification_settings": null,
+    "orgID": 1,
+    "ruleGroup": "Service Health",
+    "title": "Availability - monitor stopped reporting",
+    "uid": "svc-uptime-stale"
+  },
+  {
+    "annotations": {
+      "__dashboardUid__": "northlake-service-health",
+      "__panelId__": "4",
+      "description": "The read-only collector could not complete this check for 3 minutes. Inspect northlake-service-health.service and health evidence. Missing results must not be interpreted as healthy.",
+      "runbook_url": "https://grafana.home.northlake.dev/d/northlake-service-health/service-health-and-alert-evidence?var-host={{ $labels.host }}&var-resource={{ $labels.resource }}&from=now-1h&to=now",
+      "summary": "Cannot inspect {{ $labels.resource }} on {{ $labels.host }}"
+    },
+    "condition": "C",
+    "data": [
+      {
+        "datasourceUid": "loki",
+        "model": {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "max by(host,resource) (last_over_time({source=\"journal\"} |= `\"event\":\"northlake_service_health\"` | json check=\"check\",resource=\"resource\",value=\"value\" | check=\"collector_check\" | unwrap value | __error__=\"\" [3m]))",
+          "instant": true,
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "queryType": "instant",
+          "refId": "A"
+        },
+        "queryType": "instant",
+        "refId": "A",
+        "relativeTimeRange": {
+          "from": 900,
+          "to": 0
+        }
+      },
+      {
+        "datasourceUid": "__expr__",
+        "model": {
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "A",
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "reducer": "last",
+          "refId": "B",
+          "type": "reduce"
+        },
+        "queryType": "",
+        "refId": "B",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        }
+      },
+      {
+        "datasourceUid": "__expr__",
+        "model": {
+          "conditions": [
+            {
+              "evaluator": {
+                "params": [
+                  0
+                ],
+                "type": "gt"
+              },
+              "operator": {
+                "type": "and"
+              },
+              "query": {
+                "params": [
+                  "C"
+                ]
+              },
+              "reducer": {
+                "type": "last"
+              }
+            }
+          ],
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "B",
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "refId": "C",
+          "type": "threshold"
+        },
+        "queryType": "",
+        "refId": "C",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        }
+      }
+    ],
+    "execErrState": "Error",
+    "folderUID": "observability",
+    "for": "3m",
+    "isPaused": false,
+    "keep_firing_for": "2m",
+    "labels": {
+      "service": "observability",
+      "severity": "warning",
+      "source": "health"
+    },
+    "missingSeriesEvalsToResolve": 15,
+    "noDataState": "KeepLast",
+    "notification_settings": null,
+    "orgID": 1,
+    "ruleGroup": "Service Health",
+    "title": "Monitoring - service check unavailable",
+    "uid": "svc-collector-error"
+  },
+  {
+    "annotations": {
+      "__dashboardUid__": "northlake-service-health",
+      "__panelId__": "4",
+      "description": "No Docker sentinel heartbeat for 5 minutes, held 2 minutes. Check northlake-log-heartbeat, discovery and Alloy ingestion. This independently tests the Docker log path.",
+      "runbook_url": "https://grafana.home.northlake.dev/d/northlake-service-health/service-health-and-alert-evidence?var-host={{ $labels.host }}&var-resource={{ $labels.resource }}&from=now-1h&to=now",
+      "summary": "Docker log ingestion missing from {{ $labels.host }}"
+    },
+    "condition": "C",
+    "data": [
+      {
+        "datasourceUid": "loki",
+        "model": {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "sum(absent_over_time({source=\"docker\",host=\"nl10-vm-multi-01\",container=\"northlake-log-heartbeat\"}[5m])) or vector(0)",
+          "instant": true,
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "queryType": "instant",
+          "refId": "A"
+        },
+        "queryType": "instant",
+        "refId": "A",
+        "relativeTimeRange": {
+          "from": 900,
+          "to": 0
+        }
+      },
+      {
+        "datasourceUid": "__expr__",
+        "model": {
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "A",
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "reducer": "last",
+          "refId": "B",
+          "type": "reduce"
+        },
+        "queryType": "",
+        "refId": "B",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        }
+      },
+      {
+        "datasourceUid": "__expr__",
+        "model": {
+          "conditions": [
+            {
+              "evaluator": {
+                "params": [
+                  0
+                ],
+                "type": "gt"
+              },
+              "operator": {
+                "type": "and"
+              },
+              "query": {
+                "params": [
+                  "C"
+                ]
+              },
+              "reducer": {
+                "type": "last"
+              }
+            }
+          ],
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "B",
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "refId": "C",
+          "type": "threshold"
+        },
+        "queryType": "",
+        "refId": "C",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        }
+      }
+    ],
+    "execErrState": "Error",
+    "folderUID": "observability",
+    "for": "2m",
+    "isPaused": false,
+    "keep_firing_for": "2m",
+    "labels": {
+      "host": "nl10-vm-multi-01",
+      "resource": "docker-ingestion",
+      "service": "observability",
+      "severity": "warning",
+      "source": "health"
+    },
+    "noDataState": "Alerting",
+    "notification_settings": null,
+    "orgID": 1,
+    "ruleGroup": "Service Health",
+    "title": "Monitoring - Docker logs missing - nl10-vm-multi-01",
+    "uid": "svc-docker-nl10vmmulti01"
+  },
+  {
+    "annotations": {
+      "__dashboardUid__": "northlake-service-health",
+      "__panelId__": "4",
+      "description": "No Docker sentinel heartbeat for 5 minutes, held 2 minutes. Check northlake-log-heartbeat, discovery and Alloy ingestion. This independently tests the Docker log path.",
+      "runbook_url": "https://grafana.home.northlake.dev/d/northlake-service-health/service-health-and-alert-evidence?var-host={{ $labels.host }}&var-resource={{ $labels.resource }}&from=now-1h&to=now",
+      "summary": "Docker log ingestion missing from {{ $labels.host }}"
+    },
+    "condition": "C",
+    "data": [
+      {
+        "datasourceUid": "loki",
+        "model": {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "sum(absent_over_time({source=\"docker\",host=\"nl10-vm-proxyauth-01\",container=\"northlake-log-heartbeat\"}[5m])) or vector(0)",
+          "instant": true,
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "queryType": "instant",
+          "refId": "A"
+        },
+        "queryType": "instant",
+        "refId": "A",
+        "relativeTimeRange": {
+          "from": 900,
+          "to": 0
+        }
+      },
+      {
+        "datasourceUid": "__expr__",
+        "model": {
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "A",
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "reducer": "last",
+          "refId": "B",
+          "type": "reduce"
+        },
+        "queryType": "",
+        "refId": "B",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        }
+      },
+      {
+        "datasourceUid": "__expr__",
+        "model": {
+          "conditions": [
+            {
+              "evaluator": {
+                "params": [
+                  0
+                ],
+                "type": "gt"
+              },
+              "operator": {
+                "type": "and"
+              },
+              "query": {
+                "params": [
+                  "C"
+                ]
+              },
+              "reducer": {
+                "type": "last"
+              }
+            }
+          ],
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "B",
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "refId": "C",
+          "type": "threshold"
+        },
+        "queryType": "",
+        "refId": "C",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        }
+      }
+    ],
+    "execErrState": "Error",
+    "folderUID": "observability",
+    "for": "2m",
+    "isPaused": false,
+    "keep_firing_for": "2m",
+    "labels": {
+      "host": "nl10-vm-proxyauth-01",
+      "resource": "docker-ingestion",
+      "service": "observability",
+      "severity": "warning",
+      "source": "health"
+    },
+    "noDataState": "Alerting",
+    "notification_settings": null,
+    "orgID": 1,
+    "ruleGroup": "Service Health",
+    "title": "Monitoring - Docker logs missing - nl10-vm-proxyauth-01",
+    "uid": "svc-docker-nl10vmproxyauth01"
+  },
+  {
+    "annotations": {
+      "__dashboardUid__": "northlake-service-health",
+      "__panelId__": "4",
+      "description": "No service-health heartbeat through journald/Alloy/Loki for 5 minutes, held 2 minutes. Check host reachability, health timer, Alloy and Loki. Status is unknown until fresh telemetry resumes.",
+      "runbook_url": "https://grafana.home.northlake.dev/d/northlake-service-health/service-health-and-alert-evidence?var-host={{ $labels.host }}&var-resource={{ $labels.resource }}&from=now-1h&to=now",
+      "summary": "Health telemetry missing from {{ $labels.host }}"
+    },
+    "condition": "C",
+    "data": [
+      {
+        "datasourceUid": "loki",
+        "model": {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "sum(absent_over_time({source=\"journal\",host=\"nl00-vm-multi-01\"} |= `\"event\":\"northlake_service_health\"` |= `\"check\":\"collector\"` [5m])) or vector(0)",
+          "instant": true,
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "queryType": "instant",
+          "refId": "A"
+        },
+        "queryType": "instant",
+        "refId": "A",
+        "relativeTimeRange": {
+          "from": 900,
+          "to": 0
+        }
+      },
+      {
+        "datasourceUid": "__expr__",
+        "model": {
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "A",
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "reducer": "last",
+          "refId": "B",
+          "type": "reduce"
+        },
+        "queryType": "",
+        "refId": "B",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        }
+      },
+      {
+        "datasourceUid": "__expr__",
+        "model": {
+          "conditions": [
+            {
+              "evaluator": {
+                "params": [
+                  0
+                ],
+                "type": "gt"
+              },
+              "operator": {
+                "type": "and"
+              },
+              "query": {
+                "params": [
+                  "C"
+                ]
+              },
+              "reducer": {
+                "type": "last"
+              }
+            }
+          ],
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "B",
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "refId": "C",
+          "type": "threshold"
+        },
+        "queryType": "",
+        "refId": "C",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        }
+      }
+    ],
+    "execErrState": "Error",
+    "folderUID": "observability",
+    "for": "2m",
+    "isPaused": false,
+    "keep_firing_for": "2m",
+    "labels": {
+      "host": "nl00-vm-multi-01",
+      "resource": "health-collector",
+      "service": "observability",
+      "severity": "warning",
+      "source": "health"
+    },
+    "noDataState": "Alerting",
+    "notification_settings": null,
+    "orgID": 1,
+    "ruleGroup": "Service Health",
+    "title": "Monitoring - health telemetry missing - nl00-vm-multi-01",
+    "uid": "svc-journal-cloud"
+  },
+  {
+    "annotations": {
+      "__dashboardUid__": "northlake-service-health",
+      "__panelId__": "4",
+      "description": "No Docker sentinel heartbeat for 5 minutes, held 2 minutes. Check northlake-log-heartbeat, discovery and Alloy ingestion. This independently tests the Docker log path.",
+      "runbook_url": "https://grafana.home.northlake.dev/d/northlake-service-health/service-health-and-alert-evidence?var-host={{ $labels.host }}&var-resource={{ $labels.resource }}&from=now-1h&to=now",
+      "summary": "Docker log ingestion missing from {{ $labels.host }}"
+    },
+    "condition": "C",
+    "data": [
+      {
+        "datasourceUid": "loki",
+        "model": {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "sum(absent_over_time({source=\"docker\",host=\"nl00-vm-multi-01\",container=\"northlake-log-heartbeat\"}[5m])) or vector(0)",
+          "instant": true,
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "queryType": "instant",
+          "refId": "A"
+        },
+        "queryType": "instant",
+        "refId": "A",
+        "relativeTimeRange": {
+          "from": 900,
+          "to": 0
+        }
+      },
+      {
+        "datasourceUid": "__expr__",
+        "model": {
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "A",
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "reducer": "last",
+          "refId": "B",
+          "type": "reduce"
+        },
+        "queryType": "",
+        "refId": "B",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        }
+      },
+      {
+        "datasourceUid": "__expr__",
+        "model": {
+          "conditions": [
+            {
+              "evaluator": {
+                "params": [
+                  0
+                ],
+                "type": "gt"
+              },
+              "operator": {
+                "type": "and"
+              },
+              "query": {
+                "params": [
+                  "C"
+                ]
+              },
+              "reducer": {
+                "type": "last"
+              }
+            }
+          ],
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "B",
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "refId": "C",
+          "type": "threshold"
+        },
+        "queryType": "",
+        "refId": "C",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        }
+      }
+    ],
+    "execErrState": "Error",
+    "folderUID": "observability",
+    "for": "2m",
+    "isPaused": false,
+    "keep_firing_for": "2m",
+    "labels": {
+      "host": "nl00-vm-multi-01",
+      "resource": "docker-ingestion",
+      "service": "observability",
+      "severity": "warning",
+      "source": "health"
+    },
+    "noDataState": "Alerting",
+    "notification_settings": null,
+    "orgID": 1,
+    "ruleGroup": "Service Health",
+    "title": "Monitoring - Docker logs missing - nl00-vm-multi-01",
+    "uid": "svc-docker-nl00vmmulti01"
+  },
+  {
+    "annotations": {
+      "__dashboardUid__": "northlake-service-health",
+      "__panelId__": "4",
+      "description": "20+ connections timed out before sending initial request data in 5 minutes, sustained for 10 minutes. Check client/proxy connection handling and availability. This alone does not prove login outage; isolated timeouts remain logs.",
+      "runbook_url": "https://grafana.home.northlake.dev/d/northlake-service-health/service-health-and-alert-evidence?var-host={{ $labels.host }}&var-resource={{ $labels.resource }}&from=now-1h&to=now",
+      "summary": "Sustained idle-request timeouts in {{ $labels.resource }}"
+    },
+    "condition": "C",
+    "data": [
+      {
+        "datasourceUid": "loki",
+        "model": {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "sum by(host,resource)(count_over_time({source=\"docker\",container=~\"kanidm|kanidm-home\"} |= \"connection timed out waiting for initial request data\" | label_format resource=container [5m]))",
+          "instant": true,
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "queryType": "instant",
+          "refId": "A"
+        },
+        "queryType": "instant",
+        "refId": "A",
+        "relativeTimeRange": {
+          "from": 900,
+          "to": 0
+        }
+      },
+      {
+        "datasourceUid": "__expr__",
+        "model": {
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "A",
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "reducer": "last",
+          "refId": "B",
+          "type": "reduce"
+        },
+        "queryType": "",
+        "refId": "B",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        }
+      },
+      {
+        "datasourceUid": "__expr__",
+        "model": {
+          "conditions": [
+            {
+              "evaluator": {
+                "params": [
+                  19
+                ],
+                "type": "gt"
+              },
+              "operator": {
+                "type": "and"
+              },
+              "query": {
+                "params": [
+                  "C"
+                ]
+              },
+              "reducer": {
+                "type": "last"
+              }
+            }
+          ],
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "B",
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "refId": "C",
+          "type": "threshold"
+        },
+        "queryType": "",
+        "refId": "C",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        }
+      }
+    ],
+    "execErrState": "Error",
+    "folderUID": "observability",
+    "for": "10m",
+    "isPaused": false,
+    "keep_firing_for": "2m",
+    "labels": {
+      "service": "kanidm",
+      "severity": "warning",
+      "source": "health"
+    },
+    "noDataState": "OK",
+    "notification_settings": null,
+    "orgID": 1,
+    "ruleGroup": "Service Health",
+    "title": "Kanidm - sustained initial-request timeouts",
+    "uid": "kanidm-timeouts"
+  },
+  {
+    "annotations": {
+      "__dashboardUid__": "northlake-service-health",
+      "__panelId__": "4",
+      "description": "10+ incorrect-password or invalid-signature events in 5 minutes, held 2 minutes. Inspect client/source context for stale sessions, configuration problems or abuse. A logged credential event does not establish physical identity.",
+      "runbook_url": "https://grafana.home.northlake.dev/d/northlake-service-health/service-health-and-alert-evidence?var-host={{ $labels.host }}&var-resource={{ $labels.resource }}&from=now-1h&to=now",
+      "summary": "Authentication rejection burst in {{ $labels.resource }}"
+    },
+    "condition": "C",
+    "data": [
+      {
+        "datasourceUid": "loki",
+        "model": {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "sum by(host,resource)(count_over_time({source=\"docker\",container=~\"kanidm|kanidm-home\"} |~ \"incorrect password|Failed to deserialise JWT.*InvalidSignature\" | label_format resource=container [5m]))",
+          "instant": true,
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "queryType": "instant",
+          "refId": "A"
+        },
+        "queryType": "instant",
+        "refId": "A",
+        "relativeTimeRange": {
+          "from": 900,
+          "to": 0
+        }
+      },
+      {
+        "datasourceUid": "__expr__",
+        "model": {
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "A",
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "reducer": "last",
+          "refId": "B",
+          "type": "reduce"
+        },
+        "queryType": "",
+        "refId": "B",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        }
+      },
+      {
+        "datasourceUid": "__expr__",
+        "model": {
+          "conditions": [
+            {
+              "evaluator": {
+                "params": [
+                  9
+                ],
+                "type": "gt"
+              },
+              "operator": {
+                "type": "and"
+              },
+              "query": {
+                "params": [
+                  "C"
+                ]
+              },
+              "reducer": {
+                "type": "last"
+              }
+            }
+          ],
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "B",
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "refId": "C",
+          "type": "threshold"
+        },
+        "queryType": "",
+        "refId": "C",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        }
+      }
+    ],
+    "execErrState": "Error",
+    "folderUID": "observability",
+    "for": "2m",
+    "isPaused": false,
+    "keep_firing_for": "2m",
+    "labels": {
+      "service": "kanidm",
+      "severity": "warning",
+      "source": "health"
+    },
+    "noDataState": "OK",
+    "notification_settings": null,
+    "orgID": 1,
+    "ruleGroup": "Service Health",
+    "title": "Kanidm - authentication rejection burst",
+    "uid": "kanidm-auth-burst"
+  },
+  {
+    "annotations": {
+      "__dashboardUid__": "northlake-service-health",
+      "__panelId__": "4",
+      "description": "5+ unclassified ERROR records in 5 minutes, held 5 minutes. Inspect exact messages and positive service health. Routine identity/session records, idle connections and separately monitored authentication/replication/fatal events are excluded.",
+      "runbook_url": "https://grafana.home.northlake.dev/d/northlake-service-health/service-health-and-alert-evidence?var-host={{ $labels.host }}&var-resource={{ $labels.resource }}&from=now-1h&to=now",
+      "summary": "Repeated Kanidm application errors in {{ $labels.resource }}"
+    },
+    "condition": "C",
+    "data": [
+      {
+        "datasourceUid": "loki",
+        "model": {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "sum by(host,resource)(count_over_time({source=\"docker\",container=~\"kanidm|kanidm-home\"} | decolorize |~ `\\bERROR\\b` !~ `Failed to start unix user token -> NoMatchingEntries|Failed to start unix group token NoMatchingEntries|Invalid identity: (NotAuthenticated|SessionExpired)|connection timed out waiting for initial request data|incorrect password|InvalidSignature|Unable to connect to supplier|Replication TLS setup error|ReplDomainLevelUnsatisfiable|incoming domain patch level|Consumer was not able to apply changes|(?i)fatal|panic|out of memory` | label_format resource=container [5m]))",
+          "instant": true,
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "queryType": "instant",
+          "refId": "A"
+        },
+        "queryType": "instant",
+        "refId": "A",
+        "relativeTimeRange": {
+          "from": 900,
+          "to": 0
+        }
+      },
+      {
+        "datasourceUid": "__expr__",
+        "model": {
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "A",
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "reducer": "last",
+          "refId": "B",
+          "type": "reduce"
+        },
+        "queryType": "",
+        "refId": "B",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        }
+      },
+      {
+        "datasourceUid": "__expr__",
+        "model": {
+          "conditions": [
+            {
+              "evaluator": {
+                "params": [
+                  4
+                ],
+                "type": "gt"
+              },
+              "operator": {
+                "type": "and"
+              },
+              "query": {
+                "params": [
+                  "C"
+                ]
+              },
+              "reducer": {
+                "type": "last"
+              }
+            }
+          ],
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "B",
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "refId": "C",
+          "type": "threshold"
+        },
+        "queryType": "",
+        "refId": "C",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        }
+      }
+    ],
+    "execErrState": "Error",
+    "folderUID": "observability",
+    "for": "5m",
+    "isPaused": false,
+    "keep_firing_for": "2m",
+    "labels": {
+      "service": "kanidm",
+      "severity": "warning",
+      "source": "health"
+    },
+    "noDataState": "OK",
+    "notification_settings": null,
+    "orgID": 1,
+    "ruleGroup": "Service Health",
+    "title": "Kanidm - repeated unclassified application errors",
+    "uid": "kanidm-other-errors"
+  },
+  {
+    "annotations": {
+      "__dashboardUid__": "docker-host-logs",
+      "__panelId__": "7",
+      "description": "{{ printf \"%.0f\" $values.B.Value }} error-severity records in 5 minutes, with 5+ held for 5 minutes. JSON info/debug/warning access records are excluded by their actual level; words such as error-pages in successful requests do not count. Inspect original messages and current service health. Dedicated checks cover cameras, mirrors, jobs, dependency updates and availability. A cleared log window is not proof of application recovery.",
+      "runbook_url": "/d/docker-host-logs/docker-and-host-logs?var-host={{ $labels.host }}&var-project={{ $labels.compose_project }}&var-container={{ $labels.container }}&from=now-1h&to=now",
+      "summary": "Repeated errors in {{ $labels.container }} on {{ $labels.host }}"
+    },
+    "condition": "C",
+    "data": [
+      {
+        "datasourceUid": "loki",
+        "model": {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "editorMode": "code",
+          "expr": "sum by(host,container,compose_project,resource)(count_over_time({source=\"docker\",container!~\"grafana|loki|kanidm|kanidm-home|northlake-log-heartbeat|frigate|forgejo|renovate|semaphore-semaphore-1|uptime-kuma-uptime-kuma-1\",service!=\"loki\",service_name!=\"loki\"} | decolorize | json alert_level=\"level\" | alert_level!~\"(?i)info|debug|warn|warning\" | drop __error__, __error_details__ |~ `(?i)(\\b(ERROR|FATAL|PANIC|ERR)\\b|\\[E\\]|\"?level\"?[=:]\"?(error|fatal))` !~ `Non-monotonic DTS|Timestamps are unset in a packet|The following ffmpeg logs include` | label_format resource=`{{.container}}` [5m]))",
+          "instant": true,
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "queryType": "instant",
+          "refId": "A"
+        },
+        "queryType": "instant",
+        "refId": "A",
+        "relativeTimeRange": {
+          "from": 300,
+          "to": 0
+        }
+      },
+      {
+        "datasourceUid": "__expr__",
+        "model": {
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "A",
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "reducer": "last",
+          "refId": "B",
+          "type": "reduce"
+        },
+        "queryType": "",
+        "refId": "B",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        }
+      },
+      {
+        "datasourceUid": "__expr__",
+        "model": {
+          "conditions": [
+            {
+              "evaluator": {
+                "params": [
+                  4
+                ],
+                "type": "gt"
+              },
+              "operator": {
+                "type": "and"
+              },
+              "query": {
+                "params": [
+                  "C"
+                ]
+              },
+              "reducer": {
+                "type": "last"
+              }
+            }
+          ],
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "B",
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "refId": "C",
+          "type": "threshold"
+        },
+        "queryType": "",
+        "refId": "C",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        }
+      }
+    ],
+    "execErrState": "Error",
+    "folderUID": "observability",
+    "for": "5m",
+    "isPaused": false,
+    "keep_firing_for": "2m",
+    "labels": {
+      "service": "northlake",
+      "severity": "warning",
+      "source": "docker"
+    },
+    "noDataState": "OK",
+    "notification_settings": null,
+    "orgID": 1,
+    "ruleGroup": "Docker Logs",
+    "title": "Docker container ongoing errors",
+    "uid": "bfwvsu495fr40d"
+  },
+  {
+    "annotations": {
+      "__dashboardUid__": "docker-host-logs",
+      "__panelId__": "7",
+      "description": "{{ printf \"%.0f\" $values.B.Value }} critical-pattern lines in the last 5 minutes. {{ $labels.reason }}. Reported host (Loki label): {{ $labels.host }}. Project: {{ $labels.compose_project }}. Container: {{ $labels.container }}. Inspect logs and process health; a log pattern alone does not prove the container is down.",
+      "runbook_url": "/d/docker-host-logs/docker-and-host-logs?var-host={{ $labels.host }}&var-project={{ $labels.compose_project }}&var-container={{ $labels.container }}&from=now-1h&to=now",
+      "summary": "Critical log pattern in {{ $labels.container }} / {{ $labels.component }} (reported host: {{ $labels.host }})"
+    },
+    "condition": "C",
+    "data": [
+      {
+        "datasourceUid": "loki",
+        "model": {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "editorMode": "code",
+          "expr": "sum by (host, container, compose_project, component, reason) (count_over_time({source=\"docker\",container!~\"grafana|loki|kanidm|kanidm-home|northlake-log-heartbeat\",service!=\"loki\",service_name!=\"loki\"} | decolorize | line_format `{{ __line__ }}` |~ `(?i)\\b(fatal|panic|segmentation fault|out of memory|oom[- ]kill(ed)?|crash[ -]?loop)\\b` !~ `(?i)(\\b(level[=:]\"?(info|debug)|INFO|DEBUG)\\b|without errors?|no errors?)` | label_format component=container, reason=\"Fatal, panic, memory exhaustion, or crash-loop log pattern\" [5m]))",
+          "instant": true,
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "queryType": "instant",
+          "refId": "A"
+        },
+        "queryType": "instant",
+        "refId": "A",
+        "relativeTimeRange": {
+          "from": 300,
+          "to": 0
+        }
+      },
+      {
+        "datasourceUid": "__expr__",
+        "model": {
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "A",
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "reducer": "last",
+          "refId": "B",
+          "type": "reduce"
+        },
+        "queryType": "",
+        "refId": "B",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        }
+      },
+      {
+        "datasourceUid": "__expr__",
+        "model": {
+          "conditions": [
+            {
+              "evaluator": {
+                "params": [
+                  0
+                ],
+                "type": "gt"
+              },
+              "operator": {
+                "type": "and"
+              },
+              "query": {
+                "params": [
+                  "C"
+                ]
+              },
+              "reducer": {
+                "type": "last"
+              }
+            }
+          ],
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "B",
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "refId": "C",
+          "type": "threshold"
+        },
+        "queryType": "",
+        "refId": "C",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        }
+      }
+    ],
+    "execErrState": "Error",
+    "folderUID": "observability",
+    "for": "0s",
+    "isPaused": false,
+    "keep_firing_for": "2m",
+    "labels": {
+      "service": "northlake",
+      "severity": "critical",
+      "source": "docker"
+    },
+    "noDataState": "OK",
+    "notification_settings": null,
+    "orgID": 1,
+    "ruleGroup": "Docker Logs",
+    "title": "Docker container critical log pattern",
+    "uid": "bfwvsvcw5m3gge"
+  },
+  {
+    "annotations": {
+      "__dashboardUid__": "northlake-service-health",
+      "__panelId__": "4",
+      "description": "{{ printf \"%.0f\" $values.B.Value }} fatal, memory-exhaustion, replication patch-level or apply-failure records in 5 minutes. Inspect exact messages and peer versions immediately. Single idle-request timeouts and denied logins do not match. Resolution means no new matching record; confirm positive health/replication separately.",
+      "runbook_url": "https://grafana.home.northlake.dev/d/northlake-service-health/service-health-and-alert-evidence?var-host={{ $labels.host }}&var-resource={{ $labels.resource }}&from=now-1h&to=now",
+      "summary": "Kanidm fatal/integrity error in {{ $labels.resource }}"
+    },
+    "condition": "C",
+    "data": [
+      {
+        "datasourceUid": "loki",
+        "model": {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "sum by(host,resource) (count_over_time({source=\"docker\",container=~\"kanidm|kanidm-home\"} | decolorize |~ `(?i)\\b(fatal|panic|segmentation fault|out of memory|oom[- ]kill(ed)?|crash[ -]?loop|ReplDomainLevelUnsatisfiable)\\b|Consumer was not able to apply changes|incoming domain patch level` | label_format resource=container [5m]))",
+          "instant": true,
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "queryType": "instant",
+          "refId": "A"
+        },
+        "queryType": "instant",
+        "refId": "A",
+        "relativeTimeRange": {
+          "from": 900,
+          "to": 0
+        }
+      },
+      {
+        "datasourceUid": "__expr__",
+        "model": {
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "A",
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "reducer": "last",
+          "refId": "B",
+          "type": "reduce"
+        },
+        "queryType": "",
+        "refId": "B",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        }
+      },
+      {
+        "datasourceUid": "__expr__",
+        "model": {
+          "conditions": [
+            {
+              "evaluator": {
+                "params": [
+                  0
+                ],
+                "type": "gt"
+              },
+              "operator": {
+                "type": "and"
+              },
+              "query": {
+                "params": [
+                  "C"
+                ]
+              },
+              "reducer": {
+                "type": "last"
+              }
+            }
+          ],
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "B",
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "refId": "C",
+          "type": "threshold"
+        },
+        "queryType": "",
+        "refId": "C",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        }
+      }
+    ],
+    "execErrState": "Error",
+    "folderUID": "observability",
+    "for": "0s",
+    "isPaused": false,
+    "keep_firing_for": "2m",
+    "labels": {
+      "service": "kanidm",
+      "severity": "critical",
+      "source": "health"
+    },
+    "noDataState": "OK",
+    "notification_settings": null,
+    "orgID": 1,
+    "ruleGroup": "Docker Logs",
+    "title": "Kanidm - fatal or replication integrity error",
+    "uid": "kanidm-critical-errors"
+  },
+  {
+    "uid": "northlake-cpu-90",
+    "title": "System - CPU usage at least 90%",
+    "folderUID": "observability",
+    "ruleGroup": "System Resources",
+    "orgID": 1,
+    "condition": "C",
+    "for": "15m",
+    "noDataState": "KeepLast",
+    "execErrState": "Error",
+    "isPaused": false,
+    "keep_firing_for": "2m",
+    "missingSeriesEvalsToResolve": 15,
+    "labels": {
+      "service": "host-resources",
+      "severity": "warning",
+      "source": "prometheus",
+      "category": "system",
+      "resource": "cpu"
+    },
+    "annotations": {
+      "summary": "CPU at least 90% on {{ $labels.host }}",
+      "description": "CPU busy time averaged across all logical CPUs over 5 minutes is at least 90% continuously for 15 minutes. This is CPU utilization, not Linux load average. Inspect processes and recent workload changes. Host, guest and cloud metrics are separate; placement changes do not reset the alert identity. Missing telemetry is unknown, never evidence of recovery.",
+      "runbook_url": "https://grafana.home.northlake.dev/d/northlake-host-resources?var-site=All&var-hypervisor=All&from=now-1h&to=now",
+      "__dashboardUid__": "northlake-host-resources"
+    },
+    "data": [
+      {
+        "refId": "A",
+        "datasourceUid": "prometheus",
+        "relativeTimeRange": {
+          "from": 600,
+          "to": 0
+        },
+        "queryType": "",
+        "model": {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "(northlake:cpu_busy:ratio) >= bool 0.9",
+          "instant": true,
+          "range": false,
+          "refId": "A",
+          "intervalMs": 1000,
+          "maxDataPoints": 43200
+        }
+      },
+      {
+        "refId": "B",
+        "datasourceUid": "__expr__",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        },
+        "model": {
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "A",
+          "type": "reduce",
+          "reducer": "last",
+          "refId": "B"
+        }
+      },
+      {
+        "refId": "C",
+        "datasourceUid": "__expr__",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        },
+        "model": {
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "B",
+          "type": "threshold",
+          "refId": "C",
+          "conditions": [
+            {
+              "evaluator": {
+                "type": "gt",
+                "params": [
+                  0
+                ]
+              },
+              "operator": {
+                "type": "and"
+              },
+              "query": {
+                "params": [
+                  "C"
+                ]
+              },
+              "reducer": {
+                "type": "last"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "uid": "northlake-ram-90",
+    "title": "System - RAM usage at least 90%",
+    "folderUID": "observability",
+    "ruleGroup": "System Resources",
+    "orgID": 1,
+    "condition": "C",
+    "for": "15m",
+    "noDataState": "KeepLast",
+    "execErrState": "Error",
+    "isPaused": false,
+    "keep_firing_for": "2m",
+    "missingSeriesEvalsToResolve": 15,
+    "labels": {
+      "service": "host-resources",
+      "severity": "warning",
+      "source": "prometheus",
+      "category": "system",
+      "resource": "memory"
+    },
+    "annotations": {
+      "summary": "RAM at least 90% on {{ $labels.host }}",
+      "description": "RAM utilization (1 - MemAvailable / MemTotal) is at least 90% continuously for 15 minutes. Reclaimable cache is available memory. Inspect processes and memory limits. Host, guest and cloud metrics are separate; placement changes do not reset the alert identity. Missing telemetry is unknown, never evidence of recovery.",
+      "runbook_url": "https://grafana.home.northlake.dev/d/northlake-host-resources?var-site=All&var-hypervisor=All&from=now-1h&to=now",
+      "__dashboardUid__": "northlake-host-resources"
+    },
+    "data": [
+      {
+        "refId": "A",
+        "datasourceUid": "prometheus",
+        "relativeTimeRange": {
+          "from": 600,
+          "to": 0
+        },
+        "queryType": "",
+        "model": {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "(northlake:memory_used:ratio) >= bool 0.9",
+          "instant": true,
+          "range": false,
+          "refId": "A",
+          "intervalMs": 1000,
+          "maxDataPoints": 43200
+        }
+      },
+      {
+        "refId": "B",
+        "datasourceUid": "__expr__",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        },
+        "model": {
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "A",
+          "type": "reduce",
+          "reducer": "last",
+          "refId": "B"
+        }
+      },
+      {
+        "refId": "C",
+        "datasourceUid": "__expr__",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        },
+        "model": {
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "B",
+          "type": "threshold",
+          "refId": "C",
+          "conditions": [
+            {
+              "evaluator": {
+                "type": "gt",
+                "params": [
+                  0
+                ]
+              },
+              "operator": {
+                "type": "and"
+              },
+              "query": {
+                "params": [
+                  "C"
+                ]
+              },
+              "reducer": {
+                "type": "last"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "uid": "northlake-storage-90",
+    "title": "System - storage usage at least 90%",
+    "folderUID": "observability",
+    "ruleGroup": "System Resources",
+    "orgID": 1,
+    "condition": "C",
+    "for": "15m",
+    "noDataState": "KeepLast",
+    "execErrState": "Error",
+    "isPaused": false,
+    "keep_firing_for": "2m",
+    "missingSeriesEvalsToResolve": 15,
+    "labels": {
+      "service": "host-resources",
+      "severity": "warning",
+      "source": "prometheus",
+      "category": "system",
+      "resource": "filesystem"
+    },
+    "annotations": {
+      "summary": "Filesystem {{ $labels.device }} at least 90% on {{ $labels.host }}",
+      "description": "This local filesystem/device has at least 90% space unavailable to unprivileged processes for 15 minutes (1 - available / size, including reserved space), or a thinpool: device has at least 90% Proxmox LVM-thin data allocation. Inspect df/findmnt or pvesm/lvs for the named device. Bind mounts are deduplicated per device; remote/virtual filesystems, directory pool aliases and thick LVM allocation are excluded. Each filesystem and local thin pool is evaluated separately, never averaged with another disk or a guest. Thin-pool metadata fullness is not measured by this data-capacity signal. Host, guest and cloud metrics are separate; placement changes do not reset the alert identity. Missing telemetry is unknown, never evidence of recovery.",
+      "runbook_url": "https://grafana.home.northlake.dev/d/northlake-host-resources?var-site=All&var-hypervisor=All&from=now-1h&to=now",
+      "__dashboardUid__": "northlake-host-resources"
+    },
+    "data": [
+      {
+        "refId": "A",
+        "datasourceUid": "prometheus",
+        "relativeTimeRange": {
+          "from": 600,
+          "to": 0
+        },
+        "queryType": "",
+        "model": {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "((max by(host,role,site,device,fstype) (1 - (node_filesystem_avail_bytes{job=\"northlake-unix\",fstype=~\"ext[234]|xfs|btrfs|zfs\",mountpoint!~\"/var/lib/(docker|containers)(/.*)?|/run/.*|/snap/.*\"} / (node_filesystem_size_bytes{job=\"northlake-unix\"} > 0))) and on(host) (northlake:collector_up == 1)) or (label_replace(max by(host,role,site,storage) ((northlake_pve_storage_used_bytes{job=\"northlake-unix\",storage_type=\"lvmthin\",shared=\"0\"} / (northlake_pve_storage_capacity_bytes > 0)) and (northlake_pve_storage_active == 1) and on(hypervisor) (northlake:pve_source_success == 1)), \"device\", \"thinpool:$1\", \"storage\", \"(.*)\") and on(host) (northlake:collector_up == 1))) >= bool 0.9",
+          "instant": true,
+          "range": false,
+          "refId": "A",
+          "intervalMs": 1000,
+          "maxDataPoints": 43200
+        }
+      },
+      {
+        "refId": "B",
+        "datasourceUid": "__expr__",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        },
+        "model": {
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "A",
+          "type": "reduce",
+          "reducer": "last",
+          "refId": "B"
+        }
+      },
+      {
+        "refId": "C",
+        "datasourceUid": "__expr__",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        },
+        "model": {
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "B",
+          "type": "threshold",
+          "refId": "C",
+          "conditions": [
+            {
+              "evaluator": {
+                "type": "gt",
+                "params": [
+                  0
+                ]
+              },
+              "operator": {
+                "type": "and"
+              },
+              "query": {
+                "params": [
+                  "C"
+                ]
+              },
+              "reducer": {
+                "type": "last"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "uid": "northlake-oom-kill",
+    "title": "System - kernel OOM killed a process",
+    "folderUID": "observability",
+    "ruleGroup": "System Resources",
+    "orgID": 1,
+    "condition": "C",
+    "for": "0s",
+    "noDataState": "KeepLast",
+    "execErrState": "Error",
+    "isPaused": false,
+    "keep_firing_for": "2m",
+    "missingSeriesEvalsToResolve": 15,
+    "labels": {
+      "service": "host-resources",
+      "severity": "critical",
+      "source": "prometheus",
+      "category": "system",
+      "resource": "oom"
+    },
+    "annotations": {
+      "summary": "Kernel OOM kill on {{ $labels.host }}",
+      "description": "The Linux kernel OOM kill counter increased in the last 5 minutes. This covers kernel global and memory-cgroup OOM kills; inspect the kernel journal for victim/process and container limits. Counter resets do not count as kills. No artificial OOM was triggered during verification. Userspace killers such as systemd-oomd and application allocation errors are outside this kernel counter. Resolution means no new observed kills in the rolling window, not proof of service recovery. Host, guest and cloud metrics are separate; placement changes do not reset the alert identity. Missing telemetry is unknown, never evidence of recovery.",
+      "runbook_url": "https://grafana.home.northlake.dev/d/northlake-host-resources?var-site=All&var-hypervisor=All&from=now-1h&to=now",
+      "__dashboardUid__": "northlake-host-resources"
+    },
+    "data": [
+      {
+        "refId": "A",
+        "datasourceUid": "prometheus",
+        "relativeTimeRange": {
+          "from": 600,
+          "to": 0
+        },
+        "queryType": "",
+        "model": {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "(max by(host,role,site) (increase(node_vmstat_oom_kill{job=\"northlake-unix\"}[5m])) and on(host) (northlake:collector_up == 1)) > bool 0",
+          "instant": true,
+          "range": false,
+          "refId": "A",
+          "intervalMs": 1000,
+          "maxDataPoints": 43200
+        }
+      },
+      {
+        "refId": "B",
+        "datasourceUid": "__expr__",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        },
+        "model": {
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "A",
+          "type": "reduce",
+          "reducer": "last",
+          "refId": "B"
+        }
+      },
+      {
+        "refId": "C",
+        "datasourceUid": "__expr__",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        },
+        "model": {
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "B",
+          "type": "threshold",
+          "refId": "C",
+          "conditions": [
+            {
+              "evaluator": {
+                "type": "gt",
+                "params": [
+                  0
+                ]
+              },
+              "operator": {
+                "type": "and"
+              },
+              "query": {
+                "params": [
+                  "C"
+                ]
+              },
+              "reducer": {
+                "type": "last"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+]

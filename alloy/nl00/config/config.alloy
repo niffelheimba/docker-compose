@@ -207,7 +207,10 @@ prometheus.exporter.unix "northlake" {
   rootfs_path = "/host/root"
   procfs_path = "/host/proc"
   sysfs_path = "/host/sys"
-  set_collectors = ["cpu", "meminfo", "filesystem", "uname"]
+  set_collectors = ["cpu", "meminfo", "filesystem", "uname", "vmstat"]
+  vmstat {
+    fields = "^oom_kill$"
+  }
   filesystem {
     fs_types_exclude = "^(autofs|binfmt_misc|bpf|cgroup2?|configfs|debugfs|devpts|devtmpfs|fuse.*|hugetlbfs|iso9660|mqueue|nfs4?|nsfs|overlay|proc|pstore|ramfs|rpc_pipefs|securityfs|squashfs|sysfs|tmpfs|tracefs|cifs|smb3)$"
     mount_points_exclude = "^/(dev|proc|sys|run|snap|var/lib/docker|var/lib/containers)($|/)"
