@@ -1,0 +1,66 @@
+name: opsimate
+
+x-server: &server
+  image: opsimate/backend:0.1.11@sha256:4c34ee63f73c0f90b6a12a7939bda8165f3705aecd49fe2ec78600b2ee896fe2
+  restart: unless-stopped
+  environment:
+    NODE_ENV: production
+    CONFIG_FILE: /app/config/config.yml
+    NODE_OPTIONS: --max-old-space-size=256
+    API_DOCS_ENABLED: "false"
+  volumes:
+    - /home/service/docker-state/opsimate/database:/app/data/database
+    - /home/service/docker-state/opsimate/private-keys:/app/data/private-keys
+    - /home/service/docker-state/opsimate/config.yml:/app/config/config.yml:ro
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  logging:
+    driver: json-file
+    options: {max-size: 10m, max-file: "3"}
+
+services:
+  backend:
+    <<: *server
+    ports: ["10.10.60.200:3081:3001"]
+    mem_limit: 512m
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:3001/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 45s
+  worker:
+    <<: *server
+    command: [node, apps/server/dist/worker.js]
+    mem_limit: 384m
+    depends_on:
+      backend: {condition: service_healthy}
+  frontend:
+    image: opsimate/frontend:0.1.11@sha256:83f9313498635ea2c68506cc8d545a59f13e37ce7b9bbb87bb793d24f10134a7
+    restart: unless-stopped
+    environment:
+      API_URL: http://backend:3001
+      HOST: 0.0.0.0
+    ports: ["10.10.60.200:3080:8080"]
+    mem_limit: 128m
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    depends_on:
+      backend: {condition: service_healthy}
+  mcp:
+    image: opsimate/mcp:0.1.11@sha256:7320f84c2fe578453a82905269ff167dcf08e5ae4f34a71f64e41e1a557dee65
+    restart: unless-stopped
+    environment:
+      OPSIMATE_URL: http://backend:3001
+      NODE_ENV: production
+      NODE_OPTIONS: --max-old-space-size=64
+      MCP_PORT: "3100"
+    ports: ["127.0.0.1:3181:3100"]
+    volumes:
+      - /home/service/docker-state/opsimate/config.yml:/app/config/config.yml:ro
+      - ./mcp-stdio.cjs:/app/northlake/mcp-stdio.cjs:ro
+    mem_limit: 128m
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    depends_on:
+      backend: {condition: service_healthy}

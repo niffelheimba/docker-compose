@@ -31,6 +31,7 @@ flowchart TB
         homeApps["Actual Budget: family, jacob, nicholas<br/>Karakeep + Chrome + Meilisearch<br/>Homelable backend + frontend + MCP (SSH access)<br/>Cloudflare DDNS / Bambuddy"]
         homeDev["Forgejo / Renovate / VaulTLS<br/>Ubuntu Internal / Multi"]
         homeObserve["Grafana + Loki / Alloy (Multi)<br/>CrowdSec engine + AppSec + TLS gateway<br/>CrowdSec observer + control helpers"]
+        homeAlerts["OpsiMate backend + worker + frontend + MCP<br/>Home Multi / alerts.home.northlake.dev"]
         homeMedia["Frigate - Internal-Multi<br/>Media stored on NAS"]
         homeChat["Fluxer + databases, queues, storage and LiveKit<br/>PVE1 VM302 / 10.10.50.148"]
         homeMail["Stalwart + Bulwark<br/>PVE1 VM303 / 10.10.50.91<br/>Mail blobs on TrueNAS S3; metadata local"]
@@ -72,6 +73,7 @@ Compose and deployment documentation; label unknown or planned placements.
 | Cloudflare DDNS, Frigate, Karakeep, OAuth2 Proxy | each application’s `nl10/` directory |
 | CrowdSec | `crowdsec/nl10/` (central engine/AppSec, host-local observer/control helpers); bouncers in both Traefik variants |
 | Grafana and Loki stack | `observability/nl10/` |
+| OpsiMate | [opsimate/nl10/](opsimate/nl10/) (home Multi; alerts.home.northlake.dev; persistent SQLite, read-only MCP over SSH) |
 | OpenBao, Semaphore, Uptime Kuma, Vaultwarden | each application’s `nl00/` directory |
 | Parseable | `parseable/nl10/` (no verified current deployment) |
 | Shared error-page source | `traefik-error-pages/` |

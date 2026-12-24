@@ -1,0 +1,28 @@
+http:
+  routers:
+    opsimate-api:
+      rule: Host(`alerts.home.northlake.dev`) && (PathPrefix(`/api/`) || Path(`/health`))
+      priority: 100
+      entryPoints: [websecure]
+      service: opsimate-api
+      middlewares: [private-net]
+      tls:
+        certResolver: letsencrypt
+    opsimate:
+      rule: Host(`alerts.home.northlake.dev`)
+      entryPoints: [websecure]
+      service: opsimate
+      middlewares:
+        - northlake-errors@file
+        - private-net
+      tls:
+        certResolver: letsencrypt
+  services:
+    opsimate-api:
+      loadBalancer:
+        servers:
+          - url: http://10.10.60.200:3081
+    opsimate:
+      loadBalancer:
+        servers:
+          - url: http://10.10.60.200:3080
