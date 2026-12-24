@@ -499,7 +499,7 @@
           "max": 1,
           "decimals": 1,
           "color": {
-            "mode": "palette-classic"
+            "mode": "thresholds"
           },
           "thresholds": {
             "mode": "absolute",
@@ -573,7 +573,7 @@
           "max": 1,
           "decimals": 1,
           "color": {
-            "mode": "palette-classic"
+            "mode": "thresholds"
           },
           "thresholds": {
             "mode": "absolute",
@@ -647,7 +647,7 @@
           "max": 1,
           "decimals": 1,
           "color": {
-            "mode": "palette-classic"
+            "mode": "thresholds"
           },
           "thresholds": {
             "mode": "absolute",
@@ -991,7 +991,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "northlake_pve_storage_used_bytes{job=\"northlake-unix\",hypervisor=~\"$hypervisor\",site=~\"$site\"}",
+          "expr": "max by(hypervisor,storage,storage_type,shared) (northlake_pve_storage_used_bytes{job=\"northlake-unix\",hypervisor=~\"$hypervisor\",site=~\"$site\"})",
           "instant": true,
           "range": false,
           "legendFormat": "{{host}} · {{role}}",
@@ -1003,7 +1003,7 @@
         },
         {
           "refId": "B",
-          "expr": "northlake_pve_storage_capacity_bytes{job=\"northlake-unix\",hypervisor=~\"$hypervisor\",site=~\"$site\"}",
+          "expr": "max by(hypervisor,storage,storage_type,shared) (northlake_pve_storage_capacity_bytes{job=\"northlake-unix\",hypervisor=~\"$hypervisor\",site=~\"$site\"})",
           "instant": true,
           "range": false,
           "legendFormat": "{{host}} · {{role}}",
@@ -1015,7 +1015,19 @@
         },
         {
           "refId": "C",
-          "expr": "(northlake_pve_storage_used_bytes{job=\"northlake-unix\",hypervisor=~\"$hypervisor\",site=~\"$site\"} / northlake_pve_storage_capacity_bytes{job=\"northlake-unix\",hypervisor=~\"$hypervisor\",site=~\"$site\"}) and (northlake_pve_storage_active == 1)",
+          "expr": "(max by(hypervisor,storage,storage_type,shared) (northlake_pve_storage_used_bytes{job=\"northlake-unix\",hypervisor=~\"$hypervisor\",site=~\"$site\"}) / max by(hypervisor,storage,storage_type,shared) (northlake_pve_storage_capacity_bytes{job=\"northlake-unix\",hypervisor=~\"$hypervisor\",site=~\"$site\"})) and (max by(hypervisor,storage,storage_type,shared) (northlake_pve_storage_active{job=\"northlake-unix\",hypervisor=~\"$hypervisor\",site=~\"$site\"}) == 1)",
+          "instant": true,
+          "range": false,
+          "legendFormat": "{{host}} · {{role}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "format": "table"
+        },
+        {
+          "refId": "D",
+          "expr": "max by(hypervisor,storage,storage_type,shared) (northlake_pve_storage_active{job=\"northlake-unix\",hypervisor=~\"$hypervisor\",site=~\"$site\"})",
           "instant": true,
           "range": false,
           "legendFormat": "{{host}} · {{role}}",
@@ -1070,6 +1082,38 @@
                 "value": "Capacity"
               }
             ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Value #D"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "displayName",
+                "value": "State"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "0": {
+                        "text": "Inactive"
+                      },
+                      "1": {
+                        "text": "Active"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
           }
         ]
       },
@@ -1092,7 +1136,8 @@
                 "shared",
                 "Value #A",
                 "Value #B",
-                "Value #C"
+                "Value #C",
+                "Value #D"
               ]
             }
           }
