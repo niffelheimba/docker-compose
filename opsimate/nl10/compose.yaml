@@ -59,7 +59,9 @@ services:
     volumes:
       - /home/service/docker-state/opsimate/config.yml:/app/config/config.yml:ro
       - ./mcp-stdio.cjs:/app/northlake/mcp-stdio.cjs:ro
-    mem_limit: 128m
+    # HTTP server plus concurrent SSH stdio clients share this cgroup.
+    mem_limit: 384m
+    memswap_limit: 512m
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]
     depends_on:

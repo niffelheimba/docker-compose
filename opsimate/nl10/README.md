@@ -9,8 +9,8 @@ with trusted TLS and the existing `private-net` middleware.
 
 Runtime project: `/home/service/docker-compose/OpsiMate`, Compose name `opsimate`.
 Ports3080(UI)/3081(API) bind the Multi LAN address; MCP3181 binds127.0.0.1 only.
-No host Docker socket is mounted. Total memory limits1152MiB; initial idle use
-about242MiB. Backend512MiB, worker384MiB, frontend128MiB, MCP128MiB.
+No host Docker socket is mounted. Total memory limits1408MiB; initial idle use
+about242MiB. Backend512MiB, worker384MiB, frontend128MiB, MCP384MiB (512MiB combined memory+swap).
 
 ## Persistence and login
 
@@ -81,3 +81,26 @@ to retire the hostname. Preserve SQLite/key/config backups before rollback;
 migrations can require matching data restoration. Never run `down -v` as backup.
 
 Upstream source: https://github.com/OpsiMate/OpsiMate/tree/0403a4cd80446464b981ab5fe1397e1049e0168c
+
+## MCP memory incident (2026-12-24)
+
+Grafana's kernel OOM alert correctly identified home Multi; Grafana itself was
+not the victim. Kernel records at 16:52/16:58 UTC map to `opsimate-mcp-1`, whose
+128MiB cgroup recorded four child-process kills. Docker restart count remained
+zero and OOMKilled=false because the HTTP server survived. Each Codex SSH stdio
+connection runs another Node process in that same cgroup. A 64MiB per-process
+V8 old-space setting does not bound total process RSS or aggregate container use.
+
+MCP now has 384MiB RAM and 512MiB combined RAM+swap, retaining the per-process
+heap setting. This provides room for the HTTP server and several stdio clients
+without unbounded use on the shared VM. It is not an unlimited concurrency
+budget: if clients accumulate, inspect `docker top opsimate-mcp-1` and close
+unused client connections before increasing limits again. Check cgroup
+`memory.events` (`oom_kill`) as well as container restarts; child kills can leave
+container health and restart status unchanged.
+
+Deploy only MCP with `docker compose up -d --no-deps --pull never mcp` after
+Arcane sync; backend/worker/frontend and persistent data need no recreation.
+Active MCP clients must reconnect after that recreation. Roll back by syncing
+the prior Compose revision and recreating only MCP (the prior 128MiB budget can
+reproduce the incident). Do not restart the monitoring stack to clear the alert.
