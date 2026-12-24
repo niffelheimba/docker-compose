@@ -1,0 +1,93 @@
+rule_files: [rules.yml]
+evaluation_interval: 30s
+fuzzy_compare: true
+tests:
+  - name: Capacity weighting, bind deduplication, remote-storage exclusion and MemAvailable
+    interval: 30s
+    input_series:
+      - series: 'up{host="vm-a",job="northlake-unix",role="vm",site="nl10"}'
+        values: '1+0x10'
+      - series: 'node_memory_MemTotal_bytes{host="vm-a",job="northlake-unix",role="vm",site="nl10"}'
+        values: '1000+0x10'
+      - series: 'node_cpu_seconds_total{host="vm-a",job="northlake-unix",role="vm",site="nl10",cpu="0",mode="idle"}'
+        values: '0+22.5x10'
+      - series: 'node_memory_MemAvailable_bytes{host="vm-a",job="northlake-unix",role="vm",site="nl10"}'
+        values: '600+0x10'
+      - series: 'node_filesystem_size_bytes{host="vm-a",job="northlake-unix",role="vm",site="nl10",device="root",mountpoint="/",fstype="ext4"}'
+        values: '100+0x10'
+      - series: 'node_filesystem_avail_bytes{host="vm-a",job="northlake-unix",role="vm",site="nl10",device="root",mountpoint="/",fstype="ext4"}'
+        values: '10+0x10'
+      - series: 'node_filesystem_size_bytes{host="vm-a",job="northlake-unix",role="vm",site="nl10",device="root",mountpoint="/bind-copy",fstype="ext4"}'
+        values: '100+0x10'
+      - series: 'node_filesystem_avail_bytes{host="vm-a",job="northlake-unix",role="vm",site="nl10",device="root",mountpoint="/bind-copy",fstype="ext4"}'
+        values: '10+0x10'
+      - series: 'node_filesystem_size_bytes{host="vm-a",job="northlake-unix",role="vm",site="nl10",device="data",mountpoint="/data",fstype="xfs"}'
+        values: '900+0x10'
+      - series: 'node_filesystem_avail_bytes{host="vm-a",job="northlake-unix",role="vm",site="nl10",device="data",mountpoint="/data",fstype="xfs"}'
+        values: '810+0x10'
+      - series: 'node_filesystem_size_bytes{host="vm-a",job="northlake-unix",role="vm",site="nl10",device="nas",mountpoint="/nas",fstype="nfs"}'
+        values: '10000+0x10'
+      - series: 'node_filesystem_avail_bytes{host="vm-a",job="northlake-unix",role="vm",site="nl10",device="nas",mountpoint="/nas",fstype="nfs"}'
+        values: '0+0x10'
+    promql_expr_test:
+      - expr: northlake:cpu_busy:ratio{host="vm-a"}
+        eval_time: 5m
+        exp_samples:
+          - labels: 'northlake:cpu_busy:ratio{host="vm-a",role="vm",site="nl10"}'
+            value: 0.25
+      - expr: northlake:filesystem_capacity:bytes{host="vm-a"}
+        eval_time: 1m
+        exp_samples:
+          - labels: 'northlake:filesystem_capacity:bytes{host="vm-a",role="vm",site="nl10"}'
+            value: 1000
+      - expr: northlake:filesystem_unavailable:ratio{host="vm-a"}
+        eval_time: 1m
+        exp_samples:
+          - labels: 'northlake:filesystem_unavailable:ratio{host="vm-a",role="vm",site="nl10"}'
+            # IEEE-754 result of 1 - 820/1000 (18 percent).
+            value: 0.18000000000000005
+      - expr: northlake:memory_used:ratio{host="vm-a"}
+        eval_time: 1m
+        exp_samples:
+          - labels: 'northlake:memory_used:ratio{host="vm-a",role="vm",site="nl10"}'
+            value: 0.4
+  - name: Duplicate active guest names are withheld and stale placement expires
+    interval: 30s
+    input_series:
+      - series: 'northlake_guest_info{host="duplicate",hypervisor="PVE1",vmid="201",guest_type="qemu",role="vm",site="nl10",job="northlake-unix"}'
+        values: '1+0x10'
+      - series: 'northlake_guest_info{host="duplicate",hypervisor="PVE2",vmid="201",guest_type="qemu",role="vm",site="nl10",job="northlake-unix"}'
+        values: '1+0x10'
+      - series: 'northlake_guest_info{host="unique",hypervisor="PVE1",vmid="302",guest_type="qemu",role="vm",site="nl10",job="northlake-unix"}'
+        values: '1+0x10'
+      - series: 'northlake_placement_success{hypervisor="PVE1",job="northlake-unix"}'
+        values: '1+0x10'
+      - series: 'northlake_placement_timestamp_seconds{hypervisor="PVE1",job="northlake-unix"}'
+        values: '0+0x10'
+      - series: 'northlake_placement_success{hypervisor="PVE2",job="northlake-unix"}'
+        values: '1+0x10'
+      - series: 'northlake_placement_timestamp_seconds{hypervisor="PVE2",job="northlake-unix"}'
+        values: '0+0x10'
+    promql_expr_test:
+      - expr: northlake:placement{host="duplicate"}
+        eval_time: 1m
+        exp_samples: []
+      - expr: northlake:placement{host="unique"}
+        eval_time: 1m
+        exp_samples:
+          - labels: 'northlake:placement{host="unique",hypervisor="PVE1",vmid="302",guest_type="qemu",role="vm",site="nl10"}'
+            value: 1
+      - expr: northlake:placement
+        eval_time: 2m
+        exp_samples: []
+  - name: Selected-range averages use observed interval samples rather than the latest value
+    interval: 1m
+    input_series:
+      - series: 'northlake:memory_used:ratio_by_placement{host="fixture",hypervisor="PVE1",role="vm",site="nl10"}'
+        values: '0.2+0.2x4'
+    promql_expr_test:
+      - expr: avg_over_time(northlake:memory_used:ratio_by_placement{host="fixture"}[4m])
+        eval_time: 4m
+        exp_samples:
+          - labels: '{host="fixture",hypervisor="PVE1",role="vm",site="nl10"}'
+            value: 0.7

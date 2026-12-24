@@ -9,11 +9,40 @@ services:
       - "3001:3000"
     env_file:
       - .env
+      - .env.metrics
     volumes:
       - grafana-data:/var/lib/grafana
       - ./config/grafana/provisioning/datasources/loki.yml:/etc/grafana/provisioning/datasources/loki.yml:ro
+      - ./config/grafana/provisioning/datasources/prometheus.yml:/etc/grafana/provisioning/datasources/prometheus.yml:ro
+      - ./config/grafana/provisioning/dashboards/northlake.yml:/etc/grafana/provisioning/dashboards/northlake.yml:ro
+      - ./grafana/host-resources.json:/etc/grafana/dashboards/host-resources.json:ro
+      - ./config/prometheus/tls/ca.crt:/etc/grafana/prometheus-ca.crt:ro
     depends_on:
       - loki
+
+  prometheus:
+    image: prom/prometheus:v3.13.7@sha256:51c6c8c4b7866c76507995b1a16559e32ea8e96a75f77aba60d681ff40a973b9
+    container_name: prometheus
+    # Root inside the existing rootless daemon maps to the service account;
+    # this permits owner-only TLS keys without making secrets world-readable.
+    user: "0:0"
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    restart: unless-stopped
+    mem_limit: 1g
+    cpus: 1.0
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --web.config.file=/etc/prometheus/web.yml
+      - --web.enable-remote-write-receiver
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=14d
+      - --storage.tsdb.retention.size=4GB
+    ports:
+      - "10.10.60.200:9090:9090"
+    volumes:
+      - ./config/prometheus:/etc/prometheus:ro
+      - prometheus-data:/prometheus
 
   loki:
     image: grafana/loki:3.7.11@sha256:4c86f2ad5003304c8da84d29da2279b04eb999d716f8089c88e4fa4a44b0781e
@@ -36,3 +65,4 @@ services:
 volumes:
   grafana-data:
   loki-data:
+  prometheus-data:

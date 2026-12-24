@@ -16,6 +16,10 @@ services:
       HOST_NAME: ${HOST_NAME:?Set HOST_NAME in Arcane}
       LOKI_URL: ${LOKI_URL:?Set LOKI_URL in Arcane}
     volumes:
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /:/host/root:ro,rslave
+      - ./config/metrics-secrets:/etc/alloy/metrics-secrets:ro
       - ./config/config.alloy:/etc/alloy/config.alloy:ro
       - alloy-data:/var/lib/alloy/data
       - ${DOCKER_SOCKET:-/var/run/docker.sock}:/var/run/docker.sock:ro

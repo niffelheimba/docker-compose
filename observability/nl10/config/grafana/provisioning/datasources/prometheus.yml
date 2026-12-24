@@ -1,0 +1,18 @@
+apiVersion: 1
+datasources:
+  - name: Prometheus
+    uid: prometheus
+    type: prometheus
+    access: proxy
+    url: https://prometheus:9090
+    isDefault: false
+    editable: false
+    basicAuth: true
+    basicAuthUser: grafana
+    jsonData:
+      httpMethod: POST
+      timeInterval: 30s
+      tlsAuthWithCACert: true
+    secureJsonData:
+      basicAuthPassword: ${PROMETHEUS_GRAFANA_PASSWORD}
+      tlsCACert: ${PROMETHEUS_CA_CERT}

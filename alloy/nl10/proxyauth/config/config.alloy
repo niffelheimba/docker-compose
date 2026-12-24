@@ -201,3 +201,59 @@ loki.write "central" {
     url = sys.env("LOKI_URL")
   }
 }
+
+// BEGIN NORTHLAKE METRICS (logging above remains unchanged)
+prometheus.exporter.unix "northlake" {
+  rootfs_path = "/host/root"
+  procfs_path = "/host/proc"
+  sysfs_path = "/host/sys"
+  set_collectors = ["cpu", "meminfo", "filesystem", "uname"]
+  filesystem {
+    fs_types_exclude = "^(autofs|binfmt_misc|bpf|cgroup2?|configfs|debugfs|devpts|devtmpfs|fuse.*|hugetlbfs|iso9660|mqueue|nfs4?|nsfs|overlay|proc|pstore|ramfs|rpc_pipefs|securityfs|squashfs|sysfs|tmpfs|tracefs|cifs|smb3)$"
+    mount_points_exclude = "^/(dev|proc|sys|run|snap|var/lib/docker|var/lib/containers)($|/)"
+  }
+}
+discovery.relabel "northlake_unix" {
+  targets = prometheus.exporter.unix.northlake.targets
+  rule {
+    target_label = "host"
+    replacement = "nl10-vm-proxyauth-01"
+  }
+  rule {
+    target_label = "instance"
+    replacement = "nl10-vm-proxyauth-01"
+  }
+  rule {
+    target_label = "job"
+    replacement = "northlake-unix"
+  }
+  rule {
+    target_label = "role"
+    replacement = "vm"
+  }
+  rule {
+    target_label = "site"
+    replacement = "nl10"
+  }
+}
+prometheus.scrape "northlake_unix" {
+  targets = discovery.relabel.northlake_unix.output
+  job_name = "northlake-unix"
+  scrape_interval = "30s"
+  scrape_timeout = "15s"
+  honor_labels = true
+  forward_to = [prometheus.remote_write.northlake.receiver]
+}
+prometheus.remote_write "northlake" {
+  endpoint {
+    url = "https://10.10.60.200:9090/api/v1/write"
+    basic_auth {
+      username = "nl10-vm-proxyauth-01"
+      password_file = "/etc/alloy/metrics-secrets/remote.password"
+    }
+    tls_config {
+      ca_file = "/etc/alloy/metrics-secrets/ca.crt"
+    }
+  }
+}
+// END NORTHLAKE METRICS

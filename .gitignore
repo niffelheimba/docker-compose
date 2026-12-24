@@ -1,1 +1,5 @@
 **/.env
+**/.env.metrics
+**/config/prometheus/web.yml
+**/config/prometheus/tls/
+**/config/metrics-secrets/

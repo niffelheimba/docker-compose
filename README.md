@@ -30,7 +30,8 @@ flowchart TB
         homeEdge["Traefik + error pages + Manager agent<br/>CrowdSec bouncer / Kanidm + certificate dumper<br/>OAuth2 Proxy + Redis / Alloy (ProxyAuth)"]
         homeApps["Actual Budget: family, jacob, nicholas<br/>Karakeep + Chrome + Meilisearch<br/>Homelable backend + frontend + MCP (SSH access)<br/>Cloudflare DDNS / Bambuddy"]
         homeDev["Forgejo / Renovate / VaulTLS<br/>Ubuntu Internal / Multi"]
-        homeObserve["Grafana + Loki / Alloy (Multi)<br/>CrowdSec engine + AppSec + TLS gateway<br/>CrowdSec observer + control helpers"]
+        homeObserve["Grafana + Loki + Prometheus / Alloy (Multi)<br/>Host/VM CPU, RAM, filesystem metrics<br/>CrowdSec engine + AppSec + TLS gateway<br/>CrowdSec observer + control helpers"]
+        homeMetrics["Native metrics-only Alloy on PVE1/PVE2<br/>AMP / Fluxer / Stalwart / Jellyfin<br/>Live guest placement from both PVE endpoints"]
         homeAlerts["OpsiMate backend + worker + frontend + MCP<br/>Home Multi / alerts.home.northlake.dev"]
         homeMedia["Frigate - Internal-Multi<br/>Media stored on NAS"]
         homeChat["Fluxer + databases, queues, storage and LiveKit<br/>PVE1 VM302 / 10.10.50.148"]
@@ -72,7 +73,8 @@ Compose and deployment documentation; label unknown or planned placements.
 | Homelable + MCP | [homelable/nl10/](homelable/nl10/) (home Multi; MCP enabled, loopback HTTP + SSH stdio) |
 | Cloudflare DDNS, Frigate, Karakeep, OAuth2 Proxy | each application’s `nl10/` directory |
 | CrowdSec | `crowdsec/nl10/` (central engine/AppSec, host-local observer/control helpers); bouncers in both Traefik variants |
-| Grafana and Loki stack | `observability/nl10/` |
+| Grafana, Loki and Prometheus stack | [observability/nl10/](observability/nl10/) (home Multi; private TLS receiver and host/VM dashboard) |
+| Native Alloy metrics | PVE1/PVE2, AMP, Fluxer, Stalwart, Jellyfin and OCI2; [deployment/coverage](observability/nl10/README.md); existing container Alloy extended on OCI1/Multi/ProxyAuth |
 | OpsiMate | [opsimate/nl10/](opsimate/nl10/) (home Multi; alerts.home.northlake.dev; persistent SQLite, read-only MCP over SSH) |
 | OpenBao, Semaphore, Uptime Kuma, Vaultwarden | each application’s `nl00/` directory |
 | Parseable | `parseable/nl10/` (no verified current deployment) |

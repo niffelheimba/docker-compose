@@ -1,0 +1,95 @@
+groups:
+  - name: northlake-resources
+    interval: 30s
+    rules:
+      - record: northlake:collector_up
+        expr: max by (host, role, site) (up{job="northlake-unix"}) and on(host) (time() - max by(host) (timestamp(up{job="northlake-unix"})) < 90)
+      - record: northlake:pve_source_success
+        expr: max by(hypervisor) (northlake_placement_success{job="northlake-unix"} and (time() - northlake_placement_timestamp_seconds < 90))
+      - record: northlake:pve_guest_info
+        expr: max by(host, hypervisor, vmid, guest_type, role, site) (northlake_guest_info{job="northlake-unix"} and on(hypervisor) (northlake:pve_source_success == 1))
+      - record: northlake:guest_inventory
+        expr: max by(host, hypervisor, vmid, guest_type, role, site, state) (northlake_guest_inventory{job="northlake-unix"} and on(hypervisor) (northlake:pve_source_success == 1))
+      - record: northlake:placement
+        expr: northlake:pve_guest_info and on(host) (count by(host) (northlake:pve_guest_info) == 1)
+      - record: northlake:node_info
+        expr: (max by(host, role, site, hypervisor) (node_uname_info{job="northlake-unix",role=~"physical|cloud"})) or (northlake:placement)
+      - record: northlake:cpu_busy:ratio
+        expr: clamp_min(1 - avg by(host, role, site) (rate(node_cpu_seconds_total{job="northlake-unix",mode="idle"}[5m])), 0) and on(host) (northlake:collector_up == 1)
+      - record: northlake:memory_used:ratio
+        expr: (1 - max by(host, role, site)(node_memory_MemAvailable_bytes{job="northlake-unix"}) / max by(host, role, site)(node_memory_MemTotal_bytes{job="northlake-unix"})) and on(host) (northlake:collector_up == 1)
+      - record: northlake:filesystem_capacity:bytes
+        expr: sum by(host, role, site) (max by(host, role, site, device) (node_filesystem_size_bytes{job="northlake-unix",fstype=~"ext[234]|xfs|btrfs|zfs",mountpoint!~"/var/lib/(docker|containers)(/.*)?|/run/.*|/snap/.*"} > 0)) and on(host) (northlake:collector_up == 1)
+      - record: northlake:filesystem_available:bytes
+        expr: sum by(host, role, site) (max by(host, role, site, device) (node_filesystem_avail_bytes{job="northlake-unix",fstype=~"ext[234]|xfs|btrfs|zfs",mountpoint!~"/var/lib/(docker|containers)(/.*)?|/run/.*|/snap/.*"} and (node_filesystem_size_bytes > 0))) and on(host) (northlake:collector_up == 1)
+      - record: northlake:filesystem_unavailable:ratio
+        expr: 1 - northlake:filesystem_available:bytes / northlake:filesystem_capacity:bytes
+      - record: northlake:cpu_busy:ratio_by_placement
+        expr: northlake:cpu_busy:ratio * on(host, role, site) group_left(hypervisor, vmid, guest_type) northlake:node_info
+      - record: northlake:memory_used:ratio_by_placement
+        expr: northlake:memory_used:ratio * on(host, role, site) group_left(hypervisor, vmid, guest_type) northlake:node_info
+      - record: northlake:filesystem_unavailable:ratio_by_placement
+        expr: northlake:filesystem_unavailable:ratio * on(host, role, site) group_left(hypervisor, vmid, guest_type) northlake:node_info
+
+  - name: northlake-enrollment
+    rules:
+      - record: northlake_expected_collector
+        expr: vector(1)
+        labels:
+          host: nl10-pve-hypervisor-01
+          role: physical
+          site: nl10
+      - record: northlake_expected_collector
+        expr: vector(1)
+        labels:
+          host: nl10-pve-hypervisor-02
+          role: physical
+          site: nl10
+      - record: northlake_expected_collector
+        expr: vector(1)
+        labels:
+          host: nl10-vm-multi-01
+          role: vm
+          site: nl10
+      - record: northlake_expected_collector
+        expr: vector(1)
+        labels:
+          host: nl10-vm-proxyauth-01
+          role: vm
+          site: nl10
+      - record: northlake_expected_collector
+        expr: vector(1)
+        labels:
+          host: nl10-vm-amp-01
+          role: vm
+          site: nl10
+      - record: northlake_expected_collector
+        expr: vector(1)
+        labels:
+          host: nl10-vm-fluxer-01
+          role: vm
+          site: nl10
+      - record: northlake_expected_collector
+        expr: vector(1)
+        labels:
+          host: nl10-vm-stalwart-01
+          role: vm
+          site: nl10
+      - record: northlake_expected_collector
+        expr: vector(1)
+        labels:
+          host: nl10-vm-jellyfin-01
+          role: vm
+          site: nl10
+      - record: northlake_expected_collector
+        expr: vector(1)
+        labels:
+          host: nl00-vm-multi-01
+          role: cloud
+          site: nl00
+      - record: northlake_expected_collector
+        expr: vector(1)
+        labels:
+          host: nl00-vm-multi-02
+          role: cloud
+          site: nl00

@@ -1,0 +1,10 @@
+global:
+  scrape_interval: 30s
+  evaluation_interval: 30s
+
+rule_files:
+  - /etc/prometheus/rules.yml
+
+# Alloy scrapes locally and sends authenticated TLS remote_write. No duplicate
+# central node scrape, and no public receiver or lifecycle/admin API.
+scrape_configs: []
