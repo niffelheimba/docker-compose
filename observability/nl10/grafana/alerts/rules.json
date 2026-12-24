@@ -3761,7 +3761,8 @@
       "summary": "CPU at least 90% on {{ $labels.host }}",
       "description": "CPU busy time averaged across all logical CPUs over 5 minutes is at least 90% continuously for 15 minutes. This is CPU utilization, not Linux load average. Inspect processes and recent workload changes. Host, guest and cloud metrics are separate; placement changes do not reset the alert identity. Missing telemetry is unknown, never evidence of recovery.",
       "runbook_url": "https://grafana.home.northlake.dev/d/northlake-host-resources?var-site=All&var-hypervisor=All&from=now-1h&to=now",
-      "__dashboardUid__": "northlake-host-resources"
+      "__dashboardUid__": "northlake-host-resources",
+      "__panelId__": "12"
     },
     "data": [
       {
@@ -3868,7 +3869,8 @@
       "summary": "RAM at least 90% on {{ $labels.host }}",
       "description": "RAM utilization (1 - MemAvailable / MemTotal) is at least 90% continuously for 15 minutes. Reclaimable cache is available memory. Inspect processes and memory limits. Host, guest and cloud metrics are separate; placement changes do not reset the alert identity. Missing telemetry is unknown, never evidence of recovery.",
       "runbook_url": "https://grafana.home.northlake.dev/d/northlake-host-resources?var-site=All&var-hypervisor=All&from=now-1h&to=now",
-      "__dashboardUid__": "northlake-host-resources"
+      "__dashboardUid__": "northlake-host-resources",
+      "__panelId__": "13"
     },
     "data": [
       {
@@ -3975,7 +3977,8 @@
       "summary": "Filesystem {{ $labels.device }} at least 90% on {{ $labels.host }}",
       "description": "This local filesystem/device has at least 90% space unavailable to unprivileged processes for 15 minutes (1 - available / size, including reserved space), or a thinpool: device has at least 90% Proxmox LVM-thin data allocation. Inspect df/findmnt or pvesm/lvs for the named device. Bind mounts are deduplicated per device; remote/virtual filesystems, directory pool aliases and thick LVM allocation are excluded. Each filesystem and local thin pool is evaluated separately, never averaged with another disk or a guest. Thin-pool metadata fullness is not measured by this data-capacity signal. Host, guest and cloud metrics are separate; placement changes do not reset the alert identity. Missing telemetry is unknown, never evidence of recovery.",
       "runbook_url": "https://grafana.home.northlake.dev/d/northlake-host-resources?var-site=All&var-hypervisor=All&from=now-1h&to=now",
-      "__dashboardUid__": "northlake-host-resources"
+      "__dashboardUid__": "northlake-host-resources",
+      "__panelId__": "15"
     },
     "data": [
       {
@@ -4082,7 +4085,8 @@
       "summary": "Kernel OOM kill on {{ $labels.host }}",
       "description": "The Linux kernel OOM kill counter increased in the last 5 minutes. This covers kernel global and memory-cgroup OOM kills; inspect the kernel journal for victim/process and container limits. Counter resets do not count as kills. No artificial OOM was triggered during verification. Userspace killers such as systemd-oomd and application allocation errors are outside this kernel counter. Resolution means no new observed kills in the rolling window, not proof of service recovery. Host, guest and cloud metrics are separate; placement changes do not reset the alert identity. Missing telemetry is unknown, never evidence of recovery.",
       "runbook_url": "https://grafana.home.northlake.dev/d/northlake-host-resources?var-site=All&var-hypervisor=All&from=now-1h&to=now",
-      "__dashboardUid__": "northlake-host-resources"
+      "__dashboardUid__": "northlake-host-resources",
+      "__panelId__": "13"
     },
     "data": [
       {

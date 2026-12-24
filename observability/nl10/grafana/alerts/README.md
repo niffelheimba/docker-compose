@@ -97,3 +97,28 @@ Primary references:
 - https://grafana.com/docs/alloy/latest/reference/components/prometheus/prometheus.exporter.unix/#vmstat
 - https://github.com/torvalds/linux/blob/master/mm/oom_kill.c
 - Installed OpsiMate server source maps at commit 0403a4c (read-only inspection).
+
+## Executed validation
+
+Applied the four new rules and four existing-rule changes through Grafana's API;
+readback shows all38 rules healthy after actual evaluation, with no query errors.
+The System Resources group evaluates every60seconds:10CPU,10RAM,18storage
+(16filesystem devices and2thin pools),10OOM instances. Initial live readings put
+PVE1 RAM and PVE2 root filesystem into Pending; the full15minute live period was
+not bypassed. CPU and OOM normal. Main dashboard queries/recording-rule regression
+tests and placement4tests still pass. Repeated Alloy reconciliation changed=false
+on all10; existing Docker/journal ingestion verified on all3logging systems.
+
+Isolated, networkless promtool fixtures verify inclusive90percent, pending just
+before/at15minutes, zeroavailablefullfilesystem, binddedup, a largefreefilesystem
+not masking a smallfullone, localthinpool threshold, newOOMincrease, historical
+counter exclusion and counterreset. These exercise expressions and equivalent
+pending semantics; live Grafana evaluation independently verifies its expression
+pipeline. No production workload was stressed or killed.
+
+Direct systemctl checks show systemd-oomd not installed/active on all10enrolled
+systems. Direct kernel counters match metrics: Multi17historical, others0 at
+inspection; no new observed kill. Existing OpsiMate Grafana warning has matching
+first-class severity/tag and there are0severitytag mismatches. Routing readback
+is unchanged. Natural firing of the new rules is subject to their15minute timer;
+no synthetic Discord/OpsiMate test notification was sent in this extension.

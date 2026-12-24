@@ -5,7 +5,7 @@
   "evaluation_interval": "30s",
   "tests": [
     {
-      "name": "90% inclusive boundary held 15m; full filesystem; bind dedup; large free disk cannot hide full small disks",
+      "name": "90% inclusive boundary held 15m; full filesystem; bind dedup; free large disk cannot hide full small disk or thinpool",
       "interval": "30s",
       "input_series": [
         {
@@ -51,6 +51,22 @@
         {
           "series": "node_filesystem_avail_bytes{host=\"fixture\",role=\"vm\",site=\"nl10\",job=\"northlake-unix\",device=\"full\",mountpoint=\"/full\",fstype=\"ext4\"}",
           "values": "0+0x45"
+        },
+        {
+          "series": "northlake_pve_storage_used_bytes{host=\"fixture\",role=\"vm\",site=\"nl10\",job=\"northlake-unix\",hypervisor=\"PVE-test\",storage=\"pool-a\",storage_type=\"lvmthin\",shared=\"0\"}",
+          "values": "900+0x45"
+        },
+        {
+          "series": "northlake_pve_storage_capacity_bytes{host=\"fixture\",role=\"vm\",site=\"nl10\",job=\"northlake-unix\",hypervisor=\"PVE-test\",storage=\"pool-a\",storage_type=\"lvmthin\",shared=\"0\"}",
+          "values": "1000+0x45"
+        },
+        {
+          "series": "northlake_pve_storage_active{host=\"fixture\",role=\"vm\",site=\"nl10\",job=\"northlake-unix\",hypervisor=\"PVE-test\",storage=\"pool-a\",storage_type=\"lvmthin\",shared=\"0\"}",
+          "values": "1+0x45"
+        },
+        {
+          "series": "northlake:pve_source_success{hypervisor=\"PVE-test\"}",
+          "values": "1+0x45"
         }
       ],
       "alert_rule_test": [
@@ -138,6 +154,21 @@
                 "resource": "filesystem",
                 "device": "full",
                 "fstype": "ext4"
+              },
+              "exp_annotations": {}
+            },
+            {
+              "exp_labels": {
+                "host": "fixture",
+                "role": "vm",
+                "site": "nl10",
+                "service": "host-resources",
+                "severity": "warning",
+                "source": "prometheus",
+                "category": "system",
+                "resource": "filesystem",
+                "device": "thinpool:pool-a",
+                "storage": "pool-a"
               },
               "exp_annotations": {}
             }
