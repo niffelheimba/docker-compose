@@ -1,7 +1,7 @@
 http:
   routers:
     opsimate-api:
-      rule: Host(`alerts.home.northlake.dev`) && (PathPrefix(`/api/`) || Path(`/health`))
+      rule: Host(`alerts.home.northlake.dev`) && (PathPrefix(`/api/`) || Path(`/health`) || Path(`/version`) || Path(`/email-status`))
       priority: 100
       entryPoints: [websecure]
       service: opsimate-api

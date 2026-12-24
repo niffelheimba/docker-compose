@@ -45,6 +45,12 @@ for `mcp-stdio.cjs`. Link the existing project, avoiding a second runtime. Keep
 automatic image pulling/redeployment disabled for deliberate rollouts. Private
 config stays outside the project and Git.
 
+Created sync `7191c6c6-e2e3-4a2f-a2c0-a3e8ac79c54b`, linked project
+`edf584e2-96bf-4d25-85ed-19237814da12`, on home Multi. Initial sync succeeded
+at `ff617ce`; sibling file sync is on, automatic sync is off, pull images is off,
+redeploy policy is `never`, pending redeployment is zero. UI and agent-local
+database readback verified these settings.
+
 Codex uses SSH stdio: `ssh -T -o BatchMode=yes PVE2-VM202_Internal-Multi-01 docker
 exec -u 0 -i opsimate-mcp-1 node /app/northlake/mcp-stdio.cjs`. Forward PROGRAMDATA,
 USERPROFILE and SYSTEMROOT in the client environment; startup timeout30s. The
@@ -52,6 +58,19 @@ wrapper reads the token inside the container and starts the upstream seven
 read-only tools. HTTP MCP uses upstream's unprivileged node account; only the
 SSH-started stdio process uses container root (rootless Docker) to read0600
 config. No credential is stored in Codex. Reload its MCP connection after saving.
+
+## Deployment verification (2026-12-23)
+
+- Trusted HTTPS UI200, health200 and unauthenticated API401 verified.
+- Grafana receiver test succeeded200/24ms; real Grafana alerts appeared too.
+- Temporary rule `opsimate-e2e-20261223` fired and resolved through the evaluator,
+  policy tree and HTTPS webhook. Same OpsiMate ID `3488f6834cb5d26f` moved from
+  firing to resolved. Temporary rule deleted; synthetic resolved history retained.
+- Contact-point test `a31c7e97c00ac686` resolved after verification.
+- Exact saved Windows Codex entry passed initialize, seven read-only tools and
+  authenticated list_dashboards. New native tool discovery requires a reload.
+- All four containers running, zero restarts/OOM observations after deployment.
+- Personal administrator setup remains a user browser step; SMTP is disabled.
 
 ## Recovery
 
