@@ -1,6 +1,8 @@
-# Kanidm-protected view of the same collector; PKCE remains enforced.
+# Optional Kanidm gate, disabled for the currently public status page.
+# Re-enable only with --profile auth and a deliberate Traefik backend change.
 services:
   gatus-auth:
+    profiles: [auth]
     image: quay.io/oauth2-proxy/oauth2-proxy:v7.15.6@sha256:c3415e8660af553f5e18f5d90db050614c02493c0ac6260ac59442f6d9b12048
     container_name: gatus-auth
     restart: unless-stopped

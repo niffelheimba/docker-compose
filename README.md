@@ -20,7 +20,7 @@ flowchart TB
         direction TB
         cloudEdge["Traefik + error pages + Traefik Manager<br/>CrowdSec bouncer"]
         cloudIdentity["Kanidm / OpenBao / Vaultwarden"]
-        cloudOps["Arcane manager / Semaphore + MySQL<br/>Gatus + GameDig/RDAP probe + OAuth2 Proxy / Alloy<br/>OCI1"]
+        cloudOps["Arcane manager / Semaphore + MySQL<br/>Gatus + GameDig/RDAP probe / Alloy<br/>OCI1"]
         cloudVpn["NetBird server + dashboard + dedicated Traefik<br/>OCI2 / nl00-vm-multi-02"]
         cloudStarter["Forgejo starter - not deployed"]
     end
@@ -76,7 +76,7 @@ Compose and deployment documentation; label unknown or planned placements.
 | Grafana, Loki and Prometheus stack | [observability/nl10/](observability/nl10/) (home Multi; private TLS receiver and host/VM dashboard) |
 | Native Alloy metrics | PVE1/PVE2, AMP, Fluxer, Stalwart, Jellyfin and OCI2; [deployment/coverage](observability/nl10/README.md); existing container Alloy extended on OCI1/Multi/ProxyAuth |
 | OpsiMate | [opsimate/nl10/](opsimate/nl10/) (home Multi; alerts.home.northlake.dev; persistent SQLite, read-only MCP over SSH) |
-| Gatus + GameDig/RDAP probe + OAuth2 Proxy | [gatus/nl00/](gatus/nl00/) (active OCI1; status.cloud.northlake.dev; Kanidm sign-in) |
+| Gatus + GameDig/RDAP probe | [gatus/nl00/](gatus/nl00/) (active OCI1; public status.cloud.northlake.dev; optional Kanidm gate disabled) |
 | OpenBao, Semaphore, Vaultwarden | each application’s `nl00/` directory |
 | Parseable | `parseable/nl10/` (no verified current deployment) |
 | Shared error-page source | `traefik-error-pages/` |

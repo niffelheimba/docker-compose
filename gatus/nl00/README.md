@@ -7,18 +7,17 @@ Three additional checks preserve the 21/14/7-day domain-expiry thresholds.
 `kuma-monitor-inventory.json` is the sanitized migration inventory, not a secret
 backup. Configure checks in `config/config.yaml`.
 
-The primary dashboard is **https://status.cloud.northlake.dev/** with Kanidm
-sign-in, as requested during cutover. OAuth2 Proxy uses confidential client
-`gatus`, PKCE S256 and an admin-only scope map (`northlake_admins`). Its exact
-callback is `https://status.cloud.northlake.dev/oauth2/callback`. The old
-`/status/all` path and temporary `gatus.cloud.northlake.dev` host redirect to the
-primary dashboard. The original anonymous Kuma status page is now authenticated.
-Gatus has no configuration-editing UI; Git YAML remains the configuration source.
+The primary dashboard is **https://status.cloud.northlake.dev/** and is public.
+At the user's request, Traefik routes directly to Gatus and the OIDC proxy is
+disabled. Anonymous dashboard and status API requests return200; `/metrics`
+remains blocked at the ingress. The old `/status/all` path and temporary
+`gatus.cloud.northlake.dev` host redirect to the primary dashboard. Gatus has no
+configuration-editing UI; Git YAML remains the configuration source.
 
-Start both Compose files, with the private host `.env` populated:
+Start the public deployment, with its private Discord `.env` populated:
 
 ```sh
-docker compose -f compose.yaml -f console.compose.yaml up -d --build
+docker compose up -d --build
 ```
 
 The stack is manually managed/discovered by Arcane through its project directory
@@ -27,6 +26,21 @@ secrets, the existing Discord webhook and the cookie secret are host-local;
 never commit `.env`. SQLite history is persisted under `./data/gatus.db` and
 survives container recreation. Monitoring inherited the live Kuma host's split
 DNS; the old Git Kuma definition's explicit DNS list differed from deployment.
+
+The optional Kanidm gate is retained in `console.compose.yaml` behind the
+explicit `auth` profile, with its client registration and secrets retained for
+later use. It is not running. Re-enabling requires
+`docker compose -f compose.yaml -f console.compose.yaml --profile auth up -d`
+and deliberately routing the Traefik status service to `gatus-auth:4180`.
+Its client is `gatus`, restricted to `northlake_admins`, with PKCE S256 and callback
+`https://status.cloud.northlake.dev/oauth2/callback`.
+
+Group names and history are unchanged. The installed frontend sorts groups
+alphabetically; it has no configurable group order. `Domain Registration` retains
+its original name and position, rather than being renamed solely for sorting.
+Upstream [group-ordering issue553](https://github.com/TwiN/gatus/issues/553)
+remains open as of2026-12-24. The request to open-source the managed admin UI,
+[issue987](https://github.com/TwiN/gatus/issues/987), is closed as not planned.
 
 ## Protocol and notification mapping
 

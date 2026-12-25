@@ -84,7 +84,7 @@ http:
     status:
       loadBalancer:
         servers:
-          - url: http://gatus-auth:4180
+          - url: http://gatus:8080
 
     vaultwarden:
       loadBalancer:
