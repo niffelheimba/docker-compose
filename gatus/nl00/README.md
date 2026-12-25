@@ -1,0 +1,98 @@
+# Northlake Gatus — OCI1
+
+Gatus replaces the manually managed OCI1 Uptime Kuma project at
+`/home/docker-secure/docker-compose/gatus`. All 18 original monitors retain the
+OCI1 monitoring location: 17 HTTP checks and the Minecraft GameDig check.
+Three additional checks preserve the 21/14/7-day domain-expiry thresholds.
+`kuma-monitor-inventory.json` is the sanitized migration inventory, not a secret
+backup. Configure checks in `config/config.yaml`.
+
+The primary dashboard is **https://status.cloud.northlake.dev/** with Kanidm
+sign-in, as requested during cutover. OAuth2 Proxy uses confidential client
+`gatus`, PKCE S256 and an admin-only scope map (`northlake_admins`). Its exact
+callback is `https://status.cloud.northlake.dev/oauth2/callback`. The old
+`/status/all` path and temporary `gatus.cloud.northlake.dev` host redirect to the
+primary dashboard. The original anonymous Kuma status page is now authenticated.
+Gatus has no configuration-editing UI; Git YAML remains the configuration source.
+
+Start both Compose files, with the private host `.env` populated:
+
+```sh
+docker compose -f compose.yaml -f console.compose.yaml up -d --build
+```
+
+The stack is manually managed/discovered by Arcane through its project directory
+and Compose labels. No automatic GitOps deployment was created. Kanidm client
+secrets, the existing Discord webhook and the cookie secret are host-local;
+never commit `.env`. SQLite history is persisted under `./data/gatus.db` and
+survives container recreation. Monitoring inherited the live Kuma host's split
+DNS; the old Git Kuma definition's explicit DNS list differed from deployment.
+
+## Protocol and notification mapping
+
+- HTTP intervals, timeouts, TLS-ignore settings, redirect behavior and accepted
+  response codes match the inspected Kuma configuration. Frigate accepts
+  200–299, 301 and 302; all other HTTP checks require 200–299. HTTP403 is a
+  failure. Gatus follows up to its built-in redirect limit (10); Frigate ignores
+  redirects, matching Kuma's zero-redirect configuration.
+- GameDig 5.3.3 queries Minecraft with the original target/port and
+  `givenPortOnly: false`. The fixed-target HTTP adapter returns200 only when
+  GameDig succeeds; connection/query failure returns503. This preserves a
+  game-protocol check rather than replacing it with a TCP handshake.
+- The RDAP adapter retrieves the `.dev` registry expiration for `northlake.dev`
+  and caches valid registration data for six hours. Missing/invalid expiration
+  or failed retrieval returns503. Native Gatus WHOIS returned an invalid
+  duration for this domain during testing. Domain threshold notifications are
+  consolidated by domain, rather than repeated for each URL on that domain.
+- Discord is enabled for original Kuma IDs1–7 only (Frigate, both Proxmox nodes,
+  Kanidm, NetBird, Jellyfin and Arcane). Failure thresholds are `maxretries + 1`,
+  recovery threshold1; Frigate keeps its30-minute reminder. Gatus intervals
+  include request duration differently from Kuma, so exact retry timing differs.
+- Alloy scrapes privately at `gatus:8080/metrics` and reuses its authenticated
+  Prometheus remote_write. No metrics are exposed through public Traefik.
+- Grafana rules send endpoint failures and collector/coverage loss to the
+  existing **OpsiMate - Northlake Alerts** receiver. They bypass the inherited
+  Discord branch because the original Discord selections are handled by Gatus.
+  This adds centralized visibility for all21 checks without duplicate Discord
+  notifications. Coverage alerts require all18 original Kuma monitor IDs.
+
+## Validation and limitations
+
+Adapter tests cover game success/failure, fixed routing and valid/missing RDAP
+expiration. Run `docker compose run --rm --no-deps game-probe npm test`.
+`python3 validate-status-conditions.py` exercises16 real status-code cases using
+the pinned Gatus image and removes its own temporary containers afterward.
+The GameDig dependency remains5.3.3; the XML-parser override5.12.2 fixes the
+dependency audit findings without changing the Minecraft protocol implementation.
+
+Kuma's event/history database is not imported into Gatus: it remains intact in
+the stopped original project and private backup. Production Gatus starts fresh;
+early trial history was separately archived after validation. Kuma grouping,
+monitor names and hidden URLs are preserved; application-specific themes,
+incident feeds and status-page asset URLs are not equivalent across products.
+
+At migration, PVE1, AMP and Minecraft were unavailable/retrying from OCI1;
+these are visible upstream failures, not omitted checks. PVE2 was intermittent
+in Kuma while Gatus could reach it. Offline Arcane agents/SSH on AMP, Fluxer and
+Stalwart prevented ruling out additional Kuma installations there; OCI2's saved
+Docker contexts were also unavailable. OCI1 was the only verified deployment.
+
+## Backup and manual rollback
+
+Private, mode-restricted backup directory on OCI1:
+`/home/docker-secure/backups/kuma-gatus-20261225T030435Z`.
+It contains a consistent, integrity-checked Kuma SQLite backup, supporting
+configuration/assets, pre-change Traefik/Alloy configuration and archived Gatus
+trial history. The original Kuma data directory and image remain in place.
+
+To roll back, stop Gatus notifications first, restore the saved Traefik
+`dynamic_config.yml` to the host's dynamic directory and remove the migration's
+`gatus-auth.yml` routing file. Restore the original Kuma restart policy and start
+`uptime-kuma-uptime-kuma-1` (`docker update --restart=unless-stopped`, then
+`docker start`). Pause the two Grafana Gatus rules to avoid duplicate outage
+tracking. Restore the saved Alloy config if removing Gatus entirely. Validate
+Kuma's `/status/all`, fresh heartbeats and notification mappings afterward.
+Do not restore the old database over the retained live data unless needed.
+
+The Git Kuma definition has a `rollback` profile to prevent accidental default
+deployment; explicitly select that profile only for recovery. Recovery is manual.

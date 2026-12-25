@@ -264,3 +264,12 @@ prometheus.remote_write "northlake" {
   }
 }
 // END NORTHLAKE METRICS
+
+// Gatus stays on its original OCI1 monitoring location. Reuse authenticated
+// remote_write rather than exposing /metrics through public Traefik routing.
+prometheus.scrape "northlake_gatus" {
+  targets = [{"__address__" = "gatus:8080", "host" = "nl00-vm-multi-01", "site" = "nl00"}]
+  job_name = "northlake-gatus"
+  scrape_interval = "30s"
+  forward_to = [prometheus.remote_write.northlake.receiver]
+}

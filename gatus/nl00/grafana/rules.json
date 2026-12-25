@@ -1,0 +1,212 @@
+[
+  {
+    "operation": "create",
+    "org_id": 1,
+    "folder_uid": "observability",
+    "rule_group": "Gatus",
+    "condition": "C",
+    "for": "2m",
+    "no_data_state": "OK",
+    "exec_err_state": "Alerting",
+    "is_paused": false,
+    "labels": {
+      "service": "gatus",
+      "source": "gatus",
+      "severity": "warning"
+    },
+    "notification_settings": {
+      "receiver": "OpsiMate - Northlake Alerts",
+      "group_by": [
+        "grafana_folder",
+        "alertname"
+      ],
+      "group_wait": "10s",
+      "group_interval": "30s",
+      "repeat_interval": "12h"
+    },
+    "rule_uid": "northlake-gatus-endpoint",
+    "title": "Gatus endpoint unavailable",
+    "annotations": {
+      "summary": "{{ $labels.name }} is unavailable from OCI1",
+      "description": "Gatus reports a failing HTTP or GameDig check in {{ $labels.group }}. Original Kuma monitor ID: {{ $labels.kuma_id }}. Check status details before changing the monitored service.",
+      "runbook_url": "https://status.cloud.northlake.dev/"
+    },
+    "data": [
+      {
+        "refId": "A",
+        "datasourceUid": "prometheus",
+        "relativeTimeRange": {
+          "from": 300,
+          "to": 0
+        },
+        "model": {
+          "refId": "A",
+          "expr": "1 - gatus_results_endpoint_success{job=\"northlake-gatus\"}",
+          "instant": true,
+          "range": false,
+          "editorMode": "code",
+          "intervalMs": 1000,
+          "maxDataPoints": 43200
+        }
+      },
+      {
+        "refId": "B",
+        "datasourceUid": "__expr__",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        },
+        "model": {
+          "refId": "B",
+          "type": "reduce",
+          "expression": "A",
+          "reducer": "last",
+          "settings": {
+            "mode": "dropNN"
+          }
+        }
+      },
+      {
+        "refId": "C",
+        "datasourceUid": "__expr__",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        },
+        "model": {
+          "refId": "C",
+          "type": "threshold",
+          "expression": "B",
+          "conditions": [
+            {
+              "evaluator": {
+                "type": "gt",
+                "params": [
+                  0
+                ]
+              },
+              "operator": {
+                "type": "and"
+              },
+              "query": {
+                "params": [
+                  "C"
+                ]
+              },
+              "reducer": {
+                "type": "last",
+                "params": []
+              },
+              "type": "query"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "operation": "create",
+    "org_id": 1,
+    "folder_uid": "observability",
+    "rule_group": "Gatus",
+    "condition": "C",
+    "for": "2m",
+    "no_data_state": "OK",
+    "exec_err_state": "Alerting",
+    "is_paused": false,
+    "labels": {
+      "service": "gatus",
+      "source": "gatus",
+      "severity": "warning"
+    },
+    "notification_settings": {
+      "receiver": "OpsiMate - Northlake Alerts",
+      "group_by": [
+        "grafana_folder",
+        "alertname"
+      ],
+      "group_wait": "10s",
+      "group_interval": "30s",
+      "repeat_interval": "12h"
+    },
+    "rule_uid": "northlake-gatus-collector",
+    "title": "Gatus collector or monitor coverage missing",
+    "annotations": {
+      "summary": "Gatus collector or its migrated monitor coverage is missing",
+      "description": "The OCI1 Gatus scrape is down, missing, or exposes fewer than the 18 migrated Kuma monitor IDs. Inspect collector, Alloy and configuration coverage.",
+      "runbook_url": "https://status.cloud.northlake.dev/"
+    },
+    "data": [
+      {
+        "refId": "A",
+        "datasourceUid": "prometheus",
+        "relativeTimeRange": {
+          "from": 300,
+          "to": 0
+        },
+        "model": {
+          "refId": "A",
+          "expr": "(1 - up{job=\"northlake-gatus\"}) or absent(up{job=\"northlake-gatus\"}) or (count(gatus_results_endpoint_success{job=\"northlake-gatus\",kuma_id!=\"\"}) < bool 18)",
+          "instant": true,
+          "range": false,
+          "editorMode": "code",
+          "intervalMs": 1000,
+          "maxDataPoints": 43200
+        }
+      },
+      {
+        "refId": "B",
+        "datasourceUid": "__expr__",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        },
+        "model": {
+          "refId": "B",
+          "type": "reduce",
+          "expression": "A",
+          "reducer": "last",
+          "settings": {
+            "mode": "dropNN"
+          }
+        }
+      },
+      {
+        "refId": "C",
+        "datasourceUid": "__expr__",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        },
+        "model": {
+          "refId": "C",
+          "type": "threshold",
+          "expression": "B",
+          "conditions": [
+            {
+              "evaluator": {
+                "type": "gt",
+                "params": [
+                  0
+                ]
+              },
+              "operator": {
+                "type": "and"
+              },
+              "query": {
+                "params": [
+                  "C"
+                ]
+              },
+              "reducer": {
+                "type": "last",
+                "params": []
+              },
+              "type": "query"
+            }
+          ]
+        }
+      }
+    ]
+  }
+]

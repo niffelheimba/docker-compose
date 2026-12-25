@@ -1,0 +1,16 @@
+{
+  "name": "northlake-game-probe",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "gamedig": "5.3.3"
+  },
+  "overrides": {
+    "fast-xml-parser": "5.12.2"
+  }
+}

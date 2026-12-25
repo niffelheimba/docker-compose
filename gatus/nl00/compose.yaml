@@ -1,0 +1,36 @@
+name: gatus
+
+services:
+  gatus:
+    image: ghcr.io/twin/gatus:v5.38.0@sha256:085ed63da963728965d00a3c78aa6167e3bf135218485b893201758e079e8415
+    container_name: gatus
+    restart: unless-stopped
+    environment:
+      DISCORD_WEBHOOK_URL: ${DISCORD_WEBHOOK_URL:?Set the existing Kuma Discord webhook}
+    volumes:
+      - ./config:/config:ro
+      - ./data:/data
+    networks: [uptime-net, probe]
+    # Inherit the host's split DNS, as the actual Kuma container does.
+    # The old Git Kuma definition's explicit public fallbacks are stale.
+    depends_on: [game-probe]
+    # Validation and Alloy scraping only. No public host listener.
+    ports: ["127.0.0.1:18080:8080"]
+
+  game-probe:
+    build: ./game-probe
+    image: northlake/game-probe:1.0.0
+    restart: unless-stopped
+    environment:
+      GAME_HOST: "96.225.164.18"
+      GAME_PORT: "25565"
+    networks: [probe]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 192m
+
+networks:
+  uptime-net:
+    external: true
+  probe:

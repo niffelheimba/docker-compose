@@ -1,0 +1,4 @@
+.env
+data/
+console-data/
+game-probe/node_modules/

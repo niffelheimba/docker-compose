@@ -1,0 +1,28 @@
+# Kanidm-protected view of the same collector; PKCE remains enforced.
+services:
+  gatus-auth:
+    image: quay.io/oauth2-proxy/oauth2-proxy:v7.15.6@sha256:c3415e8660af553f5e18f5d90db050614c02493c0ac6260ac59442f6d9b12048
+    container_name: gatus-auth
+    restart: unless-stopped
+    environment:
+      OAUTH2_PROXY_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:?Set Kanidm gatus client secret}
+      OAUTH2_PROXY_COOKIE_SECRET: ${OAUTH2_PROXY_COOKIE_SECRET:?Set a random 32-byte base64 cookie secret}
+    command:
+      - --provider=oidc
+      - --oidc-issuer-url=https://idm.northlake.dev/oauth2/openid/gatus
+      - --client-id=gatus
+      - --redirect-url=https://status.cloud.northlake.dev/oauth2/callback
+      - --scope=openid profile email
+      - --code-challenge-method=S256
+      - --email-domain=*
+      - --upstream=http://gatus:8080
+      - --http-address=0.0.0.0:4180
+      - --reverse-proxy=true
+      - --trusted-proxy-ip=172.22.0.0/16
+      - --skip-provider-button=true
+      - --cookie-name=__Host-gatus_auth
+      - --cookie-secure=true
+      - --cookie-httponly=true
+      - --cookie-expire=8h
+    networks: [uptime-net]
+    ports: ["127.0.0.1:18081:4180"]

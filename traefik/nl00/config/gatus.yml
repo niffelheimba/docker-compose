@@ -1,0 +1,35 @@
+http:
+  routers:
+    gatus-old-host:
+      rule: Host(`gatus.cloud.northlake.dev`)
+      entryPoints: [websecure]
+      middlewares: [gatus-host-redirect]
+      service: noop@internal
+      tls:
+        certResolver: letsencrypt
+    gatus-metrics-deny:
+      rule: Host(`status.cloud.northlake.dev`) && PathPrefix(`/metrics`)
+      entryPoints: [websecure]
+      priority: 200
+      service: noop@internal
+      tls:
+        certResolver: letsencrypt
+    gatus-legacy-status:
+      rule: Host(`status.cloud.northlake.dev`) && (Path(`/status`) || Path(`/status/all`) || Path(`/status/all/`))
+      entryPoints: [websecure]
+      priority: 150
+      middlewares: [gatus-legacy-redirect]
+      service: status@file
+      tls:
+        certResolver: letsencrypt
+  middlewares:
+    gatus-host-redirect:
+      redirectRegex:
+        regex: '^https://gatus\.cloud\.northlake\.dev/(.*)$'
+        replacement: 'https://status.cloud.northlake.dev/${1}'
+        permanent: true
+    gatus-legacy-redirect:
+      redirectRegex:
+        regex: '^https://status\.cloud\.northlake\.dev/status(?:/all)?/?$'
+        replacement: https://status.cloud.northlake.dev/
+        permanent: true
