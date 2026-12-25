@@ -1,0 +1,116 @@
+{
+  "annotations": {
+    "__dashboardUid__": "northlake-service-health",
+    "__panelId__": "4",
+    "description": "Fresh Docker inspection reports this enrolled container stopped, missing, or unhealthy for 5 minutes. Inspect state/health in the evidence panel, then the named container. Recovery requires a fresh healthy inspection. Matching website outages inhibit notifications by target_host and service_id; diagnostics remain visible in Grafana.",
+    "runbook_url": "https://grafana.home.northlake.dev/d/northlake-service-health/service-health-and-alert-evidence?var-host={{ $labels.host }}&var-resource={{ $labels.resource }}&from=now-1h&to=now",
+    "summary": "{{ $labels.resource }} is stopped or unhealthy on {{ $labels.host }}"
+  },
+  "condition": "C",
+  "data": [
+    {
+      "datasourceUid": "loki",
+      "model": {
+        "datasource": {
+          "type": "loki",
+          "uid": "loki"
+        },
+        "expr": "max by(host,resource,target_host,service_id) (last_over_time({source=\"journal\"} |= `\"event\":\"northlake_service_health\"` | json check=\"check\",resource=\"resource\",value=\"value\" | check=\"container\" | label_format target_host=`{{ .host }}`,service_id=`{{ if or (eq .resource \"semaphore-semaphore-1\") (eq .resource \"semaphore-mysql-1\") }}semaphore{{ else }}{{ .resource }}{{ end }}` | unwrap value | __error__=\"\" [3m]))",
+        "instant": true,
+        "intervalMs": 1000,
+        "maxDataPoints": 43200,
+        "queryType": "instant",
+        "refId": "A"
+      },
+      "queryType": "instant",
+      "refId": "A",
+      "relativeTimeRange": {
+        "from": 900,
+        "to": 0
+      }
+    },
+    {
+      "datasourceUid": "__expr__",
+      "model": {
+        "datasource": {
+          "type": "__expr__",
+          "uid": "__expr__"
+        },
+        "expression": "A",
+        "intervalMs": 1000,
+        "maxDataPoints": 43200,
+        "reducer": "last",
+        "refId": "B",
+        "type": "reduce"
+      },
+      "queryType": "",
+      "refId": "B",
+      "relativeTimeRange": {
+        "from": 0,
+        "to": 0
+      }
+    },
+    {
+      "datasourceUid": "__expr__",
+      "model": {
+        "conditions": [
+          {
+            "evaluator": {
+              "params": [
+                0
+              ],
+              "type": "gt"
+            },
+            "operator": {
+              "type": "and"
+            },
+            "query": {
+              "params": [
+                "C"
+              ]
+            },
+            "reducer": {
+              "type": "last"
+            }
+          }
+        ],
+        "datasource": {
+          "type": "__expr__",
+          "uid": "__expr__"
+        },
+        "expression": "B",
+        "intervalMs": 1000,
+        "maxDataPoints": 43200,
+        "refId": "C",
+        "type": "threshold"
+      },
+      "queryType": "",
+      "refId": "C",
+      "relativeTimeRange": {
+        "from": 0,
+        "to": 0
+      }
+    }
+  ],
+  "execErrState": "Error",
+  "folderUID": "observability",
+  "for": "5m",
+  "id": 16,
+  "isPaused": false,
+  "keep_firing_for": "2m",
+  "labels": {
+    "service": "platform",
+    "severity": "critical",
+    "source": "health",
+    "alert_kind": "container_health"
+  },
+  "missingSeriesEvalsToResolve": 15,
+  "noDataState": "KeepLast",
+  "notification_settings": null,
+  "orgID": 1,
+  "record": null,
+  "ruleGroup": "Service Health",
+  "title": "Service - container stopped or unhealthy",
+  "uid": "svc-container",
+  "updated": "2026-12-02T20:49:44Z"
+}

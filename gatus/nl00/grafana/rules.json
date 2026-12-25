@@ -12,17 +12,8 @@
     "labels": {
       "service": "gatus",
       "source": "gatus",
-      "severity": "warning"
-    },
-    "notification_settings": {
-      "receiver": "OpsiMate - Northlake Alerts",
-      "group_by": [
-        "grafana_folder",
-        "alertname"
-      ],
-      "group_wait": "10s",
-      "group_interval": "30s",
-      "repeat_interval": "12h"
+      "severity": "warning",
+      "alert_kind": "availability"
     },
     "rule_uid": "northlake-gatus-endpoint",
     "title": "Gatus endpoint unavailable",
@@ -102,7 +93,8 @@
           ]
         }
       }
-    ]
+    ],
+    "keep_firing_for": "2m"
   },
   {
     "operation": "create",
@@ -118,16 +110,6 @@
       "service": "gatus",
       "source": "gatus",
       "severity": "warning"
-    },
-    "notification_settings": {
-      "receiver": "OpsiMate - Northlake Alerts",
-      "group_by": [
-        "grafana_folder",
-        "alertname"
-      ],
-      "group_wait": "10s",
-      "group_interval": "30s",
-      "repeat_interval": "12h"
     },
     "rule_uid": "northlake-gatus-collector",
     "title": "Gatus collector or monitor coverage missing",

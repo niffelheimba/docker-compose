@@ -40,6 +40,9 @@ flowchart TB
         homeUnverified["Parseable - deployment unverified"]
     end
 
+    cloudOps -. Gatus metrics .-> homeObserve
+    homeObserve -->|Correlated alerts| homeAlerts
+
     classDef inactive fill:#f3f4f6,stroke:#6b7280,stroke-dasharray:5 5,color:#111827
     class cloudStarter,homeUnverified inactive
 ```
@@ -76,7 +79,7 @@ Compose and deployment documentation; label unknown or planned placements.
 | Grafana, Loki and Prometheus stack | [observability/nl10/](observability/nl10/) (home Multi; private TLS receiver and host/VM dashboard) |
 | Native Alloy metrics | PVE1/PVE2, AMP, Fluxer, Stalwart, Jellyfin and OCI2; [deployment/coverage](observability/nl10/README.md); existing container Alloy extended on OCI1/Multi/ProxyAuth |
 | OpsiMate | [opsimate/nl10/](opsimate/nl10/) (home Multi; alerts.home.northlake.dev; persistent SQLite, read-only MCP over SSH) |
-| Gatus + GameDig/RDAP probe | [gatus/nl00/](gatus/nl00/) (active OCI1; public status.cloud.northlake.dev; optional Kanidm gate disabled) |
+| Gatus + GameDig/RDAP probe | [gatus/nl00/](gatus/nl00/) (active OCI1; public status.cloud.northlake.dev; Grafana routes correlated alerts to OpsiMate + Discord; optional Kanidm gate disabled) |
 | OpenBao, Semaphore, Vaultwarden | each application’s `nl00/` directory |
 | Parseable | `parseable/nl10/` (no verified current deployment) |
 | Shared error-page source | `traefik-error-pages/` |

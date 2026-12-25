@@ -1,5 +1,5 @@
 # All 18 Kuma monitors, queried from the original OCI1 location.
-# Discord mappings match Kuma; domain alerts use the original 21/14/7-day thresholds.
+# Notifications are centrally routed through Grafana to OpsiMate and Discord.
 metrics: true
 storage:
   type: sqlite
@@ -11,9 +11,6 @@ ui:
   title: Northlake Services
   description: Northlake cloud, home and game server status
   default-sort-by: group
-alerting:
-  discord:
-    webhook-url: ${DISCORD_WEBHOOK_URL}
 endpoints:
   - name: "Frigate"
     group: "Northlake 10"
@@ -26,6 +23,8 @@ endpoints:
       ignore-redirect: true
     extra-labels:
       kuma_id: "1"
+      target_host: nl10-vm-multi-01
+      service_id: frigate
       probe_site: nl00
       probe_host: nl00-vm-multi-01
     ui:
@@ -34,13 +33,6 @@ endpoints:
       - "[STATUS] >= 200"
       - "[STATUS] <= 302"
       - "[STATUS] != 300"
-    alerts:
-      - type: discord
-        enabled: true
-        failure-threshold: 3
-        success-threshold: 1
-        send-on-resolved: true
-        minimum-reminder-interval: 1800s
   - name: "Proxmox Node 1"
     group: "Northlake 10"
     url: "https://10.10.70.100:8006"
@@ -59,13 +51,6 @@ endpoints:
     conditions:
       - "[STATUS] >= 200"
       - "[STATUS] <= 299"
-    alerts:
-      - type: discord
-        enabled: true
-        failure-threshold: 3
-        success-threshold: 1
-        send-on-resolved: true
-        minimum-reminder-interval: 0s
   - name: "Proxmox Node 2"
     group: "Northlake 10"
     url: "https://10.10.70.200:8006"
@@ -84,13 +69,6 @@ endpoints:
     conditions:
       - "[STATUS] >= 200"
       - "[STATUS] <= 299"
-    alerts:
-      - type: discord
-        enabled: true
-        failure-threshold: 3
-        success-threshold: 1
-        send-on-resolved: true
-        minimum-reminder-interval: 0s
   - name: "KanIDM Cloud"
     group: "Northlake 00"
     url: "https://idm.northlake.dev/status"
@@ -102,6 +80,8 @@ endpoints:
       ignore-redirect: false
     extra-labels:
       kuma_id: "4"
+      target_host: nl00-vm-multi-01
+      service_id: kanidm
       probe_site: nl00
       probe_host: nl00-vm-multi-01
     ui:
@@ -109,13 +89,6 @@ endpoints:
     conditions:
       - "[STATUS] >= 200"
       - "[STATUS] <= 299"
-    alerts:
-      - type: discord
-        enabled: true
-        failure-threshold: 3
-        success-threshold: 1
-        send-on-resolved: true
-        minimum-reminder-interval: 0s
   - name: "Netbird Management"
     group: "Northlake 00"
     url: "https://netbird.northlake.dev"
@@ -134,13 +107,6 @@ endpoints:
     conditions:
       - "[STATUS] >= 200"
       - "[STATUS] <= 299"
-    alerts:
-      - type: discord
-        enabled: true
-        failure-threshold: 3
-        success-threshold: 1
-        send-on-resolved: true
-        minimum-reminder-interval: 0s
   - name: "Jellyfin"
     group: "Northlake 10"
     url: "https://stream.home.northlake.dev/health"
@@ -159,13 +125,6 @@ endpoints:
     conditions:
       - "[STATUS] >= 200"
       - "[STATUS] <= 299"
-    alerts:
-      - type: discord
-        enabled: true
-        failure-threshold: 1
-        success-threshold: 1
-        send-on-resolved: true
-        minimum-reminder-interval: 0s
   - name: "Arcane"
     group: "Northlake 00"
     url: "https://arcane.cloud.northlake.dev"
@@ -184,13 +143,6 @@ endpoints:
     conditions:
       - "[STATUS] >= 200"
       - "[STATUS] <= 299"
-    alerts:
-      - type: discord
-        enabled: true
-        failure-threshold: 1
-        success-threshold: 1
-        send-on-resolved: true
-        minimum-reminder-interval: 0s
   - name: "Vaultwarden"
     group: "Northlake 00"
     url: "https://vault.cloud.northlake.dev"
@@ -238,6 +190,8 @@ endpoints:
       ignore-redirect: false
     extra-labels:
       kuma_id: "10"
+      target_host: nl00-vm-multi-01
+      service_id: semaphore
       probe_site: nl00
       probe_host: nl00-vm-multi-01
     ui:
@@ -328,6 +282,8 @@ endpoints:
       ignore-redirect: false
     extra-labels:
       kuma_id: "15"
+      target_host: nl10-vm-multi-01
+      service_id: grafana
       probe_site: nl00
       probe_host: nl00-vm-multi-01
     ui:
@@ -400,12 +356,6 @@ endpoints:
       - "[BODY].remaining_hours > 504"
     ui:
       hide-url: true
-    alerts:
-      - type: discord
-        enabled: true
-        failure-threshold: 1
-        success-threshold: 1
-        send-on-resolved: true
   # Kuma's domain expiry notifications used 21/14/7-day thresholds.
   - name: northlake.dev domain expiry 14d
     group: Domain Registration
@@ -418,12 +368,6 @@ endpoints:
       - "[BODY].remaining_hours > 336"
     ui:
       hide-url: true
-    alerts:
-      - type: discord
-        enabled: true
-        failure-threshold: 1
-        success-threshold: 1
-        send-on-resolved: true
   # Kuma's domain expiry notifications used 21/14/7-day thresholds.
   - name: northlake.dev domain expiry 7d
     group: Domain Registration
@@ -436,9 +380,3 @@ endpoints:
       - "[BODY].remaining_hours > 168"
     ui:
       hide-url: true
-    alerts:
-      - type: discord
-        enabled: true
-        failure-threshold: 1
-        success-threshold: 1
-        send-on-resolved: true

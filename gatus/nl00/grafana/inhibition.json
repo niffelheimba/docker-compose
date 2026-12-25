@@ -1,0 +1,42 @@
+{
+  "apiVersion": "notifications.alerting.grafana.app/v1beta1",
+  "kind": "InhibitionRule",
+  "metadata": {
+    "name": "gatus-impact-inhibits-container"
+  },
+  "spec": {
+    "source_matchers": [
+      {
+        "label": "alert_kind",
+        "type": "=",
+        "value": "availability"
+      },
+      {
+        "label": "source",
+        "type": "=",
+        "value": "gatus"
+      },
+      {
+        "label": "service_id",
+        "type": "!=",
+        "value": ""
+      },
+      {
+        "label": "target_host",
+        "type": "!=",
+        "value": ""
+      }
+    ],
+    "target_matchers": [
+      {
+        "label": "alert_kind",
+        "type": "=",
+        "value": "container_health"
+      }
+    ],
+    "equal": [
+      "target_host",
+      "service_id"
+    ]
+  }
+}

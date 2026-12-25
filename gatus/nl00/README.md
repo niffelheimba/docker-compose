@@ -14,7 +14,7 @@ remains blocked at the ingress. The old `/status/all` path and temporary
 `gatus.cloud.northlake.dev` host redirect to the primary dashboard. Gatus has no
 configuration-editing UI; Git YAML remains the configuration source.
 
-Start the public deployment, with its private Discord `.env` populated:
+Start the public deployment:
 
 ```sh
 docker compose up -d --build
@@ -22,8 +22,9 @@ docker compose up -d --build
 
 The stack is manually managed/discovered by Arcane through its project directory
 and Compose labels. No automatic GitOps deployment was created. Kanidm client
-secrets, the existing Discord webhook and the cookie secret are host-local;
-never commit `.env`. SQLite history is persisted under `./data/gatus.db` and
+secrets and the cookie secret are host-local; never commit `.env`. The active
+Discord webhook is stored encrypted in Grafana's contact point, not in Gatus
+or Git. SQLite history is persisted under `./data/gatus.db` and
 survives container recreation. Monitoring inherited the live Kuma host's split
 DNS; the old Git Kuma definition's explicit DNS list differed from deployment.
 
@@ -58,22 +59,78 @@ remains open as of2026-12-24. The request to open-source the managed admin UI,
   or failed retrieval returns503. Native Gatus WHOIS returned an invalid
   duration for this domain during testing. Domain threshold notifications are
   consolidated by domain, rather than repeated for each URL on that domain.
-- Discord is enabled for original Kuma IDs1–7 only (Frigate, both Proxmox nodes,
-  Kanidm, NetBird, Jellyfin and Arcane). Failure thresholds are `maxretries + 1`,
-  recovery threshold1; Frigate keeps its30-minute reminder. Gatus intervals
-  include request duration differently from Kuma, so exact retry timing differs.
+- Direct Gatus Discord sends are disabled. All21 checks now use the centralized
+  notification flow below, replacing the original seven-monitor Discord subset.
+  Grafana requires2m of failure, then a30s notification grouping wait; check
+  scheduling, request duration and scrape/evaluation intervals add latency.
 - Alloy scrapes privately at `gatus:8080/metrics` and reuses its authenticated
   Prometheus remote_write. No metrics are exposed through public Traefik.
-- Grafana rules send endpoint failures and collector/coverage loss to the
-  existing **OpsiMate - Northlake Alerts** receiver. They bypass the inherited
-  Discord branch because the original Discord selections are handled by Gatus.
-  This adds centralized visibility for all21 checks without duplicate Discord
-  notifications. Coverage alerts require all18 original Kuma monitor IDs.
+- Grafana routes `source=gatus` to **OpsiMate - Northlake Alerts** and
+  **Discord - Gatus Status**. Grouping uses rule and endpoint key, with12h repeat
+  notifications and recovery delivery enabled. Coverage alerts require all18
+  original Kuma monitor IDs. Gatus rules have no direct receiver override.
   The old `svc-uptime-down` and `svc-uptime-stale` rules were deleted, with their
   original configurations saved in `grafana/retired-kuma-rules.json`. The shared
   journal-based service-health collector remains for other services; its Kuma
   flag and container input are disabled. Historical Kuma evidence is no longer
   the authoritative availability source.
+
+## Availability correlation
+
+```mermaid
+flowchart LR
+  G[Gatus checks on OCI1] --> A[Alloy / Prometheus at home]
+  A --> R[Grafana rules and same-service inhibition]
+  C[Container health through Loki] --> R
+  R --> O[OpsiMate incidents]
+  R --> D[Discord notifications]
+```
+
+`grafana/notification-policies.json` records the complete policy snapshot, including
+unchanged routes for other services. Merge deliberately if those routes evolve;
+do not blindly overwrite a newer live tree. Contact-point credentials are omitted.
+`grafana/inhibition.json` is the native Grafana13 inhibition resource.
+`grafana/container-rule.json` records the updated shared container rule; its prior
+configuration is retained alongside it for manual rollback. `rules.json` retains
+the MCP rule-create schema for the two Gatus rules.
+
+A firing Gatus availability alert suppresses container-health notifications only
+when both `target_host` and `service_id` match and neither source value is empty.
+The probe's `host` label identifies OCI1 and must never be used as the target host.
+Verified mappings are Frigate on home Multi, Kanidm on OCI1, Grafana on home Multi,
+and Semaphore on OCI1 (both `semaphore-semaphore-1` and `semaphore-mysql-1`). The
+container rule preserves original host/resource evidence and waits5m; endpoint
+alerts wait2m and hold firing for2m through recovery to reduce notification races.
+
+During a matching web outage the container alert remains visible in Grafana but
+its Discord/OpsiMate notification is inhibited. A container failure while the
+website remains healthy still notifies after5m. Unknown mappings, different
+services/hosts, and independent log/OOM/security alerts remain independent.
+Inhibition prevents notifications; it does not merge two existing OpsiMate
+incidents or guarantee causality. A late website failure after a container alert
+has already notified can still produce two incidents. OpsiMate deduplicates
+repeated updates with the same Grafana fingerprint, not arbitrary related alerts.
+
+Gatus is in OCI, while Prometheus, Grafana and OpsiMate are at home. A total home
+site/connectivity failure can therefore interrupt this central notification path.
+An independent external heartbeat is a recommended follow-up, not deployed here.
+The Grafana website check cannot reliably report Grafana's own complete outage
+through Grafana itself.
+
+To undo this routing change, restore the previous container rule, remove the
+inhibition resource, restore the prior policy tree and Gatus direct notifications
+from Git history/private backup. Private OCI1 backup:
+`/home/docker-secure/backups/gatus-alerts-20261225T035246Z`.
+Review other policy changes first; keep credentials out of source control.
+
+Validated2026-12-24: Discord test delivered successfully; a silent four-alert
+Grafana fixture showed only the same-host/same-service container target inhibited.
+Different-host and different-service targets remained active. Temporary rules and
+route were removed. All21 metrics/status checks remain present, and the three
+known outages arrived through the new OpsiMate route. Three superseded pre-label
+fingerprints were moved to the resolved archive after confirming their replacement
+incidents; the actual services remain unavailable. No production service was
+stopped to test correlation.
 
 ## Validation and limitations
 
