@@ -55,10 +55,11 @@ DNS; the old Git Kuma definition's explicit DNS list differed from deployment.
   Discord branch because the original Discord selections are handled by Gatus.
   This adds centralized visibility for all21 checks without duplicate Discord
   notifications. Coverage alerts require all18 original Kuma monitor IDs.
-  The old `svc-uptime-down` and `svc-uptime-stale` rules are paused, with their
+  The old `svc-uptime-down` and `svc-uptime-stale` rules were deleted, with their
   original configurations saved in `grafana/retired-kuma-rules.json`. The shared
-  journal-based service-health collector was not removed; its historical Kuma
-  evidence is no longer the authoritative availability source.
+  journal-based service-health collector remains for other services; its Kuma
+  flag and container input are disabled. Historical Kuma evidence is no longer
+  the authoritative availability source.
 
 ## Validation and limitations
 
@@ -70,7 +71,8 @@ The GameDig dependency remains5.3.3; the XML-parser override5.12.2 fixes the
 dependency audit findings without changing the Minecraft protocol implementation.
 
 Kuma's event/history database is not imported into Gatus: it remains intact in
-the stopped original project and private backup. Production Gatus starts fresh;
+the private backup. Its live project was removed at the user's request after
+validation. Production Gatus starts fresh;
 early trial history was separately archived after validation. Kuma grouping,
 monitor names and hidden URLs are preserved; application-specific themes,
 incident feeds and status-page asset URLs are not equivalent across products.
@@ -87,19 +89,25 @@ Kuma deployment.
 
 Private, mode-restricted backup directory on OCI1:
 `/home/docker-secure/backups/kuma-gatus-20261225T030435Z`.
-It contains a consistent, integrity-checked Kuma SQLite backup, supporting
-configuration/assets, pre-change Traefik/Alloy configuration and archived Gatus
-trial history. The original Kuma data directory and image remain in place.
+It contains a consistent, integrity-checked `kuma-final.db`, supporting
+configuration/assets, pre-change Traefik/Alloy configuration, the original shared
+health collector configuration and archived Gatus trial history. The complete
+retired project is in `kuma-retired-project.tgz`, read-verified with a SHA256
+sidecar. The live Kuma directory/data, container and image are removed. No Kuma
+volumes remain. The shared `uptime-net` is still required by Gatus and Traefik.
 
-To roll back, stop Gatus notifications first, restore the saved Traefik
-`dynamic_config.yml` to the host's dynamic directory and remove the migration's
-`gatus-auth.yml` routing file. Restore the original Kuma restart policy and start
-`uptime-kuma-uptime-kuma-1` (`docker update --restart=unless-stopped`, then
-`docker start`). Pause the two Grafana Gatus rules to avoid duplicate outage
-tracking, then resume `svc-uptime-down` and `svc-uptime-stale` using their saved
-configurations. Restore the saved Alloy config if removing Gatus entirely. Validate
-Kuma's `/status/all`, fresh heartbeats and notification mappings afterward.
-Do not restore the old database over the retained live data unless needed.
+To recover Kuma, first verify the archive checksum and inspect its members, then
+restore its `uptime-kuma/` directory beneath `/home/docker-secure/docker-compose`.
+The archived Compose requires the explicit `rollback` profile. Restore the final
+consistent SQLite snapshot as `data/kuma.db` while Kuma is stopped, excluding the
+archived WAL/SHM files when using that standalone snapshot. Review ownership for
+the rootless container and pin/pull a compatible Kuma 2 image before starting.
+Do not overwrite Gatus data. The original container/image are no longer cached.
 
-The Git Kuma definition has a `rollback` profile to prevent accidental default
-deployment; explicitly select that profile only for recovery. Recovery is manual.
+Before routing back, stop Gatus notifications, restore the saved Traefik
+`dynamic_config.yml` and remove the migration's `gatus-auth.yml` routing file.
+Pause the two Grafana Gatus rules, recreate the old Kuma rules from
+`grafana/retired-kuma-rules.json` and restore the original collector configuration
+only when Kuma is running again. Validate `/status/all`, fresh heartbeats and
+notification mappings. Git history retains the removed Kuma definition; no
+active Kuma deployment source remains. Recovery is manual.
