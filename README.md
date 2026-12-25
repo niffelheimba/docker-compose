@@ -33,6 +33,7 @@ flowchart TB
         homeObserve["Grafana + Loki + Prometheus / Alloy (Multi)<br/>Host/VM CPU, RAM, filesystem metrics<br/>CrowdSec engine + AppSec + TLS gateway<br/>CrowdSec observer + control helpers"]
         homeMetrics["Native metrics-only Alloy on PVE1/PVE2<br/>AMP / Fluxer / Stalwart / Jellyfin<br/>Live guest placement from both PVE endpoints"]
         homeAlerts["OpsiMate backend + worker + frontend + MCP<br/>Home Multi / alerts.home.northlake.dev"]
+        homeNorthlake["Northlake IAM dashboard + API-only broker<br/>Backups / frigate-archive (Frigate + read-only NAS/PVE feeds)<br/>React + shadcn deployed 2026-12-25<br/>PVE2 VM202 / 10.10.60.200"]
         homeMedia["Frigate - Internal-Multi<br/>Media stored on NAS"]
         homeChat["Fluxer + databases, queues, storage and LiveKit<br/>PVE1 VM302 / 10.10.50.148"]
         homeMail["Stalwart + Bulwark<br/>PVE1 VM303 / 10.10.50.91<br/>Mail blobs on TrueNAS S3; metadata local"]
@@ -62,6 +63,8 @@ Compose and deployment documentation; label unknown or planned placements.
 
 | Application | Variants |
 | --- | --- |
+| Northlake IAM + API-only broker | [northlake-portal](https://git.home.northlake.dev/nicholas/northlake-portal) (nl10 PVE2 VM202, 10.10.60.200; dashboard.home.northlake.dev; actual shadcn deployed 2026-12-25) |
+| Northlake Backups | [frigate-archive](https://git.home.northlake.dev/nicholas/frigate-archive) (same VM202; backups.home.northlake.dev; Frigate and read-only TrueNAS/PVE feeds; actual shadcn deployed 2026-12-25) |
 | Actual Budget | `actual-budget/nl10/{family,jacob,nicholas}/` |
 | Alloy | `alloy/nl00/`, `alloy/nl10/multi/`, `alloy/nl10/proxyauth/` |
 | Kanidm | `kanidm/nl00/`, `kanidm/nl10/` |
