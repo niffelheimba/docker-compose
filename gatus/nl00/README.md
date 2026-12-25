@@ -55,6 +55,10 @@ DNS; the old Git Kuma definition's explicit DNS list differed from deployment.
   Discord branch because the original Discord selections are handled by Gatus.
   This adds centralized visibility for all21 checks without duplicate Discord
   notifications. Coverage alerts require all18 original Kuma monitor IDs.
+  The old `svc-uptime-down` and `svc-uptime-stale` rules are paused, with their
+  original configurations saved in `grafana/retired-kuma-rules.json`. The shared
+  journal-based service-health collector was not removed; its historical Kuma
+  evidence is no longer the authoritative availability source.
 
 ## Validation and limitations
 
@@ -74,8 +78,10 @@ incident feeds and status-page asset URLs are not equivalent across products.
 At migration, PVE1, AMP and Minecraft were unavailable/retrying from OCI1;
 these are visible upstream failures, not omitted checks. PVE2 was intermittent
 in Kuma while Gatus could reach it. Offline Arcane agents/SSH on AMP, Fluxer and
-Stalwart prevented ruling out additional Kuma installations there; OCI2's saved
-Docker contexts were also unavailable. OCI1 was the only verified deployment.
+Stalwart prevented ruling out additional Kuma installations there. OCI2 was
+checked using its actual rootless socket `/run/user/1002/docker.sock`; it has
+NetBird and the Arcane agent, with no Kuma container. OCI1 was the only verified
+Kuma deployment.
 
 ## Backup and manual rollback
 
@@ -90,7 +96,8 @@ To roll back, stop Gatus notifications first, restore the saved Traefik
 `gatus-auth.yml` routing file. Restore the original Kuma restart policy and start
 `uptime-kuma-uptime-kuma-1` (`docker update --restart=unless-stopped`, then
 `docker start`). Pause the two Grafana Gatus rules to avoid duplicate outage
-tracking. Restore the saved Alloy config if removing Gatus entirely. Validate
+tracking, then resume `svc-uptime-down` and `svc-uptime-stale` using their saved
+configurations. Restore the saved Alloy config if removing Gatus entirely. Validate
 Kuma's `/status/all`, fresh heartbeats and notification mappings afterward.
 Do not restore the old database over the retained live data unless needed.
 

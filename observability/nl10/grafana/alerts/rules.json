@@ -2378,7 +2378,7 @@
     "execErrState": "Error",
     "folderUID": "observability",
     "for": "5m",
-    "isPaused": false,
+    "isPaused": true,
     "keep_firing_for": "2m",
     "labels": {
       "service": "uptime-kuma",
@@ -2490,7 +2490,7 @@
     "execErrState": "Error",
     "folderUID": "observability",
     "for": "5m",
-    "isPaused": false,
+    "isPaused": true,
     "keep_firing_for": "2m",
     "labels": {
       "service": "uptime-kuma",

@@ -1,0 +1,264 @@
+[
+  {
+    "uid": "svc-uptime-down",
+    "title": "Availability - Uptime Kuma monitor down",
+    "folder_uid": "observability",
+    "rule_group": "Service Health",
+    "condition": "C",
+    "no_data_state": "KeepLast",
+    "exec_err_state": "Error",
+    "for": "5m0s",
+    "annotations": {
+      "__dashboardUid__": "northlake-service-health",
+      "__panelId__": "4",
+      "description": "Monitor {{ $labels.resource }} has reported down for 5 minutes. Inspect its named protocol/endpoint and expected availability. Failed game queries do not prove the server process stopped. Paused/maintenance monitors do not trigger. Recovery requires fresh up/maintenance status.",
+      "runbook_url": "https://grafana.home.northlake.dev/d/northlake-service-health/service-health-and-alert-evidence?var-host={{ $labels.host }}&var-resource={{ $labels.resource }}&from=now-1h&to=now",
+      "summary": "{{ $labels.monitor_name }} is failing availability checks"
+    },
+    "labels": {
+      "service": "uptime-kuma",
+      "severity": "warning",
+      "source": "health"
+    },
+    "is_paused": false,
+    "data": [
+      {
+        "datasourceUid": "loki",
+        "model": {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "max by(host,resource,monitor_name) (last_over_time({source=\"journal\"} |= `\"event\":\"northlake_service_health\"` | json check=\"check\",resource=\"resource\",value=\"value\",monitor_name=\"monitor\" | check=\"uptime_monitor\" | unwrap value | __error__=\"\" [3m]))",
+          "instant": true,
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "queryType": "instant",
+          "refId": "A"
+        },
+        "queryType": "instant",
+        "refId": "A",
+        "relativeTimeRange": {
+          "from": 900
+        }
+      },
+      {
+        "datasourceUid": "__expr__",
+        "model": {
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "A",
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "reducer": "last",
+          "refId": "B",
+          "type": "reduce"
+        },
+        "refId": "B",
+        "relativeTimeRange": {}
+      },
+      {
+        "datasourceUid": "__expr__",
+        "model": {
+          "conditions": [
+            {
+              "evaluator": {
+                "params": [
+                  0
+                ],
+                "type": "gt"
+              },
+              "operator": {
+                "type": "and"
+              },
+              "query": {
+                "params": [
+                  "C"
+                ]
+              },
+              "reducer": {
+                "type": "last"
+              }
+            }
+          ],
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "B",
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "refId": "C",
+          "type": "threshold"
+        },
+        "refId": "C",
+        "relativeTimeRange": {}
+      }
+    ],
+    "keep_firing_for": "2m0s",
+    "missing_series_evals_to_resolve": 15,
+    "state": "firing",
+    "health": "ok",
+    "type": "alerting",
+    "last_evaluation": "2026-12-25T03:28:40Z",
+    "alerts": [
+      {
+        "labels": {
+          "__alert_rule_namespace_uid__": "observability",
+          "__alert_rule_uid__": "svc-uptime-down",
+          "alertname": "Availability - Uptime Kuma monitor down",
+          "grafana_folder": "Observability",
+          "host": "nl00-vm-multi-01",
+          "monitor_name": "Proxmox Node 1",
+          "resource": "2",
+          "service": "uptime-kuma",
+          "severity": "warning",
+          "source": "health"
+        },
+        "annotations": {
+          "__dashboardUid__": "northlake-service-health",
+          "__panelId__": "4",
+          "description": "Monitor 2 has reported down for 5 minutes. Inspect its named protocol/endpoint and expected availability. Failed game queries do not prove the server process stopped. Paused/maintenance monitors do not trigger. Recovery requires fresh up/maintenance status.",
+          "runbook_url": "https://grafana.home.northlake.dev/d/northlake-service-health/service-health-and-alert-evidence?var-host=nl00-vm-multi-01&var-resource=2&from=now-1h&to=now",
+          "summary": "Proxmox Node 1 is failing availability checks"
+        },
+        "state": "Alerting",
+        "activeAt": "2026-12-24T05:38:40Z",
+        "value": "1e+00"
+      }
+    ]
+  },
+  {
+    "uid": "svc-uptime-stale",
+    "title": "Availability - monitor stopped reporting",
+    "folder_uid": "observability",
+    "rule_group": "Service Health",
+    "condition": "C",
+    "no_data_state": "KeepLast",
+    "exec_err_state": "Error",
+    "for": "5m0s",
+    "annotations": {
+      "__dashboardUid__": "northlake-service-health",
+      "__panelId__": "4",
+      "description": "Heartbeat age exceeds five configured intervals (minimum 10 minutes), held 5 minutes. Check the monitor worker and database. This reports unknown availability, not a confirmed outage.",
+      "runbook_url": "https://grafana.home.northlake.dev/d/northlake-service-health/service-health-and-alert-evidence?var-host={{ $labels.host }}&var-resource={{ $labels.resource }}&from=now-1h&to=now",
+      "summary": "{{ $labels.monitor_name }} has stale availability results"
+    },
+    "labels": {
+      "service": "uptime-kuma",
+      "severity": "warning",
+      "source": "health"
+    },
+    "is_paused": false,
+    "data": [
+      {
+        "datasourceUid": "loki",
+        "model": {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "max by(host,resource,monitor_name) (last_over_time({source=\"journal\"} |= `\"event\":\"northlake_service_health\"` | json check=\"check\",resource=\"resource\",value=\"value\",monitor_name=\"monitor\" | check=\"uptime_stale\" | unwrap value | __error__=\"\" [3m]))",
+          "instant": true,
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "queryType": "instant",
+          "refId": "A"
+        },
+        "queryType": "instant",
+        "refId": "A",
+        "relativeTimeRange": {
+          "from": 900
+        }
+      },
+      {
+        "datasourceUid": "__expr__",
+        "model": {
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "A",
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "reducer": "last",
+          "refId": "B",
+          "type": "reduce"
+        },
+        "refId": "B",
+        "relativeTimeRange": {}
+      },
+      {
+        "datasourceUid": "__expr__",
+        "model": {
+          "conditions": [
+            {
+              "evaluator": {
+                "params": [
+                  1
+                ],
+                "type": "gt"
+              },
+              "operator": {
+                "type": "and"
+              },
+              "query": {
+                "params": [
+                  "C"
+                ]
+              },
+              "reducer": {
+                "type": "last"
+              }
+            }
+          ],
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "B",
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "refId": "C",
+          "type": "threshold"
+        },
+        "refId": "C",
+        "relativeTimeRange": {}
+      }
+    ],
+    "keep_firing_for": "2m0s",
+    "missing_series_evals_to_resolve": 15,
+    "state": "normal",
+    "health": "ok",
+    "type": "alerting",
+    "last_evaluation": "2026-12-25T03:28:40Z",
+    "alerts": [
+      {
+        "labels": {
+          "__alert_rule_namespace_uid__": "observability",
+          "__alert_rule_uid__": "svc-uptime-stale",
+          "alertname": "Availability - monitor stopped reporting",
+          "grafana_folder": "Observability",
+          "host": "nl00-vm-multi-01",
+          "monitor_name": "AMP",
+          "resource": "12",
+          "service": "uptime-kuma",
+          "severity": "warning",
+          "source": "health"
+        },
+        "annotations": {
+          "__dashboardUid__": "northlake-service-health",
+          "__panelId__": "4",
+          "description": "Heartbeat age exceeds five configured intervals (minimum 10 minutes), held 5 minutes. Check the monitor worker and database. This reports unknown availability, not a confirmed outage.",
+          "runbook_url": "https://grafana.home.northlake.dev/d/northlake-service-health/service-health-and-alert-evidence?var-host=nl00-vm-multi-01&var-resource=12&from=now-1h&to=now",
+          "summary": "AMP has stale availability results"
+        },
+        "state": "Normal",
+        "activeAt": "2026-12-02T20:47:40Z",
+        "value": ""
+      }
+    ]
+  }
+]
