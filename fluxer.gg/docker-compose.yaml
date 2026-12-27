@@ -844,7 +844,7 @@ services:
 
   admin:
     <<: *fluxer-service
-    image: ghcr.io/fluxerapp/fluxer-admin:2026.1225.195902@sha256:a943192db0f0c6630a1579094345b9b24a94a8e58c31e953b19d49bca7e5f62b
+    image: ghcr.io/fluxerapp/fluxer-admin:2026.1227.231326@sha256:f08012172ed205caad9b557c682a955eb6a15d7ba3118b5c4549bbf0b2cf44e3
     deploy:
       resources:
         limits:
