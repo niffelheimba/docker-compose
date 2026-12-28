@@ -73,7 +73,7 @@ services:
 
   traefik-manager-agent:
     # Upstream currently publishes the ARM64-compatible Docker image as latest.
-    image: ghcr.io/chr0nzz/traefik-manager-agent:1.17.2@sha256:98256d422aa4598016c14ddf5bee0471f6e9ac68f59a52d272dac85d0cf456b8
+    image: ghcr.io/chr0nzz/traefik-manager-agent:1.17.3@sha256:928d7f0ba60c797833e75ab93e0b60ffca3993458ea9a9c917dd70278f6d771f
     container_name: traefik-manager-agent
     restart: unless-stopped
     environment:
