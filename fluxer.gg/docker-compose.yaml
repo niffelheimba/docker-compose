@@ -457,7 +457,7 @@ services:
 
   api:
     <<: *fluxer-service
-    image: ghcr.io/fluxerapp/fluxer-api:2026.1228.12054@sha256:855917f05146b97b8cf968c606c458b7b60800c6a200d4be9781a15824d0bb4c
+    image: ghcr.io/fluxerapp/fluxer-api:2026.1228.174014@sha256:166366a2ee30787f7ffd47c5217b28d23e427e0ec773eb17f70c01ac41324d1f
     deploy:
       resources:
         limits:
@@ -491,7 +491,7 @@ services:
 
   worker:
     <<: *fluxer-service
-    image: ghcr.io/fluxerapp/fluxer-api:2026.1228.12054@sha256:855917f05146b97b8cf968c606c458b7b60800c6a200d4be9781a15824d0bb4c
+    image: ghcr.io/fluxerapp/fluxer-api:2026.1228.174014@sha256:166366a2ee30787f7ffd47c5217b28d23e427e0ec773eb17f70c01ac41324d1f
     deploy:
       resources:
         limits:
