@@ -561,7 +561,7 @@ services:
 
   media-proxy:
     <<: *fluxer-service
-    image: ghcr.io/fluxerapp/fluxer-media-proxy:2026.1223.185128@sha256:5fda3d77c6992daeb40ab802cf393a437750e5b5cc02809a808de78754381702
+    image: ghcr.io/fluxerapp/fluxer-media-proxy:2026.1228.152340@sha256:a8cf5a041b5777323b7356489dd620b6cc5e400f07a2cb63f0d932160173775f
     deploy:
       resources:
         limits:
@@ -604,7 +604,7 @@ services:
 
   push:
     <<: *fluxer-service
-    image: ghcr.io/fluxerapp/fluxer-push:2026.1225.195902@sha256:948d5de4f96b786381ecaaa4653d322916cbfae8917f80b26748aa8f8d17adf9
+    image: ghcr.io/fluxerapp/fluxer-push:2026.1228.160145@sha256:d8c0b97bd685c80d32134eadceeaeea3ce15b488a5af05dba185ad43d07fa691
     deploy:
       resources:
         limits:
@@ -812,7 +812,7 @@ services:
 
   unfurl:
     <<: *fluxer-service
-    image: ghcr.io/fluxerapp/fluxer-unfurl:2026.1223.175324@sha256:f1a73b03d0f0c07552d7984546a9fd77a78bb984e2d12092fd2c4d319b250c1f
+    image: ghcr.io/fluxerapp/fluxer-unfurl:2026.1228.152342@sha256:5deadabd513d5ba43cef193accfcba9f82e62fce25069eab80fdd8b229cd75d0
     deploy:
       resources:
         limits:
@@ -827,7 +827,7 @@ services:
 
   unfurl-shard:
     <<: *fluxer-service
-    image: ghcr.io/fluxerapp/fluxer-unfurl:2026.1223.175324@sha256:f1a73b03d0f0c07552d7984546a9fd77a78bb984e2d12092fd2c4d319b250c1f
+    image: ghcr.io/fluxerapp/fluxer-unfurl:2026.1228.152342@sha256:5deadabd513d5ba43cef193accfcba9f82e62fce25069eab80fdd8b229cd75d0
     deploy:
       resources:
         limits:
