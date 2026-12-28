@@ -1,7 +1,7 @@
 name: opsimate
 
 x-server: &server
-  image: opsimate/backend:0.1.11@sha256:4c34ee63f73c0f90b6a12a7939bda8165f3705aecd49fe2ec78600b2ee896fe2
+  image: opsimate/backend:0.1.12@sha256:c5d0591466bf0156d1807d436dc0dc26eefa4c95b5bd47a9b715a1fdc97a6f7a
   restart: unless-stopped
   environment:
     NODE_ENV: production
@@ -36,7 +36,7 @@ services:
     depends_on:
       backend: {condition: service_healthy}
   frontend:
-    image: opsimate/frontend:0.1.11@sha256:83f9313498635ea2c68506cc8d545a59f13e37ce7b9bbb87bb793d24f10134a7
+    image: opsimate/frontend:0.1.12@sha256:842da28a94a3b611b33fcb645aaf828ea8126648a71d6d448ff8af2ca30900d7
     restart: unless-stopped
     environment:
       API_URL: http://backend:3001
@@ -48,7 +48,7 @@ services:
     depends_on:
       backend: {condition: service_healthy}
   mcp:
-    image: opsimate/mcp:0.1.11@sha256:7320f84c2fe578453a82905269ff167dcf08e5ae4f34a71f64e41e1a557dee65
+    image: opsimate/mcp:0.1.12@sha256:45c9e4babc461d1cf43b479b53c18973f5d2226724525ba6da6b478c2acaa4aa
     restart: unless-stopped
     environment:
       OPSIMATE_URL: http://backend:3001
