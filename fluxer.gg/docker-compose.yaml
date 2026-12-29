@@ -812,7 +812,7 @@ services:
 
   unfurl:
     <<: *fluxer-service
-    image: ghcr.io/fluxerapp/fluxer-unfurl:2026.1229.25729@sha256:26e7f7afd3e2784bc53789d94516fd59e0b8d82275cbe77a12506109ceb85527
+    image: ghcr.io/fluxerapp/fluxer-unfurl:2026.1229.65702@sha256:721a75cf85abf0bd00f44ed1bcd41bfecc3656a86cb3ff08223966da8daf79cb
     deploy:
       resources:
         limits:
@@ -827,7 +827,7 @@ services:
 
   unfurl-shard:
     <<: *fluxer-service
-    image: ghcr.io/fluxerapp/fluxer-unfurl:2026.1229.25729@sha256:26e7f7afd3e2784bc53789d94516fd59e0b8d82275cbe77a12506109ceb85527
+    image: ghcr.io/fluxerapp/fluxer-unfurl:2026.1229.65702@sha256:721a75cf85abf0bd00f44ed1bcd41bfecc3656a86cb3ff08223966da8daf79cb
     deploy:
       resources:
         limits:
