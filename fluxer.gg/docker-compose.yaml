@@ -521,7 +521,7 @@ services:
 
   gateway:
     <<: *fluxer-service
-    image: ghcr.io/fluxerapp/fluxer-gateway:2026.1228.223905@sha256:93fb3cab802726ffe1334e8a0067b3c21d92481430f3370301fbefe0040d3ea8
+    image: ghcr.io/fluxerapp/fluxer-gateway:2026.1229.10022@sha256:4cd0ee3430f23775fb5b3363a445c9483aa01ab64936a98bf62e17f931e01d5c
     deploy:
       resources:
         limits:
