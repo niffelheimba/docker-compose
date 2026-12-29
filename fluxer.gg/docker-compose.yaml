@@ -457,7 +457,7 @@ services:
 
   api:
     <<: *fluxer-service
-    image: ghcr.io/fluxerapp/fluxer-api:2026.1228.223919@sha256:12bd93c6cd13568ff6a72b7ffa4d1bdfe533f22eec2f04f3c424a58d1ac8fff7
+    image: ghcr.io/fluxerapp/fluxer-api:2026.1229.42352@sha256:e4b1154367b3a594fc760ce9d942f6e495a7e946f9492f59a562410de86fcd91
     deploy:
       resources:
         limits:
@@ -491,7 +491,7 @@ services:
 
   worker:
     <<: *fluxer-service
-    image: ghcr.io/fluxerapp/fluxer-api:2026.1228.223919@sha256:12bd93c6cd13568ff6a72b7ffa4d1bdfe533f22eec2f04f3c424a58d1ac8fff7
+    image: ghcr.io/fluxerapp/fluxer-api:2026.1229.42352@sha256:e4b1154367b3a594fc760ce9d942f6e495a7e946f9492f59a562410de86fcd91
     deploy:
       resources:
         limits:
@@ -561,7 +561,7 @@ services:
 
   media-proxy:
     <<: *fluxer-service
-    image: ghcr.io/fluxerapp/fluxer-media-proxy:2026.1228.152340@sha256:a8cf5a041b5777323b7356489dd620b6cc5e400f07a2cb63f0d932160173775f
+    image: ghcr.io/fluxerapp/fluxer-media-proxy:2026.1229.42244@sha256:c6a996efd10121f6e08495e0ad1d6d8960dd4d31a171bce47eac9966904f5380
     deploy:
       resources:
         limits:
@@ -779,7 +779,7 @@ services:
 
   messages:
     <<: *fluxer-service
-    image: ghcr.io/fluxerapp/fluxer-messages:2026.1213.45714@sha256:4c3dcc2e1c6f3a8573bed2cde8edc8c08f599b80ac386e671912f84d9f08e068
+    image: ghcr.io/fluxerapp/fluxer-messages:2026.1229.42238@sha256:201af39ca1c062e42a8d298ac985528ebbabc2af7e4b03ce0423ffa23ef8c38f
     deploy:
       resources:
         limits:
@@ -794,7 +794,7 @@ services:
 
   messages-shard:
     <<: *fluxer-service
-    image: ghcr.io/fluxerapp/fluxer-messages:2026.1213.45714@sha256:4c3dcc2e1c6f3a8573bed2cde8edc8c08f599b80ac386e671912f84d9f08e068
+    image: ghcr.io/fluxerapp/fluxer-messages:2026.1229.42238@sha256:201af39ca1c062e42a8d298ac985528ebbabc2af7e4b03ce0423ffa23ef8c38f
     deploy:
       resources:
         limits:
