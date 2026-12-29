@@ -2,7 +2,7 @@ name: renovate
 
 services:
   renovate:
-    image: ghcr.io/renovatebot/renovate:45.57.1@sha256:62e94f94adb5da44d526d6487b986ce69d68965ecfac09b38cd9525fad1819ff
+    image: ghcr.io/renovatebot/renovate:45.57.2@sha256:87409e7131f834be229fcb442141858616b2360a79977538984d1e7aba48068e
     container_name: renovate
     init: true
     restart: unless-stopped
