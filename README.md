@@ -69,7 +69,7 @@ Compose and deployment documentation; label unknown or planned placements.
 | Actual Budget | `actual-budget/nl10/{family,jacob,nicholas}/` |
 | Alloy | `alloy/nl00/`, `alloy/nl10/multi/`, `alloy/nl10/proxyauth/` |
 | Kanidm | `kanidm/nl00/`, `kanidm/nl10/` |
-| PIV SSH issuer (pilot, nl10) | PVE2 VM201 ProxyAuth · standalone systemd unit, private mTLS port 9447. Service enabled, TLS verified, SSH acceptance pending. Source: openbao-gui/ssh-issuer. Kanidm eligibility + OpenBao user CA. OCI1 / OCI2 are the only staged trusting pilots. |
+| PIV SSH issuer (pilot, nl10) | PVE2 VM201 ProxyAuth · standalone systemd unit, private mTLS port 9447. Service enabled, TLS verified, certificate logins verified on both pilots, automatic renewal under test. Source: openbao-gui/ssh-issuer. Kanidm eligibility + OpenBao user CA. OCI1 / OCI2 are the only staged trusting pilots. |
 | NetBird | [netbird/nl00/](netbird/nl00/) (OCI2; existing control plane and dashboard) |
 | Traefik | `traefik/nl00/`, `traefik/nl10/` |
 | VaulTLS | `vaultls/nl10/` (Ubuntu Internal; mtls.home.northlake.dev) |
