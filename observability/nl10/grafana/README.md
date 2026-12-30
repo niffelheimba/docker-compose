@@ -1,3 +1,6 @@
+Current alert message maintenance: [annotation clarity patches](annotation-fixes/README.md)
+preserve rule conditions and identities while making missing context explicit.
+
 # Resource metrics — 2026-12-23
 
 Prometheus and the provisioned [Host & VM Resources dashboard](https://grafana.home.northlake.dev/d/northlake-host-resources)

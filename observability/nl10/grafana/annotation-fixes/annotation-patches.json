@@ -1,0 +1,639 @@
+{
+  "schema_version": 1,
+  "patches": [
+    {
+      "uid": "bfwvsu495fr40d",
+      "title": "Docker container ongoing errors",
+      "fixed_labels": {},
+      "expected_annotations": {
+        "__dashboardUid__": "docker-host-logs",
+        "__panelId__": "7",
+        "description": "{{ printf \"%.0f\" $values.B.Value }} error-severity records in 5 minutes, with 5+ held for 5 minutes. JSON info/debug/warning access records are excluded by their actual level; words such as error-pages in successful requests do not count. Inspect original messages and current service health. Dedicated checks cover cameras, mirrors, jobs, dependency updates and availability. A cleared log window is not proof of application recovery.",
+        "runbook_url": "/d/docker-host-logs/docker-and-host-logs?var-host={{ $labels.host }}&var-project={{ $labels.compose_project }}&var-container={{ $labels.container }}&from=now-1h&to=now",
+        "summary": "Repeated errors in {{ $labels.container }} on {{ $labels.host }}"
+      },
+      "annotations": {
+        "__dashboardUid__": "docker-host-logs",
+        "__panelId__": "7",
+        "description": "{{ $display := \"unavailable\" }}{{ range $ref, $number := $values }}{{ if eq $ref \"B\" }}{{ $display = printf \"%.0f\" $number.Value }}{{ end }}{{ end }}{{ $display }} error-severity records in 5 minutes, with 5+ held for 5 minutes. JSON info/debug/warning access records are excluded by their actual level; words such as error-pages in successful requests do not count. Inspect original messages and current service health. Dedicated checks cover cameras, mirrors, jobs, dependency updates and availability. A cleared log window is not proof of application recovery.",
+        "runbook_url": "/d/docker-host-logs/docker-and-host-logs?var-host={{ or (index $labels \"host\") \"All\" }}&var-project={{ or (index $labels \"compose_project\") \"All\" }}&var-container={{ or (index $labels \"container\") \"All\" }}&from=now-1h&to=now",
+        "summary": "Repeated errors in {{ or (index $labels \"container\") \"container unavailable\" }} on {{ or (index $labels \"host\") \"host unavailable\" }}"
+      }
+    },
+    {
+      "uid": "bfwvsvcw5m3gge",
+      "title": "Docker container critical log pattern",
+      "fixed_labels": {},
+      "expected_annotations": {
+        "__dashboardUid__": "docker-host-logs",
+        "__panelId__": "7",
+        "description": "{{ printf \"%.0f\" $values.B.Value }} critical-pattern lines in the last 5 minutes. {{ $labels.reason }}. Reported host (Loki label): {{ $labels.host }}. Project: {{ $labels.compose_project }}. Container: {{ $labels.container }}. Inspect logs and process health; a log pattern alone does not prove the container is down.",
+        "runbook_url": "/d/docker-host-logs/docker-and-host-logs?var-host={{ $labels.host }}&var-project={{ $labels.compose_project }}&var-container={{ $labels.container }}&from=now-1h&to=now",
+        "summary": "Critical log pattern in {{ $labels.container }} / {{ $labels.component }} (reported host: {{ $labels.host }})"
+      },
+      "annotations": {
+        "__dashboardUid__": "docker-host-logs",
+        "__panelId__": "7",
+        "description": "{{ $display := \"unavailable\" }}{{ range $ref, $number := $values }}{{ if eq $ref \"B\" }}{{ $display = printf \"%.0f\" $number.Value }}{{ end }}{{ end }}{{ $display }} critical-pattern lines in the last 5 minutes. {{ or (index $labels \"reason\") \"reason unavailable\" }}. Reported host (Loki label): {{ or (index $labels \"host\") \"host unavailable\" }}. Project: {{ or (index $labels \"compose_project\") \"project unavailable\" }}. Container: {{ or (index $labels \"container\") \"container unavailable\" }}. Inspect logs and process health; a log pattern alone does not prove the container is down.",
+        "runbook_url": "/d/docker-host-logs/docker-and-host-logs?var-host={{ or (index $labels \"host\") \"All\" }}&var-project={{ or (index $labels \"compose_project\") \"All\" }}&var-container={{ or (index $labels \"container\") \"All\" }}&from=now-1h&to=now",
+        "summary": "Critical log pattern in {{ or (index $labels \"container\") \"container unavailable\" }} / {{ or (index $labels \"component\") \"component unavailable\" }} (reported host: {{ or (index $labels \"host\") \"host unavailable\" }})"
+      }
+    },
+    {
+      "uid": "kanidm-critical-errors",
+      "title": "Kanidm - fatal or replication integrity error",
+      "fixed_labels": {},
+      "expected_annotations": {
+        "__dashboardUid__": "northlake-service-health",
+        "__panelId__": "4",
+        "description": "{{ printf \"%.0f\" $values.B.Value }} fatal, memory-exhaustion, replication patch-level or apply-failure records in 5 minutes. Inspect exact messages and peer versions immediately. Single idle-request timeouts and denied logins do not match. Resolution means no new matching record; confirm positive health/replication separately.",
+        "runbook_url": "https://grafana.home.northlake.dev/d/northlake-service-health/service-health-and-alert-evidence?var-host={{ $labels.host }}&var-resource={{ $labels.resource }}&from=now-1h&to=now",
+        "summary": "Kanidm fatal/integrity error in {{ $labels.resource }}"
+      },
+      "annotations": {
+        "__dashboardUid__": "northlake-service-health",
+        "__panelId__": "4",
+        "description": "{{ $display := \"unavailable\" }}{{ range $ref, $number := $values }}{{ if eq $ref \"B\" }}{{ $display = printf \"%.0f\" $number.Value }}{{ end }}{{ end }}{{ $display }} fatal, memory-exhaustion, replication patch-level or apply-failure records in 5 minutes. Inspect exact messages and peer versions immediately. Single idle-request timeouts and denied logins do not match. Resolution means no new matching record; confirm positive health/replication separately.",
+        "runbook_url": "https://grafana.home.northlake.dev/d/northlake-service-health/service-health-and-alert-evidence?var-host={{ or (index $labels \"host\") \"All\" }}&var-resource={{ or (index $labels \"resource\") \"All\" }}&from=now-1h&to=now",
+        "summary": "Kanidm fatal/integrity error in {{ or (index $labels \"resource\") \"resource unavailable\" }}"
+      }
+    },
+    {
+      "uid": "northlake-gatus-endpoint",
+      "title": "Gatus endpoint unavailable",
+      "fixed_labels": {},
+      "expected_annotations": {
+        "description": "Gatus reports a failing HTTP or GameDig check in {{ $labels.group }}. Original Kuma monitor ID: {{ $labels.kuma_id }}. Check status details before changing the monitored service.",
+        "runbook_url": "https://status.cloud.northlake.dev/",
+        "summary": "{{ $labels.name }} is unavailable from OCI1"
+      },
+      "annotations": {
+        "description": "Gatus reports a failing HTTP or GameDig check in {{ or (index $labels \"group\") \"group unavailable\" }}. Original Kuma monitor ID: {{ or (index $labels \"kuma_id\") \"monitor ID unavailable\" }}. Check status details before changing the monitored service.",
+        "runbook_url": "https://status.cloud.northlake.dev/",
+        "summary": "{{ or (index $labels \"name\") \"endpoint name unavailable\" }} is unavailable from OCI1"
+      }
+    },
+    {
+      "uid": "sec-auth-failures",
+      "title": "Security - authentication failure burst",
+      "fixed_labels": {},
+      "expected_annotations": {
+        "__dashboardUid__": "homelab-security",
+        "__panelId__": "8",
+        "description": "At least 10 authentication failure matches in 5 minutes on {{ $labels.host }}. Review usernames and source addresses. SSH/PAM ingestion still requires a normal-login validation.",
+        "runbook_url": "https://grafana.home.northlake.dev/d/homelab-security/homelab-security?from=now-1h&to=now",
+        "summary": "Security - authentication failure burst on {{ $labels.host }}"
+      },
+      "annotations": {
+        "__dashboardUid__": "homelab-security",
+        "__panelId__": "8",
+        "description": "At least 10 authentication failure matches in 5 minutes on {{ or (index $labels \"host\") \"host unavailable\" }}. Review usernames and source addresses. SSH/PAM ingestion still requires a normal-login validation.",
+        "runbook_url": "https://grafana.home.northlake.dev/d/homelab-security/homelab-security?from=now-1h&to=now",
+        "summary": "Security - authentication failure burst on {{ or (index $labels \"host\") \"host unavailable\" }}"
+      }
+    },
+    {
+      "uid": "sec-root-ssh",
+      "title": "Security - root SSH login",
+      "fixed_labels": {},
+      "expected_annotations": {
+        "__dashboardUid__": "homelab-security",
+        "__panelId__": "7",
+        "description": "Successful SSH authentication explicitly naming root matched on {{ $labels.host }}. Inspect the original Accepted ... for root log. A service-account login or a cron root session does not match this rule. Warning requests review: root authentication alone does not establish an unauthorized login or compromise.",
+        "runbook_url": "https://grafana.home.northlake.dev/d/homelab-security/homelab-security?from=now-1h&to=now",
+        "summary": "Security - root SSH login on {{ $labels.host }}"
+      },
+      "annotations": {
+        "__dashboardUid__": "homelab-security",
+        "__panelId__": "7",
+        "description": "Successful SSH authentication explicitly naming root matched on {{ or (index $labels \"host\") \"host unavailable\" }}. Inspect the original Accepted ... for root log. A service-account login or a cron root session does not match this rule. Warning requests review: root authentication alone does not establish an unauthorized login or compromise.",
+        "runbook_url": "https://grafana.home.northlake.dev/d/homelab-security/homelab-security?from=now-1h&to=now",
+        "summary": "Security - root SSH login on {{ or (index $labels \"host\") \"host unavailable\" }}"
+      }
+    },
+    {
+      "uid": "sec-account-change",
+      "title": "Security - account or group change",
+      "fixed_labels": {},
+      "expected_annotations": {
+        "__dashboardUid__": "homelab-security",
+        "__panelId__": "10",
+        "description": "Account/group-management messages matched on {{ $labels.host }}. Compare with planned administration or package installation. This detects logged events, not arbitrary edits to account files. Informational audit: expected package installation and authorized administration also produce these events; investigate unexpected changes.",
+        "runbook_url": "https://grafana.home.northlake.dev/d/homelab-security/homelab-security?from=now-1h&to=now",
+        "summary": "Security - account or group change on {{ $labels.host }}"
+      },
+      "annotations": {
+        "__dashboardUid__": "homelab-security",
+        "__panelId__": "10",
+        "description": "Account/group-management messages matched on {{ or (index $labels \"host\") \"host unavailable\" }}. Compare with planned administration or package installation. This detects logged events, not arbitrary edits to account files. Informational audit: expected package installation and authorized administration also produce these events; investigate unexpected changes.",
+        "runbook_url": "https://grafana.home.northlake.dev/d/homelab-security/homelab-security?from=now-1h&to=now",
+        "summary": "Security - account or group change on {{ or (index $labels \"host\") \"host unavailable\" }}"
+      }
+    },
+    {
+      "uid": "sec-policy-denials",
+      "title": "Security - repeated policy denials",
+      "fixed_labels": {},
+      "expected_annotations": {
+        "__dashboardUid__": "homelab-security",
+        "__panelId__": "11",
+        "description": "At least 10 AppArmor/SELinux/seccomp denial matches in 5 minutes on {{ $labels.host }}. Check the profile, process and target. Existing Ubuntu Pro / Kanidm policy conflicts may trigger this; denials alone do not establish compromise.",
+        "runbook_url": "https://grafana.home.northlake.dev/d/homelab-security/homelab-security?from=now-1h&to=now",
+        "summary": "Security - repeated policy denials on {{ $labels.host }}"
+      },
+      "annotations": {
+        "__dashboardUid__": "homelab-security",
+        "__panelId__": "11",
+        "description": "At least 10 AppArmor/SELinux/seccomp denial matches in 5 minutes on {{ or (index $labels \"host\") \"host unavailable\" }}. Check the profile, process and target. Existing Ubuntu Pro / Kanidm policy conflicts may trigger this; denials alone do not establish compromise.",
+        "runbook_url": "https://grafana.home.northlake.dev/d/homelab-security/homelab-security?from=now-1h&to=now",
+        "summary": "Security - repeated policy denials on {{ or (index $labels \"host\") \"host unavailable\" }}"
+      }
+    },
+    {
+      "uid": "sec-update-failure",
+      "title": "Security - automatic update service failure",
+      "fixed_labels": {},
+      "expected_annotations": {
+        "__dashboardUid__": "homelab-security",
+        "__panelId__": "12",
+        "description": "A journal message indicates automatic-update service failure on {{ $labels.host }}. Inspect apt-daily-upgrade/unattended-upgrades status and their log files. This is not a complete pending-patch or reboot-status check.",
+        "runbook_url": "https://grafana.home.northlake.dev/d/homelab-security/homelab-security?from=now-1h&to=now",
+        "summary": "Security - automatic update service failure on {{ $labels.host }}"
+      },
+      "annotations": {
+        "__dashboardUid__": "homelab-security",
+        "__panelId__": "12",
+        "description": "A journal message indicates automatic-update service failure on {{ or (index $labels \"host\") \"host unavailable\" }}. Inspect apt-daily-upgrade/unattended-upgrades status and their log files. This is not a complete pending-patch or reboot-status check.",
+        "runbook_url": "https://grafana.home.northlake.dev/d/homelab-security/homelab-security?from=now-1h&to=now",
+        "summary": "Security - automatic update service failure on {{ or (index $labels \"host\") \"host unavailable\" }}"
+      }
+    },
+    {
+      "uid": "sec-journal-multi",
+      "title": "Monitoring - health telemetry missing - nl10-vm-multi-01",
+      "fixed_labels": {"host":"nl10-vm-multi-01","resource":"health-collector"},
+      "expected_annotations": {
+        "__dashboardUid__": "northlake-service-health",
+        "__panelId__": "4",
+        "description": "No service-health heartbeat through journald/Alloy/Loki for 5 minutes, held 2 minutes. Check host reachability, health timer, Alloy and Loki. Status is unknown until fresh telemetry resumes.",
+        "runbook_url": "https://grafana.home.northlake.dev/d/northlake-service-health/service-health-and-alert-evidence?var-host={{ $labels.host }}&var-resource={{ $labels.resource }}&from=now-1h&to=now",
+        "summary": "Health telemetry missing from {{ $labels.host }}"
+      },
+      "annotations": {
+        "__dashboardUid__": "northlake-service-health",
+        "__panelId__": "4",
+        "description": "No service-health heartbeat through journald/Alloy/Loki for 5 minutes, held 2 minutes. Check host reachability, health timer, Alloy and Loki. Status is unknown until fresh telemetry resumes.",
+        "runbook_url": "https://grafana.home.northlake.dev/d/northlake-service-health/service-health-and-alert-evidence?var-host=nl10-vm-multi-01&var-resource=health-collector&from=now-1h&to=now",
+        "summary": "Health telemetry missing from nl10-vm-multi-01"
+      }
+    },
+    {
+      "uid": "sec-journal-proxyauth",
+      "title": "Monitoring - health telemetry missing - nl10-vm-proxyauth-01",
+      "fixed_labels": {"host":"nl10-vm-proxyauth-01","resource":"health-collector"},
+      "expected_annotations": {
+        "__dashboardUid__": "northlake-service-health",
+        "__panelId__": "4",
+        "description": "No service-health heartbeat through journald/Alloy/Loki for 5 minutes, held 2 minutes. Check host reachability, health timer, Alloy and Loki. Status is unknown until fresh telemetry resumes.",
+        "runbook_url": "https://grafana.home.northlake.dev/d/northlake-service-health/service-health-and-alert-evidence?var-host={{ $labels.host }}&var-resource={{ $labels.resource }}&from=now-1h&to=now",
+        "summary": "Health telemetry missing from {{ $labels.host }}"
+      },
+      "annotations": {
+        "__dashboardUid__": "northlake-service-health",
+        "__panelId__": "4",
+        "description": "No service-health heartbeat through journald/Alloy/Loki for 5 minutes, held 2 minutes. Check host reachability, health timer, Alloy and Loki. Status is unknown until fresh telemetry resumes.",
+        "runbook_url": "https://grafana.home.northlake.dev/d/northlake-service-health/service-health-and-alert-evidence?var-host=nl10-vm-proxyauth-01&var-resource=health-collector&from=now-1h&to=now",
+        "summary": "Health telemetry missing from nl10-vm-proxyauth-01"
+      }
+    },
+    {
+      "uid": "northlake-integrations",
+      "title": "Northlake - integration or expiry needs attention",
+      "fixed_labels": {},
+      "expected_annotations": {
+        "description": "Latest read-only check is warning/error/unknown. Open Integration health and review credential expiry, certificate ownership and current eligibility. No automatic account or certificate mutations are performed by this monitor.",
+        "runbook_url": "https://dashboard.home.northlake.dev/#health",
+        "summary": "Northlake integration {{ $labels.check }} needs attention"
+      },
+      "annotations": {
+        "description": "Latest read-only check is warning/error/unknown. Open Integration health and review credential expiry, certificate ownership and current eligibility. No automatic account or certificate mutations are performed by this monitor.",
+        "runbook_url": "https://dashboard.home.northlake.dev/#health",
+        "summary": "Northlake integration {{ or (index $labels \"check\") \"check unavailable\" }} needs attention"
+      }
+    },
+    {
+      "uid": "northlake-integration-silent",
+      "title": "Northlake - individual integration check missing",
+      "fixed_labels": {},
+      "expected_annotations": {
+        "description": "This enrolled check has not reported for 45 minutes, held another 5 minutes, even if other checks still arrive. Check the monitor timer and per-check execution, Alloy and Loki. Availability is unknown until this specific check reports again.",
+        "runbook_url": "https://dashboard.home.northlake.dev/#health",
+        "summary": "Integration check {{ $labels.check }} stopped reporting"
+      },
+      "annotations": {
+        "description": "This enrolled check has not reported for 45 minutes, held another 5 minutes, even if other checks still arrive. Check the monitor timer and per-check execution, Alloy and Loki. Availability is unknown until this specific check reports again.",
+        "runbook_url": "https://dashboard.home.northlake.dev/#health",
+        "summary": "Integration check {{ or (index $labels \"check\") \"check unavailable\" }} stopped reporting"
+      }
+    },
+    {
+      "uid": "svc-container",
+      "title": "Service - container stopped or unhealthy",
+      "fixed_labels": {},
+      "expected_annotations": {
+        "__dashboardUid__": "northlake-service-health",
+        "__panelId__": "4",
+        "description": "Fresh Docker inspection reports this enrolled container stopped, missing, or unhealthy for 5 minutes. Inspect state/health in the evidence panel, then the named container. Recovery requires a fresh healthy inspection. Matching website outages inhibit notifications by target_host and service_id; diagnostics remain visible in Grafana.",
+        "runbook_url": "https://grafana.home.northlake.dev/d/northlake-service-health/service-health-and-alert-evidence?var-host={{ $labels.host }}&var-resource={{ $labels.resource }}&from=now-1h&to=now",
+        "summary": "{{ $labels.resource }} is stopped or unhealthy on {{ $labels.host }}"
+      },
+      "annotations": {
+        "__dashboardUid__": "northlake-service-health",
+        "__panelId__": "4",
+        "description": "Fresh Docker inspection reports this enrolled container stopped, missing, or unhealthy for 5 minutes. Inspect state/health in the evidence panel, then the named container. Recovery requires a fresh healthy inspection. Matching website outages inhibit notifications by target_host and service_id; diagnostics remain visible in Grafana.",
+        "runbook_url": "https://grafana.home.northlake.dev/d/northlake-service-health/service-health-and-alert-evidence?var-host={{ or (index $labels \"host\") \"All\" }}&var-resource={{ or (index $labels \"resource\") \"All\" }}&from=now-1h&to=now",
+        "summary": "{{ or (index $labels \"resource\") \"resource unavailable\" }} is stopped or unhealthy on {{ or (index $labels \"host\") \"host unavailable\" }}"
+      }
+    },
+    {
+      "uid": "svc-replication",
+      "title": "Kanidm - confirmed replication overdue",
+      "fixed_labels": {},
+      "expected_annotations": {
+        "__dashboardUid__": "northlake-service-health",
+        "__panelId__": "4",
+        "description": "{{ printf \"%.0f\" $values.B.Value }} seconds since a confirmed Incremental Replication Success for {{ $labels.resource }}; normally about every 15 seconds. Threshold 5 minutes held 2 minutes. Check peer reachability, TLS and version/patch compatibility. Login availability is monitored separately. Recovery requires a new replication success.",
+        "runbook_url": "https://grafana.home.northlake.dev/d/northlake-service-health/service-health-and-alert-evidence?var-host={{ $labels.host }}&var-resource={{ $labels.resource }}&from=now-1h&to=now",
+        "summary": "Kanidm replication overdue on {{ $labels.host }}"
+      },
+      "annotations": {
+        "__dashboardUid__": "northlake-service-health",
+        "__panelId__": "4",
+        "description": "{{ $display := \"unavailable\" }}{{ range $ref, $number := $values }}{{ if eq $ref \"B\" }}{{ $display = printf \"%.0f\" $number.Value }}{{ end }}{{ end }}{{ $display }} seconds since a confirmed Incremental Replication Success for {{ or (index $labels \"resource\") \"resource unavailable\" }}; normally about every 15 seconds. Threshold 5 minutes held 2 minutes. Check peer reachability, TLS and version/patch compatibility. Login availability is monitored separately. Recovery requires a new replication success.",
+        "runbook_url": "https://grafana.home.northlake.dev/d/northlake-service-health/service-health-and-alert-evidence?var-host={{ or (index $labels \"host\") \"All\" }}&var-resource={{ or (index $labels \"resource\") \"All\" }}&from=now-1h&to=now",
+        "summary": "Kanidm replication overdue on {{ or (index $labels \"host\") \"host unavailable\" }}"
+      }
+    },
+    {
+      "uid": "svc-camera-recording",
+      "title": "Frigate - camera recording stopped",
+      "fixed_labels": {},
+      "expected_annotations": {
+        "__dashboardUid__": "northlake-service-health",
+        "__panelId__": "4",
+        "description": "Latest retained continuous recording segment is {{ printf \"%.0f\" $values.B.Value }} seconds old on {{ $labels.host }}. Threshold 180 seconds held 2 minutes. Check stream connectivity and FFmpeg; confirm new segments appear. Disabled cameras and non-continuous recording are excluded. Recovery requires fresh retained recordings.",
+        "runbook_url": "https://grafana.home.northlake.dev/d/northlake-service-health/service-health-and-alert-evidence?var-host={{ $labels.host }}&var-resource={{ $labels.resource }}&from=now-1h&to=now",
+        "summary": "{{ $labels.resource }} has stopped recording"
+      },
+      "annotations": {
+        "__dashboardUid__": "northlake-service-health",
+        "__panelId__": "4",
+        "description": "Latest retained continuous recording segment is {{ $display := \"unavailable\" }}{{ range $ref, $number := $values }}{{ if eq $ref \"B\" }}{{ $display = printf \"%.0f\" $number.Value }}{{ end }}{{ end }}{{ $display }} seconds old on {{ or (index $labels \"host\") \"host unavailable\" }}. Threshold 180 seconds held 2 minutes. Check stream connectivity and FFmpeg; confirm new segments appear. Disabled cameras and non-continuous recording are excluded. Recovery requires fresh retained recordings.",
+        "runbook_url": "https://grafana.home.northlake.dev/d/northlake-service-health/service-health-and-alert-evidence?var-host={{ or (index $labels \"host\") \"All\" }}&var-resource={{ or (index $labels \"resource\") \"All\" }}&from=now-1h&to=now",
+        "summary": "{{ or (index $labels \"resource\") \"resource unavailable\" }} has stopped recording"
+      }
+    },
+    {
+      "uid": "svc-mirror-failure",
+      "title": "Forgejo - mirror push remains failed",
+      "fixed_labels": {},
+      "expected_annotations": {
+        "__dashboardUid__": "northlake-service-health",
+        "__panelId__": "4",
+        "description": "The mirror database still records a failed push after 15 minutes. Health evidence distinguishes branch-reference conflict from another push failure. Inspect remote branches and mirror logs before retrying. Recovery requires the recorded error to clear.",
+        "runbook_url": "https://grafana.home.northlake.dev/d/northlake-service-health/service-health-and-alert-evidence?var-host={{ $labels.host }}&var-resource={{ $labels.resource }}&from=now-1h&to=now",
+        "summary": "Mirror push failed: {{ $labels.resource }}"
+      },
+      "annotations": {
+        "__dashboardUid__": "northlake-service-health",
+        "__panelId__": "4",
+        "description": "The mirror database still records a failed push after 15 minutes. Health evidence distinguishes branch-reference conflict from another push failure. Inspect remote branches and mirror logs before retrying. Recovery requires the recorded error to clear.",
+        "runbook_url": "https://grafana.home.northlake.dev/d/northlake-service-health/service-health-and-alert-evidence?var-host={{ or (index $labels \"host\") \"All\" }}&var-resource={{ or (index $labels \"resource\") \"All\" }}&from=now-1h&to=now",
+        "summary": "Mirror push failed: {{ or (index $labels \"resource\") \"resource unavailable\" }}"
+      }
+    },
+    {
+      "uid": "svc-mirror-stale",
+      "title": "Forgejo - mirror synchronization overdue",
+      "fixed_labels": {},
+      "expected_annotations": {
+        "__dashboardUid__": "northlake-service-health",
+        "__panelId__": "4",
+        "description": "No synchronization within twice the configured interval (minimum 2 hours), held 10 minutes. Current age/budget ratio {{ printf \"%.2f\" $values.B.Value }}. Check scheduling, last error and remote availability. Recovery requires a fresh synchronization.",
+        "runbook_url": "https://grafana.home.northlake.dev/d/northlake-service-health/service-health-and-alert-evidence?var-host={{ $labels.host }}&var-resource={{ $labels.resource }}&from=now-1h&to=now",
+        "summary": "Mirror synchronization overdue: {{ $labels.resource }}"
+      },
+      "annotations": {
+        "__dashboardUid__": "northlake-service-health",
+        "__panelId__": "4",
+        "description": "No synchronization within twice the configured interval (minimum 2 hours), held 10 minutes. Current age/budget ratio {{ $display := \"unavailable\" }}{{ range $ref, $number := $values }}{{ if eq $ref \"B\" }}{{ $display = printf \"%.2f\" $number.Value }}{{ end }}{{ end }}{{ $display }}. Check scheduling, last error and remote availability. Recovery requires a fresh synchronization.",
+        "runbook_url": "https://grafana.home.northlake.dev/d/northlake-service-health/service-health-and-alert-evidence?var-host={{ or (index $labels \"host\") \"All\" }}&var-resource={{ or (index $labels \"resource\") \"All\" }}&from=now-1h&to=now",
+        "summary": "Mirror synchronization overdue: {{ or (index $labels \"resource\") \"resource unavailable\" }}"
+      }
+    },
+    {
+      "uid": "svc-renovate-failure",
+      "title": "Renovate - dependency checks repeatedly failing",
+      "fixed_labels": {},
+      "expected_annotations": {
+        "__dashboardUid__": "northlake-service-health",
+        "__panelId__": "4",
+        "description": "The latest completed run has remained failed for 2 hours. Internal repository aborts and HTTP 429 registry rate limits count even if the wrapper exits zero. Read health evidence for the current cause. Check registry limits/authentication. A successful run clears failure.",
+        "runbook_url": "https://grafana.home.northlake.dev/d/northlake-service-health/service-health-and-alert-evidence?var-host={{ $labels.host }}&var-resource={{ $labels.resource }}&from=now-1h&to=now",
+        "summary": "Dependency update checks failed for 2 hours"
+      },
+      "annotations": {
+        "__dashboardUid__": "northlake-service-health",
+        "__panelId__": "4",
+        "description": "The latest completed run has remained failed for 2 hours. Internal repository aborts and HTTP 429 registry rate limits count even if the wrapper exits zero. Read health evidence for the current cause. Check registry limits/authentication. A successful run clears failure.",
+        "runbook_url": "https://grafana.home.northlake.dev/d/northlake-service-health/service-health-and-alert-evidence?var-host={{ or (index $labels \"host\") \"All\" }}&var-resource={{ or (index $labels \"resource\") \"All\" }}&from=now-1h&to=now",
+        "summary": "Dependency update checks failed for 2 hours"
+      }
+    },
+    {
+      "uid": "svc-renovate-stale",
+      "title": "Renovate - no completed dependency check",
+      "fixed_labels": {},
+      "expected_annotations": {
+        "__dashboardUid__": "northlake-service-health",
+        "__panelId__": "4",
+        "description": "{{ printf \"%.0f\" $values.B.Value }} seconds since the last completed hourly run, held 10 minutes. Check runner state, credential availability and hung runs. A fresh completion clears staleness; failed results are tracked separately.",
+        "runbook_url": "https://grafana.home.northlake.dev/d/northlake-service-health/service-health-and-alert-evidence?var-host={{ $labels.host }}&var-resource={{ $labels.resource }}&from=now-1h&to=now",
+        "summary": "Dependency checks have not completed for over 2 hours"
+      },
+      "annotations": {
+        "__dashboardUid__": "northlake-service-health",
+        "__panelId__": "4",
+        "description": "{{ $display := \"unavailable\" }}{{ range $ref, $number := $values }}{{ if eq $ref \"B\" }}{{ $display = printf \"%.0f\" $number.Value }}{{ end }}{{ end }}{{ $display }} seconds since the last completed hourly run, held 10 minutes. Check runner state, credential availability and hung runs. A fresh completion clears staleness; failed results are tracked separately.",
+        "runbook_url": "https://grafana.home.northlake.dev/d/northlake-service-health/service-health-and-alert-evidence?var-host={{ or (index $labels \"host\") \"All\" }}&var-resource={{ or (index $labels \"resource\") \"All\" }}&from=now-1h&to=now",
+        "summary": "Dependency checks have not completed for over 2 hours"
+      }
+    },
+    {
+      "uid": "svc-semaphore-failure",
+      "title": "Semaphore - automation job failed",
+      "fixed_labels": {},
+      "expected_annotations": {
+        "__dashboardUid__": "northlake-service-health",
+        "__panelId__": "4",
+        "description": "Latest completed task for template {{ $labels.resource }} is failed or stopped, held 3 minutes. Starting a retry does not clear the previous failure. Health evidence includes task ID/status; inspect its failed step and affected hosts. A new completed success clears failure. Unscheduled manual jobs older than 24 hours are excluded.",
+        "runbook_url": "https://grafana.home.northlake.dev/d/northlake-service-health/service-health-and-alert-evidence?var-host={{ $labels.host }}&var-resource={{ $labels.resource }}&from=now-1h&to=now",
+        "summary": "Automation job failed: {{ $labels.job_name }}"
+      },
+      "annotations": {
+        "__dashboardUid__": "northlake-service-health",
+        "__panelId__": "4",
+        "description": "Latest completed task for template {{ or (index $labels \"resource\") \"resource unavailable\" }} is failed or stopped, held 3 minutes. Starting a retry does not clear the previous failure. Health evidence includes task ID/status; inspect its failed step and affected hosts. A new completed success clears failure. Unscheduled manual jobs older than 24 hours are excluded.",
+        "runbook_url": "https://grafana.home.northlake.dev/d/northlake-service-health/service-health-and-alert-evidence?var-host={{ or (index $labels \"host\") \"All\" }}&var-resource={{ or (index $labels \"resource\") \"All\" }}&from=now-1h&to=now",
+        "summary": "Automation job failed: {{ or (index $labels \"job_name\") \"job name unavailable\" }}"
+      }
+    },
+    {
+      "uid": "svc-semaphore-stale",
+      "title": "Semaphore - maintenance collection overdue",
+      "fixed_labels": {},
+      "expected_annotations": {
+        "__dashboardUid__": "northlake-service-health",
+        "__panelId__": "4",
+        "description": "{{ printf \"%.0f\" $values.B.Value }} seconds since the hourly maintenance collector completed; threshold 2 hours held 10 minutes. Check its active schedule and queue. Enrollment: verified hourly project 1/template 9. New schedules require an explicit freshness budget.",
+        "runbook_url": "https://grafana.home.northlake.dev/d/northlake-service-health/service-health-and-alert-evidence?var-host={{ $labels.host }}&var-resource={{ $labels.resource }}&from=now-1h&to=now",
+        "summary": "Scheduled job overdue: {{ $labels.job_name }}"
+      },
+      "annotations": {
+        "__dashboardUid__": "northlake-service-health",
+        "__panelId__": "4",
+        "description": "{{ $display := \"unavailable\" }}{{ range $ref, $number := $values }}{{ if eq $ref \"B\" }}{{ $display = printf \"%.0f\" $number.Value }}{{ end }}{{ end }}{{ $display }} seconds since the hourly maintenance collector completed; threshold 2 hours held 10 minutes. Check its active schedule and queue. Enrollment: verified hourly project 1/template 9. New schedules require an explicit freshness budget.",
+        "runbook_url": "https://grafana.home.northlake.dev/d/northlake-service-health/service-health-and-alert-evidence?var-host={{ or (index $labels \"host\") \"All\" }}&var-resource={{ or (index $labels \"resource\") \"All\" }}&from=now-1h&to=now",
+        "summary": "Scheduled job overdue: {{ or (index $labels \"job_name\") \"job name unavailable\" }}"
+      }
+    },
+    {
+      "uid": "svc-collector-error",
+      "title": "Monitoring - service check unavailable",
+      "fixed_labels": {},
+      "expected_annotations": {
+        "__dashboardUid__": "northlake-service-health",
+        "__panelId__": "4",
+        "description": "The read-only collector could not complete this check for 3 minutes. Inspect northlake-service-health.service and health evidence. Missing results must not be interpreted as healthy.",
+        "runbook_url": "https://grafana.home.northlake.dev/d/northlake-service-health/service-health-and-alert-evidence?var-host={{ $labels.host }}&var-resource={{ $labels.resource }}&from=now-1h&to=now",
+        "summary": "Cannot inspect {{ $labels.resource }} on {{ $labels.host }}"
+      },
+      "annotations": {
+        "__dashboardUid__": "northlake-service-health",
+        "__panelId__": "4",
+        "description": "The read-only collector could not complete this check for 3 minutes. Inspect northlake-service-health.service and health evidence. Missing results must not be interpreted as healthy.",
+        "runbook_url": "https://grafana.home.northlake.dev/d/northlake-service-health/service-health-and-alert-evidence?var-host={{ or (index $labels \"host\") \"All\" }}&var-resource={{ or (index $labels \"resource\") \"All\" }}&from=now-1h&to=now",
+        "summary": "Cannot inspect {{ or (index $labels \"resource\") \"resource unavailable\" }} on {{ or (index $labels \"host\") \"host unavailable\" }}"
+      }
+    },
+    {
+      "uid": "svc-docker-nl10vmmulti01",
+      "title": "Monitoring - Docker logs missing - nl10-vm-multi-01",
+      "fixed_labels": {"host":"nl10-vm-multi-01","resource":"docker-ingestion"},
+      "expected_annotations": {
+        "__dashboardUid__": "northlake-service-health",
+        "__panelId__": "4",
+        "description": "No Docker sentinel heartbeat for 5 minutes, held 2 minutes. Check northlake-log-heartbeat, discovery and Alloy ingestion. This independently tests the Docker log path.",
+        "runbook_url": "https://grafana.home.northlake.dev/d/northlake-service-health/service-health-and-alert-evidence?var-host={{ $labels.host }}&var-resource={{ $labels.resource }}&from=now-1h&to=now",
+        "summary": "Docker log ingestion missing from {{ $labels.host }}"
+      },
+      "annotations": {
+        "__dashboardUid__": "northlake-service-health",
+        "__panelId__": "4",
+        "description": "No Docker sentinel heartbeat for 5 minutes, held 2 minutes. Check northlake-log-heartbeat, discovery and Alloy ingestion. This independently tests the Docker log path.",
+        "runbook_url": "https://grafana.home.northlake.dev/d/northlake-service-health/service-health-and-alert-evidence?var-host=nl10-vm-multi-01&var-resource=docker-ingestion&from=now-1h&to=now",
+        "summary": "Docker log ingestion missing from nl10-vm-multi-01"
+      }
+    },
+    {
+      "uid": "svc-docker-nl10vmproxyauth01",
+      "title": "Monitoring - Docker logs missing - nl10-vm-proxyauth-01",
+      "fixed_labels": {"host":"nl10-vm-proxyauth-01","resource":"docker-ingestion"},
+      "expected_annotations": {
+        "__dashboardUid__": "northlake-service-health",
+        "__panelId__": "4",
+        "description": "No Docker sentinel heartbeat for 5 minutes, held 2 minutes. Check northlake-log-heartbeat, discovery and Alloy ingestion. This independently tests the Docker log path.",
+        "runbook_url": "https://grafana.home.northlake.dev/d/northlake-service-health/service-health-and-alert-evidence?var-host={{ $labels.host }}&var-resource={{ $labels.resource }}&from=now-1h&to=now",
+        "summary": "Docker log ingestion missing from {{ $labels.host }}"
+      },
+      "annotations": {
+        "__dashboardUid__": "northlake-service-health",
+        "__panelId__": "4",
+        "description": "No Docker sentinel heartbeat for 5 minutes, held 2 minutes. Check northlake-log-heartbeat, discovery and Alloy ingestion. This independently tests the Docker log path.",
+        "runbook_url": "https://grafana.home.northlake.dev/d/northlake-service-health/service-health-and-alert-evidence?var-host=nl10-vm-proxyauth-01&var-resource=docker-ingestion&from=now-1h&to=now",
+        "summary": "Docker log ingestion missing from nl10-vm-proxyauth-01"
+      }
+    },
+    {
+      "uid": "svc-journal-cloud",
+      "title": "Monitoring - health telemetry missing - nl00-vm-multi-01",
+      "fixed_labels": {"host":"nl00-vm-multi-01","resource":"health-collector"},
+      "expected_annotations": {
+        "__dashboardUid__": "northlake-service-health",
+        "__panelId__": "4",
+        "description": "No service-health heartbeat through journald/Alloy/Loki for 5 minutes, held 2 minutes. Check host reachability, health timer, Alloy and Loki. Status is unknown until fresh telemetry resumes.",
+        "runbook_url": "https://grafana.home.northlake.dev/d/northlake-service-health/service-health-and-alert-evidence?var-host={{ $labels.host }}&var-resource={{ $labels.resource }}&from=now-1h&to=now",
+        "summary": "Health telemetry missing from {{ $labels.host }}"
+      },
+      "annotations": {
+        "__dashboardUid__": "northlake-service-health",
+        "__panelId__": "4",
+        "description": "No service-health heartbeat through journald/Alloy/Loki for 5 minutes, held 2 minutes. Check host reachability, health timer, Alloy and Loki. Status is unknown until fresh telemetry resumes.",
+        "runbook_url": "https://grafana.home.northlake.dev/d/northlake-service-health/service-health-and-alert-evidence?var-host=nl00-vm-multi-01&var-resource=health-collector&from=now-1h&to=now",
+        "summary": "Health telemetry missing from nl00-vm-multi-01"
+      }
+    },
+    {
+      "uid": "svc-docker-nl00vmmulti01",
+      "title": "Monitoring - Docker logs missing - nl00-vm-multi-01",
+      "fixed_labels": {"host":"nl00-vm-multi-01","resource":"docker-ingestion"},
+      "expected_annotations": {
+        "__dashboardUid__": "northlake-service-health",
+        "__panelId__": "4",
+        "description": "No Docker sentinel heartbeat for 5 minutes, held 2 minutes. Check northlake-log-heartbeat, discovery and Alloy ingestion. This independently tests the Docker log path.",
+        "runbook_url": "https://grafana.home.northlake.dev/d/northlake-service-health/service-health-and-alert-evidence?var-host={{ $labels.host }}&var-resource={{ $labels.resource }}&from=now-1h&to=now",
+        "summary": "Docker log ingestion missing from {{ $labels.host }}"
+      },
+      "annotations": {
+        "__dashboardUid__": "northlake-service-health",
+        "__panelId__": "4",
+        "description": "No Docker sentinel heartbeat for 5 minutes, held 2 minutes. Check northlake-log-heartbeat, discovery and Alloy ingestion. This independently tests the Docker log path.",
+        "runbook_url": "https://grafana.home.northlake.dev/d/northlake-service-health/service-health-and-alert-evidence?var-host=nl00-vm-multi-01&var-resource=docker-ingestion&from=now-1h&to=now",
+        "summary": "Docker log ingestion missing from nl00-vm-multi-01"
+      }
+    },
+    {
+      "uid": "kanidm-timeouts",
+      "title": "Kanidm - sustained initial-request timeouts",
+      "fixed_labels": {},
+      "expected_annotations": {
+        "__dashboardUid__": "northlake-service-health",
+        "__panelId__": "4",
+        "description": "20+ connections timed out before sending initial request data in 5 minutes, sustained for 10 minutes. Check client/proxy connection handling and availability. This alone does not prove login outage; isolated timeouts remain logs.",
+        "runbook_url": "https://grafana.home.northlake.dev/d/northlake-service-health/service-health-and-alert-evidence?var-host={{ $labels.host }}&var-resource={{ $labels.resource }}&from=now-1h&to=now",
+        "summary": "Sustained idle-request timeouts in {{ $labels.resource }}"
+      },
+      "annotations": {
+        "__dashboardUid__": "northlake-service-health",
+        "__panelId__": "4",
+        "description": "20+ connections timed out before sending initial request data in 5 minutes, sustained for 10 minutes. Check client/proxy connection handling and availability. This alone does not prove login outage; isolated timeouts remain logs.",
+        "runbook_url": "https://grafana.home.northlake.dev/d/northlake-service-health/service-health-and-alert-evidence?var-host={{ or (index $labels \"host\") \"All\" }}&var-resource={{ or (index $labels \"resource\") \"All\" }}&from=now-1h&to=now",
+        "summary": "Sustained idle-request timeouts in {{ or (index $labels \"resource\") \"resource unavailable\" }}"
+      }
+    },
+    {
+      "uid": "kanidm-auth-burst",
+      "title": "Kanidm - authentication rejection burst",
+      "fixed_labels": {},
+      "expected_annotations": {
+        "__dashboardUid__": "northlake-service-health",
+        "__panelId__": "4",
+        "description": "10+ incorrect-password or invalid-signature events in 5 minutes, held 2 minutes. Inspect client/source context for stale sessions, configuration problems or abuse. A logged credential event does not establish physical identity.",
+        "runbook_url": "https://grafana.home.northlake.dev/d/northlake-service-health/service-health-and-alert-evidence?var-host={{ $labels.host }}&var-resource={{ $labels.resource }}&from=now-1h&to=now",
+        "summary": "Authentication rejection burst in {{ $labels.resource }}"
+      },
+      "annotations": {
+        "__dashboardUid__": "northlake-service-health",
+        "__panelId__": "4",
+        "description": "10+ incorrect-password or invalid-signature events in 5 minutes, held 2 minutes. Inspect client/source context for stale sessions, configuration problems or abuse. A logged credential event does not establish physical identity.",
+        "runbook_url": "https://grafana.home.northlake.dev/d/northlake-service-health/service-health-and-alert-evidence?var-host={{ or (index $labels \"host\") \"All\" }}&var-resource={{ or (index $labels \"resource\") \"All\" }}&from=now-1h&to=now",
+        "summary": "Authentication rejection burst in {{ or (index $labels \"resource\") \"resource unavailable\" }}"
+      }
+    },
+    {
+      "uid": "kanidm-other-errors",
+      "title": "Kanidm - repeated unclassified application errors",
+      "fixed_labels": {},
+      "expected_annotations": {
+        "__dashboardUid__": "northlake-service-health",
+        "__panelId__": "4",
+        "description": "5+ unclassified ERROR records in 5 minutes, held 5 minutes. Inspect exact messages and positive service health. Routine identity/session records, idle connections and separately monitored authentication/replication/fatal events are excluded.",
+        "runbook_url": "https://grafana.home.northlake.dev/d/northlake-service-health/service-health-and-alert-evidence?var-host={{ $labels.host }}&var-resource={{ $labels.resource }}&from=now-1h&to=now",
+        "summary": "Repeated Kanidm application errors in {{ $labels.resource }}"
+      },
+      "annotations": {
+        "__dashboardUid__": "northlake-service-health",
+        "__panelId__": "4",
+        "description": "5+ unclassified ERROR records in 5 minutes, held 5 minutes. Inspect exact messages and positive service health. Routine identity/session records, idle connections and separately monitored authentication/replication/fatal events are excluded.",
+        "runbook_url": "https://grafana.home.northlake.dev/d/northlake-service-health/service-health-and-alert-evidence?var-host={{ or (index $labels \"host\") \"All\" }}&var-resource={{ or (index $labels \"resource\") \"All\" }}&from=now-1h&to=now",
+        "summary": "Repeated Kanidm application errors in {{ or (index $labels \"resource\") \"resource unavailable\" }}"
+      }
+    },
+    {
+      "uid": "northlake-cpu-90",
+      "title": "System - CPU usage at least 90%",
+      "fixed_labels": {"resource":"cpu"},
+      "expected_annotations": {
+        "__dashboardUid__": "northlake-host-resources",
+        "__panelId__": "12",
+        "description": "CPU busy time averaged across all logical CPUs over 5 minutes is at least 90% continuously for 15 minutes. This is CPU utilization, not Linux load average. Inspect processes and recent workload changes. Host, guest and cloud metrics are separate; placement changes do not reset the alert identity. Missing telemetry is unknown, never evidence of recovery.",
+        "runbook_url": "https://grafana.home.northlake.dev/d/northlake-host-resources?var-site=All&var-hypervisor=All&from=now-1h&to=now",
+        "summary": "CPU at least 90% on {{ $labels.host }}"
+      },
+      "annotations": {
+        "__dashboardUid__": "northlake-host-resources",
+        "__panelId__": "12",
+        "description": "CPU busy time averaged across all logical CPUs over 5 minutes is at least 90% continuously for 15 minutes. This is CPU utilization, not Linux load average. Inspect processes and recent workload changes. Host, guest and cloud metrics are separate; placement changes do not reset the alert identity. Missing telemetry is unknown, never evidence of recovery.",
+        "runbook_url": "https://grafana.home.northlake.dev/d/northlake-host-resources?var-site=All&var-hypervisor=All&from=now-1h&to=now",
+        "summary": "CPU at least 90% on {{ or (index $labels \"host\") \"host unavailable\" }}"
+      }
+    },
+    {
+      "uid": "northlake-ram-90",
+      "title": "System - RAM usage at least 90%",
+      "fixed_labels": {"resource":"memory"},
+      "expected_annotations": {
+        "__dashboardUid__": "northlake-host-resources",
+        "__panelId__": "13",
+        "description": "RAM utilization (1 - MemAvailable / MemTotal) is at least 90% continuously for 15 minutes. Reclaimable cache is available memory. Inspect processes and memory limits. Host, guest and cloud metrics are separate; placement changes do not reset the alert identity. Missing telemetry is unknown, never evidence of recovery.",
+        "runbook_url": "https://grafana.home.northlake.dev/d/northlake-host-resources?var-site=All&var-hypervisor=All&from=now-1h&to=now",
+        "summary": "RAM at least 90% on {{ $labels.host }}"
+      },
+      "annotations": {
+        "__dashboardUid__": "northlake-host-resources",
+        "__panelId__": "13",
+        "description": "RAM utilization (1 - MemAvailable / MemTotal) is at least 90% continuously for 15 minutes. Reclaimable cache is available memory. Inspect processes and memory limits. Host, guest and cloud metrics are separate; placement changes do not reset the alert identity. Missing telemetry is unknown, never evidence of recovery.",
+        "runbook_url": "https://grafana.home.northlake.dev/d/northlake-host-resources?var-site=All&var-hypervisor=All&from=now-1h&to=now",
+        "summary": "RAM at least 90% on {{ or (index $labels \"host\") \"host unavailable\" }}"
+      }
+    },
+    {
+      "uid": "northlake-storage-90",
+      "title": "System - storage usage at least 90%",
+      "fixed_labels": {"resource":"filesystem"},
+      "expected_annotations": {
+        "__dashboardUid__": "northlake-host-resources",
+        "__panelId__": "15",
+        "description": "This local filesystem/device has at least 90% space unavailable to unprivileged processes for 15 minutes (1 - available / size, including reserved space), or a thinpool: device has at least 90% Proxmox LVM-thin data allocation. Inspect df/findmnt or pvesm/lvs for the named device. Bind mounts are deduplicated per device; remote/virtual filesystems, directory pool aliases and thick LVM allocation are excluded. Each filesystem and local thin pool is evaluated separately, never averaged with another disk or a guest. Thin-pool metadata fullness is not measured by this data-capacity signal. Host, guest and cloud metrics are separate; placement changes do not reset the alert identity. Missing telemetry is unknown, never evidence of recovery.",
+        "runbook_url": "https://grafana.home.northlake.dev/d/northlake-host-resources?var-site=All&var-hypervisor=All&from=now-1h&to=now",
+        "summary": "Filesystem {{ $labels.device }} at least 90% on {{ $labels.host }}"
+      },
+      "annotations": {
+        "__dashboardUid__": "northlake-host-resources",
+        "__panelId__": "15",
+        "description": "This local filesystem/device has at least 90% space unavailable to unprivileged processes for 15 minutes (1 - available / size, including reserved space), or a thinpool: device has at least 90% Proxmox LVM-thin data allocation. Inspect df/findmnt or pvesm/lvs for the named device. Bind mounts are deduplicated per device; remote/virtual filesystems, directory pool aliases and thick LVM allocation are excluded. Each filesystem and local thin pool is evaluated separately, never averaged with another disk or a guest. Thin-pool metadata fullness is not measured by this data-capacity signal. Host, guest and cloud metrics are separate; placement changes do not reset the alert identity. Missing telemetry is unknown, never evidence of recovery.",
+        "runbook_url": "https://grafana.home.northlake.dev/d/northlake-host-resources?var-site=All&var-hypervisor=All&from=now-1h&to=now",
+        "summary": "Filesystem {{ or (index $labels \"device\") \"device unavailable\" }} at least 90% on {{ or (index $labels \"host\") \"host unavailable\" }}"
+      }
+    },
+    {
+      "uid": "northlake-oom-kill",
+      "title": "System - kernel OOM killed a process",
+      "fixed_labels": {"resource":"oom"},
+      "expected_annotations": {
+        "__dashboardUid__": "northlake-host-resources",
+        "__panelId__": "13",
+        "description": "The Linux kernel OOM kill counter increased in the last 5 minutes. This covers kernel global and memory-cgroup OOM kills; inspect the kernel journal for victim/process and container limits. Counter resets do not count as kills. No artificial OOM was triggered during verification. Userspace killers such as systemd-oomd and application allocation errors are outside this kernel counter. Resolution means no new observed kills in the rolling window, not proof of service recovery. Host, guest and cloud metrics are separate; placement changes do not reset the alert identity. Missing telemetry is unknown, never evidence of recovery.",
+        "runbook_url": "https://grafana.home.northlake.dev/d/northlake-host-resources?var-site=All&var-hypervisor=All&from=now-1h&to=now",
+        "summary": "Kernel OOM kill on {{ $labels.host }}"
+      },
+      "annotations": {
+        "__dashboardUid__": "northlake-host-resources",
+        "__panelId__": "13",
+        "description": "The Linux kernel OOM kill counter increased in the last 5 minutes. This covers kernel global and memory-cgroup OOM kills; inspect the kernel journal for victim/process and container limits. Counter resets do not count as kills. No artificial OOM was triggered during verification. Userspace killers such as systemd-oomd and application allocation errors are outside this kernel counter. Resolution means no new observed kills in the rolling window, not proof of service recovery. Host, guest and cloud metrics are separate; placement changes do not reset the alert identity. Missing telemetry is unknown, never evidence of recovery.",
+        "runbook_url": "https://grafana.home.northlake.dev/d/northlake-host-resources?var-site=All&var-hypervisor=All&from=now-1h&to=now",
+        "summary": "Kernel OOM kill on {{ or (index $labels \"host\") \"host unavailable\" }}"
+      }
+    }
+  ]
+}
