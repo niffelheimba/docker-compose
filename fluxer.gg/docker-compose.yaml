@@ -561,7 +561,7 @@ services:
 
   media-proxy:
     <<: *fluxer-service
-    image: ghcr.io/fluxerapp/fluxer-media-proxy:2026.1230.164713@sha256:630e70681725bfe9377dad236ffe615554f7a1135401df866a8f223fdc4f2568
+    image: ghcr.io/fluxerapp/fluxer-media-proxy:2026.1230.205441@sha256:e6eb2f8bd6f5df76b4d1e227b9e93f42bea0ad0801f69b4899bc1c94d18cb891
     deploy:
       resources:
         limits:
