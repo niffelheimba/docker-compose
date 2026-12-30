@@ -28,7 +28,7 @@ flowchart TB
     subgraph home["nl10 - Home / Proxmox"]
         direction TB
         homeEdge["Traefik + error pages + Manager agent<br/>CrowdSec bouncer / Kanidm + certificate dumper<br/>OAuth2 Proxy + Redis / Alloy (ProxyAuth)"]
-        pivPilot["PIV SSH pilot issuer<br/>PVE2 VM201 · private mTLS :9447<br/>systemd · signer + reader rotation"]
+        pivPilot["PIV SSH pilot issuer<br/>PVE2 VM201 · private mTLS :9447<br/>systemd · signer, reader + TLS renewal"]
         homeApps["Actual Budget: family, jacob, nicholas<br/>Karakeep + Chrome + Meilisearch<br/>Homelable backend + frontend + MCP (SSH access)<br/>Cloudflare DDNS / Bambuddy"]
         homeDev["Forgejo / Renovate / VaulTLS<br/>Ubuntu Internal / Multi"]
         homeObserve["Grafana + Loki + Prometheus / Alloy (Multi)<br/>Host/VM CPU, RAM, filesystem metrics<br/>CrowdSec engine + AppSec + TLS gateway<br/>CrowdSec observer + control helpers"]
@@ -69,7 +69,7 @@ Compose and deployment documentation; label unknown or planned placements.
 | Actual Budget | `actual-budget/nl10/{family,jacob,nicholas}/` |
 | Alloy | `alloy/nl00/`, `alloy/nl10/multi/`, `alloy/nl10/proxyauth/` |
 | Kanidm | `kanidm/nl00/`, `kanidm/nl10/` |
-| PIV SSH issuer (pilot, nl10) | PVE2 VM201 ProxyAuth · standalone systemd unit, private mTLS port 9447. Service enabled, TLS verified, certificate logins verified on both pilots, expired certificate renewal verified. Hourly piv-rotate and piv-reader timers rotate the OpenBao signer and Kanidm reader respectively. Source: openbao-gui/ssh-issuer. Kanidm eligibility + OpenBao user CA. OCI1 / OCI2 are the only staged trusting pilots. |
+| PIV SSH issuer (pilot, nl10) | PVE2 VM201 ProxyAuth · standalone systemd unit, private mTLS port 9447. Service enabled, TLS verified, certificate logins verified on both pilots, expired certificate renewal verified. Hourly piv-rotate and piv-reader timers rotate the OpenBao signer and Kanidm reader respectively. Daily piv-tls checks renew the HTTPS chain within ten days of expiry. Windows refreshes the slot 9a client certificate in the user store. Source: openbao-gui/ssh-issuer. Kanidm eligibility + OpenBao user CA. OCI1 / OCI2 are the only staged trusting pilots. |
 | NetBird | [netbird/nl00/](netbird/nl00/) (OCI2; existing control plane and dashboard) |
 | Traefik | `traefik/nl00/`, `traefik/nl10/` |
 | VaulTLS | `vaultls/nl10/` (Ubuntu Internal; mtls.home.northlake.dev) |
