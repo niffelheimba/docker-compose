@@ -27,17 +27,18 @@ Create a temporary Kener API key under **Manage → API Keys** and provide it in
 `KENER_API_KEY` for the import, without `--dry-run`. Run through the SSH tunnel
 or on OCI1 with the live Gatus configuration as the input file. The importer
 targets a dedicated Kener instance and sets the home page's monitor list to
-the 21 imported checks. Revoke the API key after import and readback; Kener
-keys have full privileges.
+the `nl00 · Cloud` and `nl10 · Home` groups, the standalone Minecraft check,
+and the `Domain Registration` group. The groups expand inline and preserve the
+21 individual probes. Use `--stage-groups` to create the group monitors without
+changing the home page; let them record a result before running the full import
+on a live instance. Revoke the API key after readback; Kener keys have full privileges.
 
 The import preserves monitor names, request timeouts, certificate exceptions,
 redirect behavior, exact HTTP status conditions, the Minecraft health flag and
 the three RDAP thresholds. Kener runs the old 45-second and 60-second checks
 once per minute and the expiry checks daily at 00:00 UTC. Check results before
 publishing; Kener's API requires a default status and the import uses `DOWN`.
-The page API takes a flat ordered monitor list; the four original sets are
-ordered together, with **Domain Registration** last. Existing Gatus history
-stays in Gatus SQLite; it is not written into Kener.
+Existing Gatus history stays in Gatus SQLite; it is not written into Kener.
 
 ## Kanidm and cutover
 

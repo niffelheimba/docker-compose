@@ -13,6 +13,11 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 import yaml
 
 GROUP_ORDER = ("Northlake 00", "Northlake 10", "Game Servers", "Domain Registration")
+GROUP_MONITORS = {
+    "Northlake 00": ("nl00-cloud", "nl00 · Cloud"),
+    "Northlake 10": ("nl10-home", "nl10 · Home"),
+    "Domain Registration": ("domain-registration", "Domain Registration"),
+}
 SCHEDULES = {"45s": "* * * * *", "60s": "* * * * *", "24h": "0 0 * * *"}
 
 
@@ -67,7 +72,37 @@ class NoRedirects(HTTPRedirectHandler):
         return None
 
 
-def import_monitors(origin, key, monitors, title, description):
+def group_page_monitors(monitors):
+    groups = []
+    page_tags = []
+    for category in GROUP_ORDER:
+        tags = [monitor["tag"] for monitor in monitors if monitor["category_name"] == category]
+        if category not in GROUP_MONITORS:
+            page_tags.extend(tags)
+            continue
+        if len(tags) < 2:
+            raise ValueError(f"{category} needs at least two checks for a Kener group")
+        tag, name = GROUP_MONITORS[category]
+        groups.append({
+            "tag": tag,
+            "name": name,
+            "category_name": category,
+            "monitor_type": "GROUP",
+            "status": "ACTIVE",
+            "cron": "* * * * *",
+            "default_status": "DOWN",
+            "type_data": {
+                "monitors": [{"tag": member, "weight": 1 / len(tags)} for member in tags],
+                "executionDelay": 50000,
+                "latencyCalculation": "AVG",
+                "memberDisplay": "INLINE",
+            },
+        })
+        page_tags.append(tag)
+    return groups, page_tags
+
+
+def import_monitors(origin, key, monitors, title, description, stage_groups):
     opener = build_opener(NoRedirects())
 
     def request(method, path, body=None, allow_missing=False):
@@ -81,9 +116,9 @@ def import_monitors(origin, key, monitors, title, description):
                 return None
             raise SystemExit(f"{method} {path}: HTTP {error.code}: {error.read().decode()}") from error
 
+    groups, tags = group_page_monitors(monitors)
     home = request("GET", "/pages/~home")["page"]
-    tags = [monitor["tag"] for monitor in monitors]
-    for monitor in monitors:
+    for monitor in [*monitors, *groups]:
         tag = monitor["tag"]
         existing = request("GET", f"/monitors/{tag}", allow_missing=True)
         if existing is None:
@@ -93,8 +128,9 @@ def import_monitors(origin, key, monitors, title, description):
             settings = {key: value for key, value in monitor.items() if key != "type_data"}
             expected_type_data = dict(monitor["type_data"])
             # Kener v4 masks the path and query in URL readback.
-            url = urlsplit(expected_type_data["url"])
-            expected_type_data["url"] = f"{url.scheme}://{url.netloc}/********"
+            if "url" in expected_type_data:
+                url = urlsplit(expected_type_data["url"])
+                expected_type_data["url"] = f"{url.scheme}://{url.netloc}/********"
             differences = [field for field, value in settings.items() if current.get(field) != value]
             differences.extend(
                 f"type_data.{field}" for field, value in expected_type_data.items()
@@ -103,6 +139,10 @@ def import_monitors(origin, key, monitors, title, description):
             if differences:
                 raise SystemExit(f"Monitor {tag} already exists with different settings: {', '.join(differences)}")
 
+    if stage_groups:
+        print(f"Verified {len(monitors)} checks and staged {len(groups)} groups; home page unchanged.")
+        return
+
     attached_tags = [item["monitor_tag"] for item in sorted(home["monitors"], key=lambda item: item["position"])]
     if (attached_tags, home["page_title"], home["page_header"], home["page_subheader"]) != (
         tags, title, title, description
@@ -110,7 +150,7 @@ def import_monitors(origin, key, monitors, title, description):
         request("PATCH", "/pages/~home", {
             "page_title": title, "page_header": title, "page_subheader": description, "monitors": tags
         })
-    print(f"Configured {len(tags)} monitors on the Kener home page.")
+    print(f"Configured {len(monitors)} checks under {len(tags)} home-page entries.")
 
 
 def main():
@@ -118,6 +158,7 @@ def main():
     parser.add_argument("config", type=Path)
     parser.add_argument("--origin", default="http://localhost:13000")
     parser.add_argument("--dry-run", action="store_true", help="Validate and print the inventory without API writes")
+    parser.add_argument("--stage-groups", action="store_true", help="Create groups without changing the home page")
     args = parser.parse_args()
     config = yaml.safe_load(args.config.read_text(encoding="utf-8"))
     endpoints = sorted(config["endpoints"], key=lambda endpoint: GROUP_ORDER.index(endpoint["group"]))
@@ -138,7 +179,7 @@ def main():
     if not key:
         parser.error("Set KENER_API_KEY before importing")
     import_monitors(
-        args.origin.rstrip("/"), key, monitors, config["ui"]["title"], config["ui"]["description"]
+        args.origin.rstrip("/"), key, monitors, config["ui"]["title"], config["ui"]["description"], args.stage_groups
     )
 
 
