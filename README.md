@@ -20,7 +20,7 @@ flowchart TB
         direction TB
         cloudEdge["Traefik + error pages + Traefik Manager<br/>CrowdSec bouncer"]
         cloudIdentity["Kanidm / OpenBao / Vaultwarden"]
-        cloudOps["Arcane manager / Semaphore + MySQL<br/>Kener + Redis / GameDig-RDAP probe<br/>Gatus (alert collector) / Alloy<br/>OCI1"]
+        cloudOps["Arcane manager / Semaphore + MySQL<br/>Kener + Redis + metrics exporter<br/>GameDig/RDAP probe / Alloy<br/>OCI1"]
         cloudVpn["NetBird server + dashboard + dedicated Traefik<br/>OCI2 / nl00-vm-multi-02"]
         cloudStarter["Forgejo starter - not deployed"]
     end
@@ -42,7 +42,7 @@ flowchart TB
         homeUnverified["Parseable - deployment unverified"]
     end
 
-    cloudOps -. Gatus metrics .-> homeObserve
+    cloudOps -. Kener availability metrics .-> homeObserve
     homeObserve -->|Correlated alerts| homeAlerts
 
     classDef inactive fill:#f3f4f6,stroke:#6b7280,stroke-dasharray:5 5,color:#111827
@@ -84,8 +84,8 @@ Compose and deployment documentation; label unknown or planned placements.
 | Grafana, Loki and Prometheus stack | [observability/nl10/](observability/nl10/) (home Multi; private TLS receiver and host/VM dashboard) |
 | Native Alloy metrics | PVE1/PVE2, AMP, Fluxer, Stalwart, Jellyfin and OCI2; [deployment/coverage](observability/nl10/README.md); existing container Alloy extended on OCI1/Multi/ProxyAuth |
 | OpsiMate | [opsimate/nl10/](opsimate/nl10/) (home Multi; alerts.home.northlake.dev; persistent SQLite, read-only MCP over SSH) |
-| Gatus + GameDig/RDAP probe | [gatus/nl00/](gatus/nl00/) (OCI1; private Grafana alert collector and shared GameDig/RDAP adapter; Grafana routes correlated alerts to OpsiMate + Discord) |
-| Kener + Redis | [kener/nl00/](kener/nl00/) (OCI1; public status.cloud.northlake.dev; Kanidm for management, Redis private) |
+| GameDig/RDAP probe and Gatus rollback | [gatus/nl00/](gatus/nl00/) (OCI1; active adapter for Kener; Gatus collector stopped and retained for rollback) |
+| Kener + Redis + metrics exporter | [kener/nl00/](kener/nl00/) (OCI1; public status.cloud.northlake.dev; Kanidm for management; private metrics feed correlated Grafana alerts to OpsiMate + Discord) |
 | OpenBao, Semaphore, Vaultwarden | each application’s `nl00/` directory |
 | Parseable | `parseable/nl10/` (no verified current deployment) |
 | Shared error-page source | `traefik-error-pages/` |

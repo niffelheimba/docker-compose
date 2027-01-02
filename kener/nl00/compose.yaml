@@ -30,6 +30,30 @@ services:
       timeout: 5s
       retries: 5
 
+  metrics:
+    image: ghcr.io/rajnandan1/kener:v4.5.0@sha256:981d4179b48c803f114604e2e43ae9f6df7338b252cb306ee1b47278fadaa9f2
+    entrypoint: ["node", "/app/metrics.cjs"]
+    command: []
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    volumes:
+      - database:/app/database:ro
+      - ./metrics.cjs:/app/metrics.cjs:ro
+      - ${KENER_ALERT_INVENTORY:-../gatus/config/config.yaml}:/app/alert-inventory.yaml:ro
+    networks:
+      uptime-net:
+        aliases: [kener-metrics]
+    depends_on:
+      kener:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/metrics"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
 networks:
   backend:
     internal: true

@@ -8,15 +8,18 @@ Three additional checks preserve the 21/14/7-day domain-expiry thresholds.
 backup. Configure checks in `config/config.yaml`.
 
 **https://status.cloud.northlake.dev/** is served by [Kener](../../kener/nl00/).
-Gatus remains a private alert collector and its adapter serves both systems.
+Gatus is stopped and retained under the `rollback` profile; its adapter serves Kener.
 The old `/status/all` path and `gatus.cloud.northlake.dev` host redirect to
-Kener. Gatus metrics stay on the private network.
+Kener. Kener's exporter preserves the existing availability series labels.
 
-Start the private collector and adapter:
+Start the adapter:
 
 ```sh
 docker compose up -d --build
 ```
+
+To run Gatus again, use `docker compose --profile rollback up -d`. Routing and
+Alloy must be switched deliberately; see the [Kener rollback steps](../../kener/nl00/).
 
 The stack is manually managed/discovered by Arcane through its project directory
 and Compose labels. No automatic GitOps deployment was created. Kanidm client
@@ -29,7 +32,7 @@ DNS; the old Git Kuma definition's explicit DNS list differed from deployment.
 The former Gatus Kanidm gate is retained in `console.compose.yaml` behind the
 explicit `auth` profile. It is not running. For a rollback to Gatus with OIDC,
 starting the gate requires
-`docker compose -f compose.yaml -f console.compose.yaml --profile auth up -d`
+`docker compose -f compose.yaml -f console.compose.yaml --profile rollback --profile auth up -d`
 and deliberately routing the Traefik status service to `gatus-auth:4180`.
 Its client is `gatus`, restricted to `northlake_admins`, with PKCE S256 and callback
 `https://status.cloud.northlake.dev/oauth2/callback`.

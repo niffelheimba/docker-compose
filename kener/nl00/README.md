@@ -5,8 +5,8 @@ Its project and Redis are at
 `/home/docker-secure/docker-compose/kener`. SQLite and Redis use named volumes.
 Kener reaches the existing fixed-target GameDig and RDAP adapter on `gatus_probe`;
 Redis is only on Kener's internal network. Traefik reaches Kener on `uptime-net`,
-and the published host port is loopback-only. Gatus feeds the existing
-Grafana → OpsiMate and Discord routes while Kener serves the status page.
+and the published host port is loopback-only. Alloy scrapes Kener results
+privately for the existing Grafana → OpsiMate and Discord routes.
 
 ## Owner setup and checks
 
@@ -51,10 +51,23 @@ in the deployment's private `.env`; the client secret stays outside Git.
 
 The public Traefik route keeps `/status/all` and `gatus.cloud` redirects.
 It blocks `/metrics`, `/api/v4` and `/healthcheck` at ingress. Keep Kener
-notifications unset while Grafana takes availability results from Gatus.
+notifications unset to avoid duplicating Grafana notifications.
 
-To roll back the public page, point the `status` service back to
-`http://gatus:8080`. The original live Traefik files are in
-`/home/docker-secure/backups/kener-ingress-20270102T073719Z`; apply the
-status-only changes if other routers have changed since that snapshot.
-Gatus history and alerting continue through the rollback.
+## Grafana and rollback
+
+The exporter reads Kener's SQLite database read-only and emits the original
+metric name and labels. It uses only recorded probe results, not default,
+incident or maintenance overlays. If any expected probe has no result within
+five minutes (27 hours for the daily RDAP checks), the scrape fails so the
+existing collector alert can detect it. The exporter inventory comes from
+the retired Gatus configuration; set `KENER_ALERT_INVENTORY` when deploying
+from a checkout where the configuration is at `gatus/nl00/config/config.yaml`.
+When changing Kener checks, update the inventory and coverage deliberately.
+
+To roll back, start the Gatus collector with its `rollback` profile and verify
+its private metrics. Restore the status target `http://gatus:8080` and the
+Alloy target `gatus:8080`, then reload Alloy. The original files are in
+`/home/docker-secure/backups/kener-ingress-20270102T073719Z` and
+`/home/docker-secure/backups/kener-alloy-20270102T074209Z`; apply the
+status-only changes if other configuration has changed since those snapshots.
+The stopped collector and its SQLite history are kept for this recovery.
