@@ -1,0 +1,42 @@
+name: kener
+
+services:
+  kener:
+    image: ghcr.io/rajnandan1/kener:v4.5.0@sha256:981d4179b48c803f114604e2e43ae9f6df7338b252cb306ee1b47278fadaa9f2
+    restart: unless-stopped
+    environment:
+      KENER_SECRET_KEY: ${KENER_SECRET_KEY:?Set KENER_SECRET_KEY in the local .env}
+      ORIGIN: ${KENER_ORIGIN:-http://localhost:13000}
+      KENER_BASE_PATH: ""
+      REDIS_URL: redis://redis:6379
+    ports: ["127.0.0.1:13000:3000"]
+    volumes:
+      - database:/app/database
+    networks: [backend, probe]
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  redis:
+    image: redis:7.4.12-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    networks: [backend]
+    volumes:
+      - queue:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+networks:
+  backend:
+    internal: true
+  probe:
+    external: true
+    name: gatus_probe
+
+volumes:
+  database:
+  queue:
