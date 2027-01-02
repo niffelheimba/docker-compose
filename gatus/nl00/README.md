@@ -7,14 +7,12 @@ Three additional checks preserve the 21/14/7-day domain-expiry thresholds.
 `kuma-monitor-inventory.json` is the sanitized migration inventory, not a secret
 backup. Configure checks in `config/config.yaml`.
 
-The primary dashboard is **https://status.cloud.northlake.dev/** and is public.
-At the user's request, Traefik routes directly to Gatus and the OIDC proxy is
-disabled. Anonymous dashboard and status API requests return200; `/metrics`
-remains blocked at the ingress. The old `/status/all` path and temporary
-`gatus.cloud.northlake.dev` host redirect to the primary dashboard. Gatus has no
-configuration-editing UI; Git YAML remains the configuration source.
+**https://status.cloud.northlake.dev/** is served by [Kener](../../kener/nl00/).
+Gatus remains a private alert collector and its adapter serves both systems.
+The old `/status/all` path and `gatus.cloud.northlake.dev` host redirect to
+Kener. Gatus metrics stay on the private network.
 
-Start the public deployment:
+Start the private collector and adapter:
 
 ```sh
 docker compose up -d --build
@@ -28,9 +26,9 @@ or Git. SQLite history is persisted under `./data/gatus.db` and
 survives container recreation. Monitoring inherited the live Kuma host's split
 DNS; the old Git Kuma definition's explicit DNS list differed from deployment.
 
-The optional Kanidm gate is retained in `console.compose.yaml` behind the
-explicit `auth` profile, with its client registration and secrets retained for
-later use. It is not running. Re-enabling requires
+The former Gatus Kanidm gate is retained in `console.compose.yaml` behind the
+explicit `auth` profile. It is not running. For a rollback to Gatus with OIDC,
+starting the gate requires
 `docker compose -f compose.yaml -f console.compose.yaml --profile auth up -d`
 and deliberately routing the Traefik status service to `gatus-auth:4180`.
 Its client is `gatus`, restricted to `northlake_admins`, with PKCE S256 and callback

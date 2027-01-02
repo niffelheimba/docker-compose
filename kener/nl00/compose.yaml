@@ -12,7 +12,7 @@ services:
     ports: ["127.0.0.1:13000:3000"]
     volumes:
       - database:/app/database
-    networks: [backend, probe]
+    networks: [backend, probe, uptime-net]
     depends_on:
       redis:
         condition: service_healthy
@@ -36,6 +36,8 @@ networks:
   probe:
     external: true
     name: gatus_probe
+  uptime-net:
+    external: true
 
 volumes:
   database:

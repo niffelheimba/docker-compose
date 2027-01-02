@@ -134,7 +134,7 @@ def main():
         origin.scheme != "http" or origin.hostname not in {"localhost", "127.0.0.1", "::1"}
     ):
         parser.error("Use an HTTPS origin or a loopback HTTP address")
-    key = os.environ.get("KENER_API_KEY")
+    key = os.environ.get("KENER_API_KEY", "").strip()
     if not key:
         parser.error("Set KENER_API_KEY before importing")
     import_monitors(

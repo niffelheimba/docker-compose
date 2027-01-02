@@ -7,8 +7,8 @@ http:
       service: noop@internal
       tls:
         certResolver: letsencrypt
-    gatus-metrics-deny:
-      rule: Host(`status.cloud.northlake.dev`) && PathPrefix(`/metrics`)
+    status-internal-paths-deny:
+      rule: Host(`status.cloud.northlake.dev`) && (PathPrefix(`/metrics`) || PathPrefix(`/api/v4`) || Path(`/healthcheck`))
       entryPoints: [websecure]
       priority: 200
       service: noop@internal

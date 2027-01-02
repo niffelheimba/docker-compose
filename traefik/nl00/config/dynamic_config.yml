@@ -84,7 +84,7 @@ http:
     status:
       loadBalancer:
         servers:
-          - url: http://gatus:8080
+          - url: http://kener:3000
 
     vaultwarden:
       loadBalancer:
